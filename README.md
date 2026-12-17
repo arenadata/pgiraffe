@@ -1,2 +1,2 @@
-# pgirafe
+# pgiraffe
 Raft replication extension for PostgreSQL
