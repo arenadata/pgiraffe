@@ -53,3 +53,8 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Local research material
+/postgres/
+/AGENTS.md
+/.research-context/
