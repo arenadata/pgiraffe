@@ -26,4 +26,6 @@ Start with [Q1–Q20](docs/open-questions.md). For a proposed change, give a fai
 
 Compare [BiHA](docs/research/existing-solutions/biha.md), [Neon](docs/research/existing-solutions/neon.md) and [PolarDB](docs/research/existing-solutions/polardb.md) against the [same failure cases](docs/research/existing-solutions/consensus-comparison.md#8-log-alternatives-and-failure-tests). Distinguish vendor documentation, source findings, measurements and proposals. Link each code claim to the exact lines at a verified upstream commit.
 
+The [research index](docs/research/README.md) ([Russian](docs/research/README.ru.md)) links to the broader [PostgreSQL solutions survey](docs/research/existing-solutions/postgresql/README.md), its [search log](docs/research/existing-solutions/postgresql/search-log.md), and the separate research direction for other database systems.
+
 Record the server version, configuration, workload and limits of each experiment. The [snapshot tests](docs/architecture/read-index-mvcc.md#4-two-postgresql-180-experiments) and [donor trials](docs/experiments/reusable-snapshots.md#4-local-donor-comparison) used stock PostgreSQL 18.0 (`REL_18_0`). They do not measure a Raft implementation.
