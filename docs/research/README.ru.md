@@ -8,6 +8,7 @@
 
 ## Исследования
 
+- [Задачи на исследование](tasks.ru.md), связанные с [согласованными продуктовыми принципами, приоритетами и архитектурными выборами](../project-principles.ru.md).
 - [Существующие решения: подход к исследованию](existing-solutions/README.ru.md).
 - [Raft для PostgreSQL](existing-solutions/postgresql/README.ru.md).
 - [Raft для других СУБД и систем с WAL-подобным журналом](existing-solutions/other-databases/README.ru.md).
