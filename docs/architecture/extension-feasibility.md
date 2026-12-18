@@ -10,16 +10,6 @@ This review covers [Q1–Q20](../open-questions.md) on PostgreSQL 18.0 with ordi
 “Stock” means no server patch. “Core” identifies a missing guarantee for this design, not a requirement to build Raft into PostgreSQL.
 “Conditional” depends on the selected policy. These are source-based design conclusions, not results from a working Raft server.
 
-```mermaid
-flowchart LR
-    W["Matching durable WAL and voter state"] --> E["Extension: elections and quorum decisions"]
-    E -->|"History and committed prefix"| C["Core: transaction publication"]
-    E -->|"Authority for this request"| S["Core: fresh snapshots"]
-    C -->|"Published decisions"| S
-    E -->|"Selected history and replay policy"| R["Core: recovery and promotion"]
-    R -->|"Completed replay"| S
-```
-
 | Responsibility | Classification | Boundary |
 | --- | --- | --- |
 | [Protocol and WAL mapping](#2-extension-components) | Stock extension | Run elections, count voters, parse WAL, define custom records and exchange messages. |
