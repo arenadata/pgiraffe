@@ -10,7 +10,7 @@ An election alone cannot establish that property.
 | Can existing PostgreSQL provide the baseline? | [Synchronous replication and failover managers](#2-postgresql-baseline) cover different parts of the problem. |
 | Is waiting before replying to `COMMIT` sufficient? | [No.](#3-where-visibility-can-escape) Cancellation, replay and restart need independent checks. |
 | Can existing Raft code guide the design? | [Read authority and membership](#4-raft-mechanisms-to-reuse) have concrete precedents. Neither defines a PostgreSQL snapshot. |
-| Which implementation is closest? | [Compare eight PostgreSQL designs](#5-physical-wal-precedents). BiHA is closest in packaging, Neon in WAL voting and PolarDB in core enforcement. |
+| Which implementation is closest? | [Compare nine PostgreSQL designs](#5-physical-wal-precedents). [dirac/pg-raft](dirac-pg-raft.md) replicates physical WAL operations through Raft and certifies inherited history before promotion. |
 | What transfers from other databases? | [Shard-based Raft systems](#6-raft-in-deployed-databases) distinguish log commitment, application and SQL visibility. |
 | Why start with Raft? | [Leader selection](#7-protocol-comparison) fits ordered WAL. Keep a second design for [comparison in phase 2](../../open-questions.md). |
 
@@ -145,6 +145,7 @@ No examined design establishes all the required guarantees as an extension on st
 | [pg_auto_failover](pg-auto-failover.md) | Separate monitor extension and external keepers | Distinguish candidate eligibility from catching up | The monitor is not a third durable WAL voter. |
 | [Sawada's pg_raft](masahiko-sawada-pg-raft.md) | PostgreSQL extension | Worker messaging and election tests | An elected worker on a writable server cannot authorize recovery. |
 | [pgElephant pgraft](pgelephant-pgraft.md) | PostgreSQL extension with embedded Go Raft | Persist before messaging. Distinguish queued from applied entries. | Its key/value log does not certify PostgreSQL commit records. |
+| [dirac/pg-raft](dirac-pg-raft.md) | External Raft node with FUSE or a patched server and C extension | Commit an independent term entry before promotion. Compare early and late waits. | [Disk synchronization is optional](dirac-pg-raft.md#when-a-copy-counts). The four hooks do not cover every transaction setting or fresh read. |
 | [BiHA](biha.md#deployment-and-adoption) | Extension and vendor server patches | Separate vote, write and replication thresholds | Vendor documentation does not locate the visibility checks. |
 | [Neon](neon.md#8-extension-or-core) | Extension, server fork, safekeepers and page servers | Fence obsolete WAL writers and verify term history | Replacing compute does not repair local PostgreSQL files. |
 | [PolarDB](polardb.md#deployment-and-transfer-to-pgiraffe) | Modified server with an X-Paxos child | Study the early synchronous wait and page-write checks | The synchronous path does not prove asynchronous or fresh-read safety. |

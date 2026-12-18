@@ -19,7 +19,9 @@ This review covers [Q1–Q20](../open-questions.md) on PostgreSQL 18.0 with ordi
 | [Follower SQL](#7-follower-reads-and-speculative-replay) | Conditional | Private replay avoids follower snapshots. Selective replay requires changes to redo and visibility. |
 | [Bootstrap and repair](#8-state-transfer-and-repair) | Stock tools plus policy | Copy and repair offline. Validate history and voting state before reuse. |
 
-[Compare the implementation choices](#6-implementation-choice) and [eight PostgreSQL designs](../research/existing-solutions/consensus-comparison.md#5-physical-wal-precedents) before selecting hooks.
+[Compare the implementation choices](#6-implementation-choice) and [nine PostgreSQL designs](../research/existing-solutions/consensus-comparison.md#5-physical-wal-precedents) before selecting hooks.
+The [dirac/pg-raft patch](../research/existing-solutions/dirac-pg-raft.md#2-deployment-and-wal-capture) shows how four hooks connect PostgreSQL 18.7 to an external Raft node.
+Its [commit wait depends on session settings](../research/existing-solutions/dirac-pg-raft.md#4-where-a-transaction-waits).
 A shared LSN alone cannot prove leadership or identify the branch.
 
 **Sources:** [Postgres Pro BiHA documentation](../research/existing-solutions/biha.md#2-extension-and-core) describes a preloaded extension, a worker and core patches.
