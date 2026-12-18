@@ -6,11 +6,23 @@ A shared framework for architectural analysis of existing solutions. For each pr
 
 ## 1. How are the Raft log and PostgreSQL WAL models reconciled?
 
-What does Raft agree on, and how do its **received → committed by a quorum → applied** boundaries relate to PostgreSQL's progress? Where is the commit barrier implemented, and which primary/standby actions does it constrain: WAL delivery and replay, flush completion or COMMIT? What happens to an uncommitted suffix that has already affected PG state?
+What does Raft agree on, and how do its **Received / Log Head → Raft Commit Barrier → Raft Apply Barrier** boundaries relate to PostgreSQL's progress? Where is the commit barrier implemented, and which primary/standby actions does it constrain: WAL delivery and replay, flush completion or COMMIT? What happens to an uncommitted suffix that has already affected PG state?
+
+Boundary names in this model and their corresponding Raft positions:
+
+| Term | Position | Meaning |
+| --- | --- | --- |
+| **Received / Log Head** | `lastLogIndex` | End of the local Raft log: entries have been received or created by the leader and appended to the log |
+| **Raft Commit Barrier** | `commitIndex` | The node's known committed-prefix boundary, through which apply is permitted |
+| **Raft Apply Barrier** | `lastApplied` | Boundary of the prefix applied to this node's state machine |
 
 The two points “received / replayed” are a simplified standby model; PostgreSQL also has write and flush positions. The central difference is **the absence of a built-in boundary for Raft commitment of WAL**. Establish separately what Raft apply means in each solution and how it relates to PG replay.
 
-**Illustration:** [the Raft log, physical standby and PostgreSQL primary](raft-wal-frontiers.html#en). Standalone HTML to open in a browser: three models, boundary explanations and an example of their integration in Dirac.
+![Three log models: Raft with Received / Log Head, Raft Commit Barrier and Raft Apply Barrier; PostgreSQL physical standby; PostgreSQL primary](diagrams/raft-wal-frontiers.png)
+
+Numbers are illustrative: Raft indexes and WAL LSNs are different coordinates; equal diagram lengths do not imply a one-to-one mapping between entries.
+
+**HTML version:** [the Raft log, physical standby and PostgreSQL primary](raft-wal-frontiers.html#en). Standalone HTML to open in a browser: RU/EN switching, boundary explanations and an example of their integration in Dirac.
 
 ## 2. How is client operation handled when the primary changes?
 
