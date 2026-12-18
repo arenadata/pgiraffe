@@ -7,6 +7,7 @@ Reviewed `master` at `320d2cb89a5a971ed2b3f9430b16a5ed20344da1` (15 March 2023).
 This is a source review. No build, cluster test or PostgreSQL 18 compatibility test was performed.
 
 Start with [deployment](#what-the-project-demonstrates), then check [replication](#why-an-appendentries-success-is-insufficient), [elections](#election-rules-worth-testing) and the [failure test](#physical-failover-test).
+See the [four architecture questions](#6-four-architecture-questions) for the limits of the election prototype.
 
 ## What the project demonstrates
 
@@ -77,3 +78,34 @@ The view predicate proves none of these properties. Before A rejoins, verify the
 Keep [BiHA](biha.md) for documented PostgreSQL failover behavior, [Neon](neon.md) for WAL durability and [PolarDB](polardb.md) for consensus-controlled physical replication.
 Use Sawada's extension in the [extension feasibility study](../../architecture/extension-feasibility.md) for worker startup, SQL transport and election counterexamples.
 Reconsider its classification if a later revision demonstrates durable physical WAL replication and safe promotion from recovery.
+
+## 6. Four architecture questions
+
+1. **Raft log and PostgreSQL WAL.** The intended entries are [text messages in a PostgreSQL table](#what-the-project-demonstrates).
+   The worker [loads `last_applied` from uncommitted rows and loads committed progress separately](#election-rules-worth-testing).
+   Its `last_applied` is a log-head candidate, despite its name. The committed view exposes flagged rows.
+   The [default build disables the leader's proposal and quorum-commit path](#why-an-appendentries-success-is-insufficient).
+   The [follower can acknowledge AppendEntries on a matching predecessor without storing or applying its entries](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L853-L879).
+   There is no working Raft commit or apply boundary for WAL delivery, PostgreSQL replay, flush or COMMIT. No Raft path repairs a rejected PostgreSQL suffix.
+
+2. **Client operation after primary change.** The [majority path changes the worker role](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L571-L584).
+   [Peer reconnection](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L193-L231) restores libpq RPC links to configured nodes.
+   It does not find a new PostgreSQL primary or move client sessions. The [worker starts after recovery](#what-the-project-demonstrates).
+   No physical promotion, SQL writer fencing or client routing is demonstrated.
+   A worker election alone does not close the SQL connection, move session state or settle an open SQL transaction.
+   If external HA changes primary, the client must reconnect and rebuild the session. Use the [client retry contract](postgresql-synchronous-replication.md#client-retry-contract) for a lost COMMIT reply.
+
+3. **Initial state and catch-up.** The [README provisions each PostgreSQL instance and creates a local extension node](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/README.md#L14-L27).
+   The [worker loads local group and vote state](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L253-L285).
+   [Heartbeats carry no entries](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L617-L625).
+   The [disabled sender leaves sending entries from `next_index` as a comment](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L724-L738).
+   The follower does not append the incoming entries. There is no initial image transfer, snapshot-to-log alignment or gap-free catch-up position.
+   The extension supplies no missing-WAL retrieval or database rebuild path.
+
+4. **Live membership.** `create_join_group` [updates local tables](#physical-failover-test), and the [test helper inserts a local peer record](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/pg_raft.c#L568-L575).
+   The [candidate counts its local peer list plus itself](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L496-L521) and [requires strictly more than half of that count](#election-rules-worth-testing).
+   The [README leaves group join and leave open](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/README.md#L29-L45).
+   There is no agreed transition for voting rights or quorum. Partial changes can leave different local counts, by inference.
+   Neither unavailable-member removal nor leader removal has a verified protocol.
+
+**Sources:** Linked README, worker and extension paths above; [replication limits](#why-an-appendentries-success-is-insufficient).

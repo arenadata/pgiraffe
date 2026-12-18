@@ -16,6 +16,7 @@ It does not establish that the same sequence works with PostgreSQL WAL as the on
 | What is the order of failover? | [Commit a term, catch up, promote, confirm the timeline, then advertise service](#6-election-promotion-and-read-authority). Standby flush and replay differ. |
 | What survives compaction? | [A separate backup store matters](#7-backup-and-compaction). A log snapshot alone is not a runnable PostgreSQL data directory. |
 | What should pgiraffe adopt? | Compare [published tests](#8-what-the-tests-establish) with the [Q1–Q20 assessment](#9-what-to-use-in-pgiraffe). |
+| How does the cluster operate? | See the [four architecture questions](#10-four-architecture-questions) for WAL, client failover, bootstrap and membership. |
 
 **Evidence.** This is a source review of `dirac/pg-raft` at `c7e4fd01ad32cf56181e77d43352d74adfb33aef`.
 The [README describes the PostgreSQL 17 FUSE path](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/README.md#L1-L15).
@@ -428,3 +429,47 @@ Do not treat the four hooks as a minimum patch. They leave settings, read author
 If the native design cannot make progress safely, compare an independent certificate for the exact elected tip before duplicating all WAL bytes.
 
 **Sources:** [Agreed research scope](../../architecture/replication-reliability.md#7-agreed-research-scope), [native-WAL mapping](../../architecture/raft-state-mapping.md), [open publication and promotion cases](../../architecture/publication-and-promotion.md), and the source studies above.
+
+## 10. Four architecture questions
+
+1. **Raft log and PostgreSQL WAL.** The log head is the last ledger entry. A ledger entry can carry WAL bytes, timeline history or a term marker.
+   The leader [advances `commit_idx` after majority match for a current-term entry](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1208-L1222).
+   The follower [caps it at the matched end](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L931-L953).
+   Application [writes WAL before advancing the applied index and notifying the sender](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1225-L1253).
+   The [sender normally serves through the applied `flushed_lsn`](#6-election-promotion-and-read-authority); PostgreSQL receives, flushes and replays that WAL separately.
+   On the primary, [`fsync` mode gates intercepted WAL flush; `sync_rep` gates the configured synchronous COMMIT wait](#4-where-a-transaction-waits).
+   Settings can bypass the wait, and [ledger synchronization settings](#when-a-copy-counts) determine whether a counted copy reached disk.
+   The [ledger can replace a conflicting suffix](#log-matching-and-votes), and restart can rebuild WAL from the committed prefix.
+   If the rejected suffix reached a data page, [WAL replacement does not repair it](#5-can-a-wal-rebuild-replace-rewind).
+
+2. **Client operation after primary change.** The client uses the [fixed primary port](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/docs/proxy.md#L8-L16).
+   After [promotion and timeline confirmation](#6-election-promotion-and-read-authority), the [proxy tracker checks every 100 ms for exactly one serving node](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/proxy/proxy.cc#L77-L120).
+   Losing the primary's status connection can clear the selection. The Asio path [waits up to the failover deadline for new primary-port connections](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/proxy/proxy.cc#L294-L329).
+   A [selection change closes old primary-port bridges, even if there is no replacement yet](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/proxy/proxy.cc#L449-L457).
+   [Per-node ports stay pinned](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/docs/proxy.md#L99-L109).
+   The [source](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/proxy/proxy.cc#L125-L165) shows a byte relay. It cannot move an open transaction or session state.
+   The client or its pool reconnects and recreates session state.
+   PostgreSQL [aborts a still-open transaction when its backend ends](https://github.com/postgres/postgres/blob/3d6a828938a5fa0444275d3d2f67b64ec3199eb7/doc/src/sgml/protocol.sgml#L1553-L1572).
+   A lost COMMIT reply leaves the result unknown.
+   Use the [client retry contract](postgresql-synchronous-replication.md#client-retry-contract) to check the outcome before replaying the operation.
+
+3. **Initial state and catch-up.** The [bootstrap command makes and verifies a base backup from scratch PostgreSQL](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/init.cc#L80-L101).
+   Later, a [standby publishes a streamed base backup to the shared store](#7-backup-and-compaction).
+   Restore uses the latest image, with the [timeline and end LSN from the backup manifest](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/init.cc#L16-L42).
+   PostgreSQL [starts redo from the image's redo point using its bundled WAL](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L406-L425).
+   The [retained WAL overlaps the segment with the backup end](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/docs/backup.md#L228-L242).
+   An out-of-date ledger installs a [Raft snapshot that resets progress to the header state and sets `needs_backup`](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L828-L867).
+   [Ledger reopen completes an interrupted install](#7-backup-and-compaction). The ledger then receives the tail by AppendEntries. PostgreSQL streams through its local sender.
+   A [backup older than the snapshot's first segment delays restore](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L531-L549).
+   The [segment check](#7-backup-and-compaction) does not verify each intervening segment, common timeline ancestry or recovery from a torn restore.
+   The [backup documentation](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/docs/backup.md#L311-L316) warns that older images can lack required WAL.
+
+4. **Live membership.** The [configured `servers` count fixes the vote and match sets](#log-matching-and-votes).
+   The [project documents that joining outside that list is unsupported](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/docs/node.md#L465-L472).
+   A fixed member can acquire voting eligibility from a [positive stored term](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L75-L84) or from [peer term responses that satisfy the startup vote count](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L690-L705).
+   `needs_backup` [blocks candidacy](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L562-L571), but the [vote-grant path checks term, eligibility, log and prior vote](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L708-L754) without checking that flag.
+   Restoring data gives no new voting rights. The [command set](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/wal_types.h#L74-L87) has no live change entry.
+   There is no committed voting-rights transition or recovery protocol for a partial configuration change.
+   An unavailable member still counts in the majority denominator. A leadership change within the fixed group does not remove the former leader.
+
+**Sources:** Linked ledger, proxy, bootstrap and restore paths above; [backup retention](#7-backup-and-compaction) and [election and promotion](#6-election-promotion-and-read-authority).
