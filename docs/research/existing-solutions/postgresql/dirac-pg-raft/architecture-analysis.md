@@ -6,7 +6,7 @@ English | [Русский](architecture-analysis.ru.md)
 
 ## Scope and configuration
 
-Custom C++ Raft replicates operation metadata and arbitrary WAL byte ranges. FUSE intercepts stock PG filesystem writes; hook mode requires the supplied PostgreSQL patch and preload library. `leader_sync` and `follower_sync` default false: durability conclusions below require both true. `commit_wait=fsync` and `sync_rep` have different page-persistence contracts. These are source traces, not a successful cluster run.
+Custom C++ Raft replicates operation metadata and arbitrary WAL byte ranges. FUSE intercepts stock PG filesystem writes; hook mode requires the supplied PostgreSQL patch and preload library. `leader_sync` and `follower_sync` default false: durability conclusions below require both true. `commit_wait=fsync` and `sync_rep` have different page-persistence contracts. This section records the initial source traces; subsequent cluster runs and their limits are documented in the commit-barrier analysis.
 
 Sources: [src/base/config.h:49–81](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/base/config.h#L49-L81), [src/pg_raft_wal/pg_raft_wal.c:250–284](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/pg_raft_wal/pg_raft_wal.c#L250-L284).
 
@@ -24,7 +24,7 @@ Sources: [src/raft/ledger.cc:1842–1963](https://github.com/dirac/pg-raft/blob/
 
 ## Restart, repair and snapshot installation
 
-InstallSnapshot receives chunks into an install file, validates the complete header, sets needs_backup, saves metadata naming the pending install, replaces ledger, then clears the install reference. The implementation explicitly delegates a crash between these steps to Ledger::open. Node installed callback stops PG and queues physical restore. restore_latest_backup downloads scratch, restores PGDATA, moves backup WAL, sets GC floor from redo, and only then calls restored_backup; EAGAIN keeps needs_backup and retries. This is a staged ledger-plus-backup protocol, not an atomic PGDATA rename. Election is disabled while needs_backup. Interrupted restore and restore filesystem durability still need runtime validation.
+InstallSnapshot receives chunks into an install file, validates the complete header, sets needs_backup, saves metadata naming the pending install, replaces ledger, then clears the install reference. The implementation explicitly delegates a crash between these steps to Ledger::open. Node installed callback stops PG and queues physical restore. restore_latest_backup downloads scratch, restores PGDATA, moves backup WAL, sets GC floor from redo, and only then calls restored_backup; EAGAIN keeps needs_backup and retries. This is a staged ledger-plus-backup protocol, not an atomic PGDATA rename. Self-candidacy is disabled while needs_backup. Interrupted restore and restore filesystem durability still need runtime validation.
 
 Sources: [src/raft/raft_server.cc:780–869](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L780-L869), [src/node/node.cc:254–298](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L254-L298), [src/node/node.cc:385–429](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L385-L429), [src/node/node.cc:516–566](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L516-L566).
 
@@ -87,7 +87,7 @@ Ownership and durability are separate: WAL/ledger payload, local term/vote, comm
 
 ## Validation and incomplete coverage
 
-No C++ node build, cluster or power-loss test was run. The project requires C++23, Boost/b2 and its dependency prefix plus FUSE or the patched PG hook build; b2 and the prepared dependency prefix were absent, and no isolated replacement build was prepared. This is a recorded unexecuted validation task, not proof building is impossible. Sync modes, physical page repair and interrupted restore require separate fault tests.
+The initial review did not build the project. The subsequent [commit-barrier analysis](commit-barrier-analysis.md) includes an isolated PG18.7/C++ build and executed checks: 56 component cases, the upstream three-node test in four modes and focused waiting/settings probes. Power loss, complete page repair and interrupted restore remain separate fault-test obligations.
 
 [Brief dossier and previously checked sources](README.md).
 

@@ -1,0 +1,79 @@
+{
+  "scope": "Actual PG 18.7: one native SyncRep check without hooks and five checks with original pg_raft_wal. Controllable Unix endpoint replaces Raft; no quorum/storage/failover claim.",
+  "version": "postgres (PostgreSQL) 18.7",
+  "results": [
+    {
+      "case": "native-sync-rep-cancel",
+      "hidden_before": true,
+      "visible_after": true,
+      "heap_page_lsn_after_checkpoint": 24324128,
+      "client": {
+        "returncode": 0,
+        "stdout": "SET\nSET\nINSERT 0 1",
+        "stderr": "WARNING:  canceling wait for synchronous replication due to user request\nDETAIL:  The transaction has already committed locally, but might not have been replicated to the standby."
+      },
+      "hook_module_loaded": false
+    },
+    {
+      "case": "hook-flush-fdatasync",
+      "actual_wal_sync_method": "fdatasync",
+      "hidden_before": true,
+      "cancel_did_not_release": true,
+      "visible_after_release": true,
+      "client": {
+        "returncode": 0,
+        "stdout": "SET\nSET\nfdatasync\nINSERT 0 1",
+        "stderr": ""
+      },
+      "hook_module_loaded": true
+    },
+    {
+      "case": "hook-flush-open_datasync",
+      "actual_wal_sync_method": "open_datasync",
+      "hidden_before": true,
+      "cancel_did_not_release": true,
+      "visible_after_release": true,
+      "client": {
+        "returncode": 0,
+        "stdout": "SET\nSET\nopen_datasync\nINSERT 0 1",
+        "stderr": ""
+      },
+      "hook_module_loaded": true
+    },
+    {
+      "case": "hook-sync-rep-wait",
+      "hidden_before": true,
+      "cancel_did_not_release": true,
+      "heap_page_lsn_after_checkpoint": 24324128,
+      "visible_after_release": true,
+      "client": {
+        "returncode": 0,
+        "stdout": "SET\nSET\nINSERT 0 1",
+        "stderr": ""
+      },
+      "hook_module_loaded": true
+    },
+    {
+      "case": "hook-sync-rep-bypass-local",
+      "commit_hook_called": false,
+      "visible_without_commit_reply": true,
+      "client": {
+        "returncode": 0,
+        "stdout": "SET\nSET\nINSERT 0 1",
+        "stderr": ""
+      },
+      "hook_module_loaded": true
+    },
+    {
+      "case": "hook-sync-rep-bypass-off",
+      "commit_hook_called": false,
+      "visible_without_commit_reply": true,
+      "client": {
+        "returncode": 0,
+        "stdout": "SET\nSET\nINSERT 0 1",
+        "stderr": ""
+      },
+      "hook_module_loaded": true
+    }
+  ]
+}

@@ -14,6 +14,41 @@ The project has **two WAL capture modes**. The quorum-wait setting `commit_wait`
 
 PostgreSQL performs ordinary file I/O. A FUSE mount over `pg_wal` routes it to `WalFuseOps` inside the external `pg_raft_node`. WAL is written into files in the `pg/pg_wal` backing directory, while `NodeWalTracker` passes operations and bytes to `RaftServer`. No PG core patch or in-PG module is required: **integration class 1**.
 
+### How the FUSE mount and WAL interception work
+
+**FUSE — Filesystem in Userspace:** an OS mechanism that lets an ordinary process implement a filesystem. An application calls familiar `open/read/write/fsync` operations, and the OS kernel forwards them to a userspace handler. In Dirac, that handler is `WalFuseOps` inside `pg_raft_node`. [FUSE definition](https://docs.kernel.org/filesystems/fuse/fuse.html).
+
+**The FUSE mount attaches this filesystem at `PGDATA/pg_wal`.** To PostgreSQL, the directory remains an ordinary path to WAL files; Dirac handles operations on them. Two paths under the common `wdir/node<N>/` root have different roles:
+
+| Path | Role |
+|---|---|
+| `data/pg_wal/` | FUSE mount point: the path PostgreSQL uses |
+| `pg/pg_wal/` | Backing directory: contains the files whose mappings receive WAL bytes from the handler |
+
+`Fuse::start` calls `fuse_mount`, registers the callback table through `fuse_new` and runs the FUSE loop in a thread of `pg_raft_node` itself. Dispatch forwards calls to the `WalFuseOps` object; no separate long-running handler process is created. `WalFuseOps::op_open` recognizes a WAL segment name and associates the FUSE handle with `WalFuseSegment`. Other handles use ordinary `FuseOps` passthrough to the backing directory.
+
+The write path for a recognized WAL segment is:
+
+```text
+PG: open(data/pg_wal/<segment>) → fd
+PG: write/pwrite(fd, bytes, ...)
+  → OS / FUSE → WalFuseOps in pg_raft_node
+  → WalFuseSegment → MAP_SHARED mapping of pg/pg_wal/<segment>
+  → NodeWalTracker → pending ranges → RaftServer
+```
+
+This is **WAL interception at the file-operation level**. Bytes first enter the backing-file mapping; this does not yet confirm disk persistence. The tracker may coalesce ranges and defer publication until the size threshold or the next flush. **An ordinary `write` does not itself wait for a quorum**, and one `write` need not correspond to one Raft entry. The Raft ledger receives its own copy of the selected bytes.
+
+On the primary, the default **`commit_wait=fsync`** mode uses `op_fsync → WalFuseSegment::fsync → NodeWalTracker::async_fsync` to await the Raft callback. That callback runs after Raft commit and ordered Raft apply: preceding WAL operations have already been materialized in `raft/wal`. It does not await PG redo. The separate FUSE `op_flush` callback returns 0 for such a WAL handle and is not the consensus gate.
+
+The purpose of interception is to **control when WAL I/O completes**. For this specialized path, `NodeWalTracker` does not call local `msync/fsync` on the backing file: durability relies on the Raft ledger and its synchronization settings, which default to off. In `sync_rep` mode, the flush callback completes after local append and quorum waiting moves to the separate channel below. In follower mode the tracker does not publish received WAL and completes this `fsync` without waiting for a quorum; in fenced mode it returns an error.
+
+By the time interception occurs, SQL on the primary is already executing and producing WAL. PostgreSQL code remains unpatched; the external filesystem changes its file I/O behavior. This describes the traced path, rather than proving coverage of every way PostgreSQL creates and uses WAL files.
+
+**Barrier conditions:** the project defaults to `fdatasync`, `fsync=on`, `synchronous_commit=on`. FUSE `O_SYNC/O_DSYNC` writes did not call tracker fsync on the tested mount; `open_sync/open_datasync` are not equivalent replacements. `op_create` uses passthrough; normal PG18.7 attaches capture by reopening the final name after `xlogtemp`. See the [commit-barrier analysis](commit-barrier-analysis.md) for the complete chain, native callers and executed checks.
+
+Evidence: [node directories](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L174-L186), [mount and FUSE loop](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/wal_fuse/fuse.cc#L51-L76), [callback dispatch](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/wal_fuse/fuse_ops.cc#L351-L379), [WAL recognition and callbacks](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/wal_fuse/wal_fuse_ops.cc#L43-L125), [backing-file writes and callback wait](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/wal_fuse/wal_fuse_segment.cc#L158-L227), [publication and wait modes](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node_wal_tracker.cc#L107-L204), [ledger byte copy](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L228-L273), [apply/callback ordering](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1225-L1274), [sync flags](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/base/config.h#L49-L81).
+
 ## 2. WAL hooks — PG patch and loadable module
 
 ![WAL hooks architecture](diagrams/architecture-hook.svg)

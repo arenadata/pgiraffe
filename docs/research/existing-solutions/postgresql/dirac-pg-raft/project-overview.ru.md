@@ -37,6 +37,8 @@
 
 **FUSE не меняет код PG, но вмешивается в критический путь WAL I/O:** пользовательская файловая система над `pg_wal` перехватывает обычные `write/fsync` PostgreSQL. Отсутствие патча не означает совместимость с любой версией, сборкой, ОС или настройками PostgreSQL.
 
+[Как работают FUSE mount, два пути `pg_wal` и ожидание `fsync`](architecture-overview.ru.md#как-работает-fuse-mount-и-перехват-wal).
+
 **Hooks здесь не относятся к интеграции только через штатные расширения.** Патч добавляет `wal_write_hook`, `wal_flush_hook`, `wal_timeline_hook` и `sync_rep_wait_hook`. Он позволяет обработчику заменить локальный WAL fsync и штатное ожидание SyncRep; это изменение поведения критических путей, а не только уведомления. C-модуль передаёт события внешнему демону через Unix socket. Выборы, Raft log replication и вычисление Raft commit остаются снаружи.
 
 **Перехват и ожидание кворума — отдельные настройки.** `wal_capture=fuse|hook` выбирает способ получения WAL. `commit_wait=fsync|sync_rep` выбирает место ожидания Raft commit: WAL flush либо путь синхронной репликации PG. Значения по умолчанию — `fuse` и `fsync`. В режиме `sync_rep` FUSE использует синтетическую синхронную standby (`SyncAcker`), а hooks — добавленный патчем `sync_rep_wait_hook`.
@@ -102,9 +104,11 @@ Raft term/index и PostgreSQL timeline/LSN — разные координаты
 
 **По умолчанию `leader_sync=false` и `follower_sync=false`: подтверждение кворума не требует дисковой синхронизации ledger на пути ACK.** Вариант FUSE + `sync_rep` допускает прерывание ожидания кворума. Настройки PG тоже существенны: `synchronous_commit=off` допускает ранний ответ клиенту, а `local/off` не включают ожидание SyncRep. Устойчивость PGDATA после отбрасывания хвоста и при прерванном restore требует отдельных проверок. Подробности — в [архитектурном разборе](architecture-analysis.ru.md), краткие выводы и ограничения — в [досье](README.ru.md).
 
+Подробный [разбор Raft commit barrier](commit-barrier-analysis.ru.md) уточняет достижимость перехвата, `wal_sync_method`, локальные/архивные пути recovery и synthetic feedback `SyncAcker`. В его рамках собраны PG18.7 и C++-компоненты; прошли 56 компонентных тестов и штатный трёхузловой тест во всех четырёх режимах. Это не проверка потери питания или полного repair PGDATA.
+
 ## Основание описания
 
-Исследована ревизия [`c7e4fd01ad32cf56181e77d43352d74adfb33aef`](https://github.com/dirac/pg-raft/tree/c7e4fd01ad32cf56181e77d43352d74adfb33aef), 2026-12-18. Описание перепроверено по исходному коду; сборка и проверки кластера в рамках этой перепроверки не выполнялись.
+Исследована ревизия [`c7e4fd01ad32cf56181e77d43352d74adfb33aef`](https://github.com/dirac/pg-raft/tree/c7e4fd01ad32cf56181e77d43352d74adfb33aef), 2026-12-18. Первоначальный overview перепроверен по исходному коду; результаты последующей сборки и проверок приведены в разборе commit barrier выше.
 
 - Состав node и программы: [node/Jamfile](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/Jamfile#L1-L35), [proxy/Jamfile](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/proxy/Jamfile#L21-L29).
 - Создание исходной базы и backup: [init_cluster](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/init.cc#L48-L108).

@@ -6,6 +6,8 @@
 
 [Detailed architecture analysis](architecture-analysis.md): traces, state, crash windows and Q1–Q20 answers.
 
+[New commit-barrier analysis](commit-barrier-analysis.md): the quorum → WAL → PG permission chain, native PG18.7 callers and build/runtime evidence.
+
 English | [Русский](README.ru.md)
 
 **Basis:** source review, 2026-12-18; [`c7e4fd01ad32cf56181e77d43352d74adfb33aef`](https://github.com/dirac/pg-raft/tree/c7e4fd01ad32cf56181e77d43352d74adfb33aef). Detached checkout: `~/ARENADATA/research-cache/pgiraffe/dirac--pg-raft`. No upstream files changed.
@@ -49,7 +51,7 @@ The proxy cuts existing bridges on primary change. It does not migrate open SQL 
 
 ## Validation and relevance
 
-Source review only; no C++ node build, cluster or power-loss test was run. The required C++23/Boost/b2/FUSE-or-hook dependency build was not prepared. This is an unexecuted validation task, not proof that building is impossible.
+The initial review was static. The subsequent commit-barrier review built PG18.7 and the C++ components: 56 component cases and the upstream three-node test in all four modes passed. Power-loss tests and complete speculative-PGDATA repair remain untested; the new report states the exact validation scope.
 
 For PGiraffe: Q1–Q10 gain a concrete comparison with an operation/payload ledger and independent current-term no-op; Q11/Q14 require page-level rejoin evidence; Q15 gains backup-plus-log installation; Q16/Q17 gain separate receipt, commitment and physical replay. Next discriminating tests: durable flags versus majority power loss; cancellation/settings bypass; checkpoint before quorum in `sync_rep`; repeated promotion without the archive; stale-primary reads; interrupted snapshot install. Protocol correctness and safe dynamic membership remain unverified.
 

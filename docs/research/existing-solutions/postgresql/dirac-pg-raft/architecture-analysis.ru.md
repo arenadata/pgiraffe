@@ -6,7 +6,7 @@
 
 ## Область и настройки
 
-Собственный C++ Raft реплицирует операции и произвольные диапазоны WAL bytes. FUSE перехватывает файловые операции штатного PG; hooks требуют приложенного патча PostgreSQL и preload-библиотеки. `leader_sync` и `follower_sync` по умолчанию false: выводы об устойчивости требуют обоих true. `commit_wait=fsync` и `sync_rep` дают разные условия записи страниц. Это трассировка исходников, не успешный запуск кластера.
+Собственный C++ Raft реплицирует операции и произвольные диапазоны WAL bytes. FUSE перехватывает файловые операции штатного PG; hooks требуют приложенного патча PostgreSQL и preload-библиотеки. `leader_sync` и `follower_sync` по умолчанию false: выводы об устойчивости требуют обоих true. `commit_wait=fsync` и `sync_rep` дают разные условия записи страниц. Это первоначальная трассировка исходников; последующие запуски кластера и их ограничения описаны в разборе commit barrier.
 
 Исходники: [src/base/config.h:49–81](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/base/config.h#L49-L81), [src/pg_raft_wal/pg_raft_wal.c:250–284](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/pg_raft_wal/pg_raft_wal.c#L250-L284).
 
@@ -24,7 +24,7 @@ Freshness голоса сравнивает term/index лексикографи�
 
 ## Restart, repair и установка snapshot
 
-InstallSnapshot принимает chunks во временный install file, проверяет целый header, ставит needs_backup, сохраняет metadata с pending install, заменяет ledger и очищает ссылку. Crash между шагами явно передан Ledger::open. Callback installed останавливает PG и ставит physical restore в очередь. restore_latest_backup загружает scratch, восстанавливает PGDATA, переносит WAL backup, ставит GC floor по redo и затем вызывает restored_backup; EAGAIN сохраняет needs_backup для повтора. Это staged-протокол ledger+backup, не атомарный rename PGDATA. При needs_backup выборы запрещены. Прерванное restore и устойчивость его файловых операций требуют runtime-проверки.
+InstallSnapshot принимает chunks во временный install file, проверяет целый header, ставит needs_backup, сохраняет metadata с pending install, заменяет ledger и очищает ссылку. Crash между шагами явно передан Ledger::open. Callback installed останавливает PG и ставит physical restore в очередь. restore_latest_backup загружает scratch, восстанавливает PGDATA, переносит WAL backup, ставит GC floor по redo и затем вызывает restored_backup; EAGAIN сохраняет needs_backup для повтора. Это staged-протокол ledger+backup, не атомарный rename PGDATA. При needs_backup запрещено собственное выдвижение. Прерванное restore и устойчивость его файловых операций требуют runtime-проверки.
 
 Исходники: [src/raft/raft_server.cc:780–869](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L780-L869), [src/node/node.cc:254–298](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L254-L298), [src/node/node.cc:385–429](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L385-L429), [src/node/node.cc:516–566](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L516-L566).
 
@@ -87,7 +87,7 @@ Ledger::prepare_install проверяет все полученные records, 
 
 ## Проверки и незавершённое
 
-C++ node build, cluster и power-loss tests не запускались. Проект требует C++23, Boost/b2 и dependency prefix, а также FUSE либо patched PG hook build; b2 и готовый dependency prefix отсутствовали, isolated replacement build не подготовлен. Это невыполненная validation task, не доказательство невозможности сборки. Sync modes, physical page repair и interrupted restore требуют отдельных fault tests.
+При первоначальном разборе сборка не выполнялась. Последующий [разбор commit barrier](commit-barrier-analysis.ru.md) включает изолированную сборку PG18.7/C++ и выполненные проверки: 56 component cases, штатный трёхузловой тест в четырёх режимах и прицельные probes ожиданий/настроек. Power loss, полный repair страниц и прерванный restore остаются отдельными fault-test обязательствами.
 
 [Краткое досье и ранее проверенные источники](README.ru.md).
 

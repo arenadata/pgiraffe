@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-18",
+  "source_revision": "c7e4fd01ad32cf56181e77d43352d74adfb33aef",
+  "native_pg_revision": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+  "pg_tar_sha256": "19c2dc7d8520e10532d082b43c36c4d2dcc6cd9e40506c6f598e7338f84bbde7",
+  "kernel": "6.17.0-23-generic",
+  "compiler": "g++ 13.3.0",
+  "boost": "1.90.0",
+  "cpp_changes": [
+    "Jamroot dependency prefix/search paths redirected to external cache",
+    "-Werror removed: GCC rejects #pragma once in the main PCH file",
+    "liburing search path redirected in src/proxy/Jamfile",
+    "Two additional probe targets added; upstream implementation sources unchanged"
+  ],
+  "pg_changes": [
+    "Both project-supplied patches applied to PostgreSQL 18.7 in build copy",
+    "Original pg_raft_wal built/installed into isolated PG prefix",
+    "FUSE tests use this same binary with WAL hooks inactive"
+  ],
+  "source_checkout_modified": false,
+  "component_cases": 56,
+  "tracker_probe": {
+    "cases": 2,
+    "passed": true,
+    "no_sync": true,
+    "scope": "Actual in-process three-member Raft and NodeWalTracker, no PostgreSQL; both followers stopped before flush",
+    "observations": [
+      "fsync flush stays pending without quorum; no materialized segment; leader close fails the callback",
+      "sync_rep local flush returns without quorum; commit wait remains pending; fencing fails the wait"
+    ]
+  },
+  "smoke_modes": 4,
+  "actual_pg_hook_cases": 5,
+  "cache": "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/dirac-commit-barrier-qyuuz2jb",
+  "script_sha256": {
+    "tracker_barrier_probe.cc": "b55b64cc77cc2a1abadd0078e7b85172c42358a47fc3001febb2f235f03de47c",
+    "native_hook_probe.py": "2451943572702c9137c48abf75d1290e3d28142b556b6c894b36dc20d96a855c",
+    "fuse_barrier_probe.cc": "2793700fe4fa80398a06075b42e66776f239dbb8b4858d578b6a6065bc9ee3e1"
+  },
+  "dependency_archive_sha256": {
+    "liburing-dev_2.5-1build1_amd64.deb": "e9d61e8b44b1e7fe5237f3203e2cf55d3c9adae6c5013b9f5c95fa09abf6b712",
+    "toml-4.4.0.tar.gz": "815bfe6792aa11a13a133b86e7f0f45edc5d71eb78f5fb6686c49c7f792b9049",
+    "postgresql-18.7.tar.gz": "19c2dc7d8520e10532d082b43c36c4d2dcc6cd9e40506c6f598e7338f84bbde7",
+    "liburing2_2.5-1build1_amd64.deb": "c2aef62accee92a06263c3ad4ef46132c13e409b54296c44792a20491830a7b0",
+    "cxxopts-3.3.1.tar.gz": "3bfc70542c521d4b55a46429d808178916a579b28d048bd8c727ee76c39e2072",
+    "libfuse-dev_2.9.9-8.1build1_amd64.deb": "72b3e67b51d18054e3f6a5b7a117583a5d0785cb3a11b70c4392ba60ba1cabaa",
+    "boost_1_90_0.tar.bz2": "49551aff3b22cbc5c5a9ed3dbc92f0e23ea50a0f7325b0d198b705e8ee3fc305"
+  },
+  "uncommitted_suffix_or_power_loss_cluster_fault_tests_executed": false,
+  "pg_caller_cases": 6,
+  "native_syncrep_cases_without_hook": 1,
+  "delta_review": {
+    "date": "2026-12-18",
+    "cache": "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/dirac-barrier-delta-review-gs8hrc1b",
+    "native_results": "native-final/results.json",
+    "native_log": "native-final.log",
+    "mermaid_parser": "11.12.2",
+    "mermaid_checks": [
+      {
+        "file": "commit-barrier-analysis.md",
+        "valid": true,
+        "diagramType": "sequence",
+        "sha256": "82009f0530bcbc7bf92230ea0f0f213022a3ac5e2ccf18a0e80f4aba9f0ba5dd"
+      },
+      {
+        "file": "commit-barrier-analysis.ru.md",
+        "valid": true,
+        "diagramType": "sequence",
+        "sha256": "82009f0530bcbc7bf92230ea0f0f213022a3ac5e2ccf18a0e80f4aba9f0ba5dd"
+      }
+    ],
+    "build_copy_changes_verified": [
+      "Jamroot.jam",
+      "src/proxy/Jamfile"
+    ],
+    "upstream_test_sources_modified": false,
+    "native_probe_improvements": [
+      "Wait for configuration reload and assert the WAL sync method reported by the tested backend",
+      "Require successful cancel delivery",
+      "Return a negative reply on endpoint gate timeout",
+      "Record hook-module presence separately from the native SyncRep case"
+    ],
+    "fuse_fsync_smoke_recheck": {
+      "mode": "fuse/fsync",
+      "returncode": 0,
+      "passed": true,
+      "skipped": false,
+      "seconds": 27.68,
+      "log": "node-fuse-fsync.log"
+    }
+  }
+}

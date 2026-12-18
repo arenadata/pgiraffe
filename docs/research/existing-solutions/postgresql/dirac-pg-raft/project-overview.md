@@ -37,6 +37,8 @@ The project has two alternative modes. Classification applies to a particular mo
 
 **FUSE leaves PG code unchanged but intervenes in the critical WAL I/O path:** a userspace filesystem over `pg_wal` intercepts PostgreSQL's ordinary `write/fsync` operations. Absence of a patch does not imply compatibility with every PostgreSQL version, build, operating system or setting.
 
+[How the FUSE mount, two `pg_wal` paths and `fsync` waiting work](architecture-overview.md#how-the-fuse-mount-and-wal-interception-work).
+
 **The hooks mode is not integration solely through stock extension interfaces.** The patch adds `wal_write_hook`, `wal_flush_hook`, `wal_timeline_hook` and `sync_rep_wait_hook`. It allows a handler to replace local WAL fsync and the normal SyncRep wait; this changes critical path behavior rather than merely adding notifications. The C module forwards events to the external daemon over a Unix socket. Elections, Raft log replication and Raft commit calculation remain external.
 
 **Capture and quorum waiting are separate settings.** `wal_capture=fuse|hook` selects how WAL is captured. `commit_wait=fsync|sync_rep` selects where Raft commit is awaited: WAL flush or PG's synchronous replication path. The defaults are `fuse` and `fsync`. In `sync_rep` mode, FUSE uses a synthetic synchronous standby (`SyncAcker`), while hooks use the patch's `sync_rep_wait_hook`.
@@ -102,9 +104,11 @@ The project provides a concrete way to place **the agreement boundary before WAL
 
 **The defaults are `leader_sync=false` and `follower_sync=false`: quorum acknowledgement does not require ledger disk synchronization on the ACK path.** FUSE + `sync_rep` permits interruption of the quorum wait. PG settings also matter: `synchronous_commit=off` permits an early client response, while `local/off` do not enable the SyncRep wait. PGDATA durability after suffix removal and interrupted restore requires separate checks. See the [architecture analysis](architecture-analysis.md) for details and the [brief dossier](README.md) for findings and limits.
 
+The detailed [Raft commit-barrier analysis](commit-barrier-analysis.md) covers interception reachability, `wal_sync_method`, local/archive recovery paths and synthetic `SyncAcker` feedback. PG18.7 and the C++ components were built for that review; 56 component cases and the upstream three-node test in all four modes passed. These checks do not establish power-loss safety or complete PGDATA repair.
+
 ## Evidence basis
 
-Inspected revision: [`c7e4fd01ad32cf56181e77d43352d74adfb33aef`](https://github.com/dirac/pg-raft/tree/c7e4fd01ad32cf56181e77d43352d74adfb33aef), 2026-12-18. The description was rechecked against source code; no build or cluster tests were performed as part of this recheck.
+Inspected revision: [`c7e4fd01ad32cf56181e77d43352d74adfb33aef`](https://github.com/dirac/pg-raft/tree/c7e4fd01ad32cf56181e77d43352d74adfb33aef), 2026-12-18. The initial overview was rechecked against source; subsequent build and runtime results are recorded in the commit-barrier analysis above.
 
 - Node composition and programs: [node/Jamfile](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/Jamfile#L1-L35), [proxy/Jamfile](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/proxy/Jamfile#L21-L29).
 - Initial database and backup creation: [init_cluster](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/init.cc#L48-L108).

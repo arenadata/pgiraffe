@@ -6,6 +6,8 @@
 
 [Подробный архитектурный разбор](architecture-analysis.ru.md): цепочки, состояние, crash windows и ответы Q1–Q20.
 
+[Новый разбор commit barrier](commit-barrier-analysis.ru.md): полная цепочка quorum → WAL → разрешение PG, native callers PG18.7 и результаты сборки/проверок.
+
 [English](README.md) | Русский
 
 **Основание:** разбор исходников, 2026-12-18; [`c7e4fd01ad32cf56181e77d43352d74adfb33aef`](https://github.com/dirac/pg-raft/tree/c7e4fd01ad32cf56181e77d43352d74adfb33aef). Detached checkout: `~/ARENADATA/research-cache/pgiraffe/dirac--pg-raft`. Исходники проекта не изменялись.
@@ -49,7 +51,7 @@ Snapshot transfer устанавливает ledger state совместно с 
 
 ## Проверки и применимость
 
-Source review; C++ node build, cluster и power-loss tests не запускались. Не подготовлен требуемый dependency build C++23/Boost/b2/FUSE-or-hook. Это невыполненная validation task, не доказательство невозможности сборки.
+Первоначальный обзор был статическим. В последующем разборе commit barrier собраны PG18.7 и C++-компоненты: прошли 56 component cases и штатный трёхузловой тест во всех четырёх режимах. Power-loss tests и полный repair speculative PGDATA не выполнены; точная область проверок указана в новом разборе.
 
 Для PGiraffe: Q1–Q10 получают сравнение с operation/payload ledger и отдельным current-term no-op; Q11/Q14 требуют доказательства repair страниц; Q15 — пример backup-plus-log installation; Q16/Q17 — разделение receipt, commitment и физического replay. Следующие различающие тесты: durable flags и потеря питания большинства; cancellation/settings bypass; checkpoint до quorum в `sync_rep`; повторные promotion без архива; чтения старого primary; прерванный snapshot install. Корректность протокола и безопасный динамический состав не удостоверены.
 
