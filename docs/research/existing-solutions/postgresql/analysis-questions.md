@@ -1,0 +1,31 @@
+# Key questions for Raft implementations for PostgreSQL
+
+English | [Русский](analysis-questions.ru.md)
+
+A shared framework for architectural analysis of existing solutions. For each project, establish **the concrete mechanism addressing each question and the guarantees that mechanism provides**.
+
+## 1. How are the Raft log and PostgreSQL WAL models reconciled?
+
+What does Raft agree on, and how do its **received → committed by a quorum → applied** boundaries relate to PostgreSQL's progress? Where is the commit barrier implemented, and which primary/standby actions does it constrain: WAL delivery and replay, flush completion or COMMIT? What happens to an uncommitted suffix that has already affected PG state?
+
+The two points “received / replayed” are a simplified standby model; PostgreSQL also has write and flush positions. The central difference is **the absence of a built-in boundary for Raft commitment of WAL**. Establish separately what Raft apply means in each solution and how it relates to PG replay.
+
+**Illustration:** [the Raft log, physical standby and PostgreSQL primary](raft-wal-frontiers.html#en). Standalone HTML to open in a browser: three models, boundary explanations and an example of their integration in Dirac.
+
+## 2. How is client operation handled when the primary changes?
+
+How does a client find the primary, who detects its replacement, and who reconnects? What happens to an existing connection, an open transaction and session state? How is an unknown COMMIT outcome after a lost reply handled, and how can an operation be retried safely?
+
+## 3. How does a new node obtain initial state and catch up?
+
+Where do the data come from, and how are they transferred to an empty node? How is the initial copy aligned with the log, from which position does recovery continue, and how is a gap-free transition to the cluster's current history ensured?
+
+## 4. How is live cluster membership changed safely?
+
+Does the solution support adding and removing members without stopping the cluster? When does a node gain or lose voting rights, how does the quorum change, and what happens on failure midway through the transition, removal of an unavailable member or removal of the current leader?
+
+**“The node has received the data” does not yet mean “the node is a quorum member.”** Initial state transfer and changes to voting membership are separate tasks whose relationship must be established.
+
+For each answer, record the mechanism, native PostgreSQL facilities used, code or documentation evidence, and proof boundaries. Explicitly identify missing implementations or unavailable information.
+
+Related material: [PG integration classification](integration-classification.md), [detailed root problems](integration-problems.md), [solutions inventory](README.md).

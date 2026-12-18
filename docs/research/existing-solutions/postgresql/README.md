@@ -4,6 +4,8 @@ English | [Русский](README.ru.md)
 
 **Study queue:** [prioritized projects, segments and reading goals](study-priorities.md).
 
+**Questions for each implementation:** [four key architectural analysis questions](analysis-questions.md).
+
 **PostgreSQL integration approaches:** [shared classification for project analyses](integration-classification.md).
 
 **Delta review before commit:** [corpus consistency, corrections and review limits](commit-review.md).
