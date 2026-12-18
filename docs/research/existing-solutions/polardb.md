@@ -23,9 +23,36 @@ PolarDB streams [physical WAL](https://github.com/polardb/PolarDB-for-PostgreSQL
 
 The [synchronous SQL path](#3-sql-visibility-and-page-writes) waits before it publishes commit status. The [asynchronous path](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/src/backend/access/transam/xlog.c#L3285-L3297) can request consensus later. A [leadership change](#4-election-and-leadership-change) can terminate server processes. [Membership changes](#5-membership) use log entries. [Recovery](#6-replay-and-rejoin) uses the agreed position and can discard divergent WAL. The [failure example](#7-three-node-failure-example) separates local durability from visibility and client success.
 
-See the [proposed upstream tests](#8-what-to-test-in-upstream-postgresql) and [open questions](#open-questions).
+See the [deployment comparison](#deployment-and-transfer-to-pgiraffe), [proposed upstream tests](#8-what-to-test-in-upstream-postgresql) and [open questions](#open-questions).
 
 **Sources:** PolarDB for PostgreSQL, commit `92b47e57851bb29b58d3b5afb6c44751588122be`. The [X-Paxos design](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/doc/polardb/ha_paxos.md#L1-L9) describes the intended guarantees. The [PostgreSQL integration](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/src/backend/polar_dma/consensus_repl.c#L1489-L1507), [storage adapter](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/src/backend/polar_dma/libconsensus/polar_wrapper/polar_consensus_log.cc#L253-L266) and [X-Paxos implementation](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/src/backend/polar_dma/libconsensus/consensus/algorithm/paxos.cc#L2724-L2778) supply the implementation evidence. The failure example and proposed tests are deductions from those paths.
+
+### Deployment and transfer to pgiraffe
+
+**PolarDB uses a modified PostgreSQL server.** The vendor calls X-Paxos a [consensus service](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/doc/polardb/ha_paxos.md#L5-L11).
+In this revision, the postmaster [starts a dedicated child](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/src/backend/postmaster/postmaster.c#L566-L571)
+on [data nodes](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/src/backend/postmaster/postmaster.c#L5119-L5121)
+and [logger nodes](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/src/backend/postmaster/postmaster.c#L5177-L5179).
+The child [creates the consensus instance](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/src/backend/polar_dma/consensus_repl.c#L896-L913)
+and [starts command, status, append and advance threads](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/src/backend/polar_dma/consensus_repl.c#L837-L861).
+The postmaster [treats a nonzero exit as a child crash](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/src/backend/postmaster/postmaster.c#L3105-L3114).
+This process runs inside the server's supervision system. It is not a stock extension or an independently managed consensus store.
+
+| Component | PolarDB evidence | Proposed pgiraffe owner |
+| --- | --- | --- |
+| WAL transport | Stock physical streaming mechanism with [modified receiver and consensus checks](#2-from-follower-disk-to-committed-wal). | Keep stock transport where possible. An extension can parse complete records. Prove matching history and durable receipt before counting a vote. |
+| Elections, votes and membership | [Integrated X-Paxos library](#4-election-and-leadership-change) and [configuration log](#5-membership) in the modified server. | A preloaded worker can manage the protocol. Prove durable votes and safe voter transitions. Prefer native WAL before adding a second log. |
+| Commit and page writes | [Core WAL flush and buffer checks](#3-sql-visibility-and-page-writes). | Core must protect publication and success on all supported decision paths. Page checks depend on the rejoin policy. |
+| Fresh primary reads | **Unknown.** [Election checks](#4-election-and-leadership-change) and [tuple checks](#3-sql-visibility-and-page-writes) do not prove snapshot authority. | A worker can confirm authority. Core must check authority and local publication before each fresh snapshot. Preserve fixed snapshots. |
+| Fencing, promotion and replay | [Modified postmaster and startup](#4-election-and-leadership-change), [WAL read and reset paths](#6-replay-and-rejoin). | Core must prevent unsafe replay, promotion and SQL admission. External repair can [rewind or rebuild a fenced node](../../decisions/former-primary-rejoin.md). |
+
+The [three-zone target](../../architecture/replication-reliability.md#7-agreed-research-scope) uses three PostgreSQL data nodes.
+The vendor's [logger stores WAL without applying it](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/doc/polardb/ha_paxos.md#L9-L11). Do not count it as a ready replacement primary.
+[BiHA](biha.md#2-extension-and-core) combines a preloaded extension with core changes. Its [write threshold](biha.md#3-three-different-thresholds) is configurable.
+[Neon](neon.md#1-wal-and-durability) uses separate safekeepers and [reports quorum progress through synchronous feedback](neon.md#2-sql-and-page-server-progress).
+PolarDB puts the synchronous wait earlier, before local commit status. This makes its wait placement useful even without its second log.
+
+**Sources:** Deployment paths above and [extension feasibility](../../architecture/extension-feasibility.md). The last column gives design proposals, not tested PostgreSQL 18.0 guarantees.
 
 ## 1. From WAL to a consensus entry
 
@@ -145,6 +172,12 @@ This is a proposed test, not a measured PolarDB failure.
 In a strict mode, either prevent that bypass for protected writes or provide an equivalent visibility barrier.
 Include [cancellation, prepared transactions and restart](consensus-comparison.md#3-where-visibility-can-escape).
 Keep a returning node fenced until the [physical recovery checks](../../architecture/replication-reliability.md#8-can-wal-serve-as-the-raft-log) pass.
+
+**Test read authority separately.** After B and C commit a new row, request a fresh read on isolated A before demotion.
+Reject a stale successful result. On B, pause an earlier writer before local publication and let a later independent writer finish.
+Check the [publication gap](../../architecture/publication-and-promotion.md#q18-can-a-fresh-read-avoid-waiting-for-publication-gaps) before treating a quorum position as a complete SQL view.
+Then isolate all three nodes. None may acknowledge a new commit or expose it to another transaction.
+These are [pgiraffe acceptance tests](../../architecture/replication-reliability.md#7-agreed-research-scope), not observed PolarDB behavior.
 
 **Sources:** PostgreSQL 18.0 WAL, sender, buffer and transaction paths linked above. These tests are design proposals.
 

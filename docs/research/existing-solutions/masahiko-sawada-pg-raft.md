@@ -6,6 +6,8 @@ It does not demonstrate how to elect a recovering standby, replicate native WAL 
 Reviewed `master` at `320d2cb89a5a971ed2b3f9430b16a5ed20344da1` (15 March 2023).
 This is a source review. No build, cluster test or PostgreSQL 18 compatibility test was performed.
 
+Start with [deployment](#what-the-project-demonstrates), then check [replication](#why-an-appendentries-success-is-insufficient), [elections](#election-rules-worth-testing) and the [failure test](#physical-failover-test).
+
 ## What the project demonstrates
 
 The author calls the project [experimental](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/README.md#L1-L5).
@@ -30,6 +32,15 @@ The [default build](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a9
 The [follower handler](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L853-L879) can return success when the predecessor matches.
 It leaves processing received entries as a comment. That reply cannot prove persistence of a new entry.
 
+The [follower's success path](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L867-L872) shows the limit:
+
+```c
+					/* XXX: apply all received log entries */
+					rpc->result.success = true;
+```
+
+**Sources:** The leader, follower and build paths above. A successful RPC here does not establish client success for a replicated transaction.
+
 ## Election rules worth testing
 
 The worker [starts an election with its own vote](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L496-L521)
@@ -46,6 +57,20 @@ Two details differ from [Raft Figure 2](https://raft.github.io/raft.pdf#page=4) 
 
 These are source-derived examples, not observed election outcomes. In the [WAL mapping](../../architecture/raft-state-mapping.md), use the last complete durable entry or the retained snapshot boundary.
 Do not substitute the replay position, SQL publication horizon or CSN.
+
+## Physical failover test
+
+| Component | Deployment at this revision | What pgiraffe would need |
+| --- | --- | --- |
+| Role, RPC and queue | Stock extension design using PostgreSQL workers and libpq. SQL backends carry requests. | Reuse the queue pattern. Start voting without a writable database. |
+| Group and voter state | Extension tables. [Joining inserts a group and selects the local node for update](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/pg_raft.c#L498-L540). | Keep promises local. Prove when a voter change takes effect and how a repaired voter recovers the configuration. Local updates alone do not prove either rule. |
+| SQL authority and physical recovery | The cited worker role and text view establish neither PostgreSQL write fencing nor automatic physical promotion. Other deployment controls are unknown. | Core must check authority, visibility, fresh snapshots, replay and promotion under the [physical WAL contract](../../architecture/extension-feasibility.md#6-implementation-choice). |
+
+**Proposed test.** Isolate writable A from recovering B and C. With this worker start setting, B and C cannot elect each other while still in recovery.
+On A, test ordinary transaction success and visibility from a second session separately. Check a fresh read after the pair takes authority.
+The view predicate proves none of these properties. Before A rejoins, verify the winning history and [repair divergent files offline](../../decisions/former-primary-rejoin.md).
+
+**Sources:** [Worker and table evidence](#what-the-project-demonstrates), [agreed safety tests](../../architecture/replication-reliability.md#7-agreed-research-scope), [fresh reads](../../architecture/extension-feasibility.md#4-transaction-and-read-boundaries).
 
 ## Research set boundary
 

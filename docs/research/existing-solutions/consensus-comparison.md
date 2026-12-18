@@ -10,13 +10,13 @@ An election alone cannot establish that property.
 | Can existing PostgreSQL provide the baseline? | [Synchronous replication and failover managers](#2-postgresql-baseline) cover different parts of the problem. |
 | Is waiting before replying to `COMMIT` sufficient? | [No.](#3-where-visibility-can-escape) Cancellation, replay and restart need independent checks. |
 | Can existing Raft code guide the design? | [Read authority and membership](#4-raft-mechanisms-to-reuse) have concrete precedents. Neither defines a PostgreSQL snapshot. |
-| Which implementation is closest? | [BiHA](biha.md) combines an extension and core changes. [PolarDB](polardb.md) gates page writes on consensus. [Neon](neon.md) separates WAL durability from page storage. |
+| Which implementation is closest? | [Compare eight PostgreSQL designs](#5-physical-wal-precedents). BiHA is closest in packaging, Neon in WAL voting and PolarDB in core enforcement. |
 | What transfers from other databases? | [Shard-based Raft systems](#6-raft-in-deployed-databases) distinguish log commitment, application and SQL visibility. |
 | Why start with Raft? | [Leader selection](#7-protocol-comparison) fits ordered WAL. Keep a second design for [comparison in phase 2](../../open-questions.md). |
 
 This study compares designs against the [agreed research scope](../../architecture/replication-reliability.md#7-agreed-research-scope).
-Use [Masahiko Sawada's pg_raft](masahiko-sawada-pg-raft.md) as a secondary reference for extension workers, RPCs and election tests.
-It uses PostgreSQL 18.0 as a reproducible source baseline. It reports source analysis, not results from a running cluster.
+The upstream baseline is PostgreSQL 18.0. The individual studies identify the separate product revisions and documentation limits.
+This comparison does not rank measured throughput or failover time.
 
 ## 2. PostgreSQL baseline
 
@@ -36,9 +36,9 @@ Comparing log sequence numbers (LSNs) alone works only on a common history.
 
 | Existing approach | What it adds | Limit for this study |
 | --- | --- | --- |
-| PostgreSQL `ANY 1` | A second durable copy on the normal commit path | No election or fencing. A and B can satisfy the wait even if a different manager has authorized C. |
-| Patroni quorum mode, strict mode and fencing | Coordinates eligible voters, checks WAL positions and uses an external leadership lock | Requires a distributed configuration store. Strict mode does not close the [cancellation path](#3-where-visibility-can-escape). |
-| `pg_auto_failover` | A monitor coordinates state transitions and health checks | Its documented `wait_primary` policy clears synchronous standbys to continue writes and disables failover. That policy conflicts with the minority-write rule. |
+| [PostgreSQL `ANY 1`](postgresql-synchronous-replication.md) | A second durable copy on the normal commit path | No election or fencing. A and B can satisfy the wait even if a different manager has authorized C. |
+| [Patroni quorum mode, strict mode and fencing](patroni.md) | Coordinates eligible voters, checks WAL positions and uses an external leadership lock | Requires a distributed configuration store. Strict mode does not close the [cancellation path](#3-where-visibility-can-escape). |
+| [`pg_auto_failover`](pg-auto-failover.md) | A monitor coordinates state transitions and health checks | With `number_sync_standbys=0`, the monitor can clear the standby list to continue writes. The `wait_primary` fallback disables failover but conflicts with the minority-write rule. |
 | External timeline allocation | A coordinator reserves unique branch IDs and the proposed PostgreSQL interface avoids two archive reads | [The draft](../../architecture/replication-reliability.md#3-what-the-patch-changes) does not fence writers or establish WAL durability. |
 
 Use the fixed configuration for performance comparisons and Patroni for managed failover comparisons.
@@ -134,9 +134,34 @@ Compare both approaches for PostgreSQL. Neither guarantees uninterrupted writes 
 
 ## 5. Physical WAL precedents
 
-- [Postgres Pro BiHA: integrated high availability](biha.md). How do election votes, write availability and synchronous WAL confirmations interact?
-- [PolarDB for PostgreSQL: X-Paxos and local data pages](polardb.md). How can consensus protect page writes and recovery while PostgreSQL streams WAL?
-- [Neon: WAL consensus with safekeepers](neon.md). How does a new writer select a WAL history and establish which bytes a quorum has stored?
+**Recommendation for pgiraffe:** Put protocol decisions in a preloaded C worker. Enforce them in PostgreSQL at the [transaction, snapshot, recovery and promotion boundaries](../../architecture/extension-feasibility.md).
+This choice keeps three full PostgreSQL nodes and requires no separate consensus service.
+No examined design establishes all the required guarantees as an extension on stock PostgreSQL.
+
+| Study | Where the mechanism runs | What to reuse | What it does not establish for pgiraffe |
+| --- | --- | --- | --- |
+| [PostgreSQL synchronous replication](postgresql-synchronous-replication.md) | Stock server | WAL streaming and distinct flush and apply reports | A reply count cannot select a safe successor. |
+| [Patroni](patroni.md) | External daemon and distributed configuration store | Test quorum transitions and watchdog timing | A leader lock does not protect every SQL snapshot or commit path. |
+| [pg_auto_failover](pg-auto-failover.md) | Separate monitor extension and external keepers | Distinguish candidate eligibility from catching up | The monitor is not a third durable WAL voter. |
+| [Sawada's pg_raft](masahiko-sawada-pg-raft.md) | PostgreSQL extension | Worker messaging and election tests | An elected worker on a writable server cannot authorize recovery. |
+| [pgElephant pgraft](pgelephant-pgraft.md) | PostgreSQL extension with embedded Go Raft | Persist before messaging. Distinguish queued from applied entries. | Its key/value log does not certify PostgreSQL commit records. |
+| [BiHA](biha.md#deployment-and-adoption) | Extension and vendor server patches | Separate vote, write and replication thresholds | Vendor documentation does not locate the visibility checks. |
+| [Neon](neon.md#8-extension-or-core) | Extension, server fork, safekeepers and page servers | Fence obsolete WAL writers and verify term history | Replacing compute does not repair local PostgreSQL files. |
+| [PolarDB](polardb.md#deployment-and-transfer-to-pgiraffe) | Modified server with an X-Paxos child | Study the early synchronous wait and page-write checks | The synchronous path does not prove asynchronous or fresh-read safety. |
+
+**Why this combination?** A worker can check a voting round without changing the WAL header.
+Only the server controls when ordinary transactions leave the active array and when startup can fork a timeline.
+An external manager can automate repair but cannot close these intervals. A built-in engine could enforce the same rules.
+Prefer it if a small interface cannot keep recovery safe without exposing PostgreSQL internals.
+
+**First comparison to run.** Model committed-only replay and fenced private recovery before selective follower replay.
+The first simplifies visibility. The second may let an elected node generate its first marker without serving SQL.
+Reject either design if it loses an acknowledged write or cannot recover with a stable majority and the archive offline.
+If neither can certify the inherited history, test [pre-fork certification](../../architecture/publication-and-promotion.md#q20-can-a-new-leader-certify-the-inherited-suffix-using-only-native-wal).
+Keep [position consensus](#8-log-alternatives-and-failure-tests) as the alternative to native WAL entries.
+Compare performance only after the same safety checks pass.
+
+**Sources:** Individual studies above, [failure controls](../../reviews/commit-replication-recheck.md#1-disposition-of-cr1cr8) and [implementation choices](../../architecture/extension-feasibility.md#6-implementation-choice).
 
 ## 6. Raft in deployed databases
 

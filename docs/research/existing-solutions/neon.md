@@ -20,9 +20,11 @@ Neon calls the algorithm [Paxos-based](https://github.com/neondatabase/neon/blob
 
 [Election](#3-election-and-fencing) selects a WAL history, not a database host. [Membership changes](#4-membership) require a controller and two majorities during the transition. [Bootstrap](#5-recovery-and-bootstrap) obtains a base backup at a safe position. The [failure example](#6-failure-example-and-reuse) shows why the latest WAL byte alone cannot identify the correct history.
 
+**Deployment verdict:** The [compute build](#8-extension-or-core) combines a preloaded C extension with a modified PostgreSQL server.
+Separate services hold the votes and pages. This design does not demonstrate consensus on three stock PostgreSQL servers.
 See the [proposed upstream tests](#7-what-changes-with-local-postgresql-data-files) and [open questions](#open-questions).
 
-**Sources:** All inline references use Neon revision `fa504217c61bbcaf5c512d75830564541f917f8f`. The [protocol description](https://github.com/neondatabase/neon/blob/fa504217c61bbcaf5c512d75830564541f917f8f/docs/safekeeper-protocol.md#L1-L16) identifies the SQL acknowledgement contract. The [static model](https://github.com/neondatabase/neon/blob/fa504217c61bbcaf5c512d75830564541f917f8f/safekeeper/spec/ProposerAcceptorStatic.tla#L14-L18) assumes instant delivery and immediate WAL copying. The implementation links above establish the runtime checks.
+**Sources:** Neon repository links use revision `fa504217c61bbcaf5c512d75830564541f917f8f`. The [protocol description](https://github.com/neondatabase/neon/blob/fa504217c61bbcaf5c512d75830564541f917f8f/docs/safekeeper-protocol.md#L1-L16) identifies the SQL acknowledgement contract. The [static model](https://github.com/neondatabase/neon/blob/fa504217c61bbcaf5c512d75830564541f917f8f/safekeeper/spec/ProposerAcceptorStatic.tla#L14-L18) assumes instant delivery and immediate WAL copying. The implementation links above establish the runtime checks.
 
 ## 1. WAL and durability
 
@@ -106,6 +108,47 @@ Until that choice is verified, keep the node offline and rebuild from a trusted 
 Compare this cost with [preventing divergent page writes](polardb.md#8-what-to-test-in-upstream-postgresql).
 
 **Sources:** PostgreSQL 18.0 streaming and rewind paths linked above; [recovery requirements](../../architecture/replication-reliability.md#8-can-wal-serve-as-the-raft-log).
+
+## 8. Extension or core?
+
+The [build installs PostgreSQL before it builds the extensions](https://github.com/neondatabase/neon/blob/fa504217c61bbcaf5c512d75830564541f917f8f/Makefile#L124-L133).
+For PostgreSQL 17, [the submodule declaration](https://github.com/neondatabase/neon/blob/fa504217c61bbcaf5c512d75830564541f917f8f/.gitmodules#L13-L16) names the Neon branch.
+The [submodule entry at the studied Neon revision](https://api.github.com/repos/neondatabase/neon/contents/vendor/postgres-v17?ref=fa504217c61bbcaf5c512d75830564541f917f8f) fixes the server revision at `1e01fcea2a6b38180021aa83e0051d95286d9096`.
+The checks below concern that build. They do not identify the version of a hosted instance.
+
+| Component | Verified deployment | What pgiraffe would need |
+|---|---|---|
+| Proposer | The [local configuration preloads `neon`](https://github.com/neondatabase/neon/blob/fa504217c61bbcaf5c512d75830564541f917f8f/control_plane/src/endpoint.rs#L488-L489). Its [initialization](https://github.com/neondatabase/neon/blob/fa504217c61bbcaf5c512d75830564541f917f8f/pgxn/neon/neon.c#L511-L521) starts proposer setup. The [registered worker starts after recovery](https://github.com/neondatabase/neon/blob/fa504217c61bbcaf5c512d75830564541f917f8f/pgxn/neon/walproposer_pg.c#L689-L705). | [Worker registration](https://github.com/postgres/postgres/blob/3d6a828938a5fa0444275d3d2f67b64ec3199eb7/src/include/postmaster/bgworker.h#L114-L118) is a stock feature. An extension can run the protocol and calculate quorum positions. This worker starts too late to control initial replay. |
+| Feedback | [Synchronous replication](#2-sql-and-page-server-progress) is a stock feature. The direct call from the extension requires the server change below. | A prototype can use ordinary standby messages. Enforce the quorum decision in core before SQL visibility and success. |
+| Startup | The [modified server dispatches `--sync-safekeepers`](https://github.com/neondatabase/postgres/blob/1e01fcea2a6b38180021aa83e0051d95286d9096/src/backend/main/main.c#L233-L238). The [extension runs the standalone election](https://github.com/neondatabase/neon/blob/fa504217c61bbcaf5c512d75830564541f917f8f/pgxn/neon/walproposer_pg.c#L159-L175). | The command itself is optional. Enforce safe replay and admission for every [recovery path](../../architecture/extension-feasibility.md#5-replay-promotion-and-rejoin), including restart with local WAL. |
+| Voters and membership | External [safekeepers](#1-wal-and-durability) store WAL. The [storage controller](#4-membership) coordinates changes. | Place voter state on each PostgreSQL node. An extension can count both majorities. Persist the active configuration and apply it to elections, commits and fresh reads. Test write availability during replacement. |
+| Storage and replacement | The external [page server](#2-sql-and-page-server-progress) consumes committed WAL. [Compute startup](#5-recovery-and-bootstrap) obtains a backup. | A local replica needs a safe replay limit, a promotion check and [repair of divergent files](#7-what-changes-with-local-postgresql-data-files). A vote does not repair pages. |
+| Fresh reads and automatic failover | The [higher-term check](#3-election-and-fencing) fences appends. The checked paths do not establish a fresh SQL read fence or automatic replacement of an isolated compute. | Confirm authority for each new read or waiting batch. Enforce application before [snapshot selection](../../architecture/extension-feasibility.md#4-transaction-and-read-boundaries). Preserve fixed snapshots. Restrict stale reads to protected committed data. |
+
+**Direct feedback depends on the fork.** The [fork header](https://github.com/neondatabase/postgres/blob/1e01fcea2a6b38180021aa83e0051d95286d9096/src/include/replication/walsender.h#L60-L66) explicitly exposes `ProcessStandbyReply` for the proposer.
+The [server splits message parsing from feedback processing](https://github.com/neondatabase/postgres/blob/1e01fcea2a6b38180021aa83e0051d95286d9096/src/backend/replication/walsender.c#L2417-L2435).
+The [extension calls the second function](https://github.com/neondatabase/neon/blob/fa504217c61bbcaf5c512d75830564541f917f8f/pgxn/neon/walproposer_pg.c#L2181-L2201).
+The [server updates sender positions and releases waiters](https://github.com/neondatabase/postgres/blob/1e01fcea2a6b38180021aa83e0051d95286d9096/src/backend/replication/walsender.c#L2493-L2510).
+In [upstream 17.0](https://github.com/postgres/postgres/blob/d7ec59a63d745ba74fba0e280bbf85dc6d1caa3e/src/backend/replication/walsender.c#L2386-L2409) and [18.0](https://github.com/postgres/postgres/blob/3d6a828938a5fa0444275d3d2f67b64ec3199eb7/src/backend/replication/walsender.c#L2402-L2425), the static handler reads the wire message itself.
+That path [releases synchronous waiters](https://github.com/postgres/postgres/blob/3d6a828938a5fa0444275d3d2f67b64ec3199eb7/src/backend/replication/walsender.c#L2491-L2492). It does not expose the same direct call.
+
+**What the fork proves about visibility.** On the ordinary WAL-logged commit path, [the transaction remains active and holds locks during the wait](https://github.com/neondatabase/postgres/blob/1e01fcea2a6b38180021aa83e0051d95286d9096/src/backend/access/transam/xact.c#L1532-L1536).
+The [backend leaves the active array later](https://github.com/neondatabase/postgres/blob/1e01fcea2a6b38180021aa83e0051d95286d9096/src/backend/access/transam/xact.c#L2335-L2339).
+But [the wait can return immediately](https://github.com/neondatabase/postgres/blob/1e01fcea2a6b38180021aa83e0051d95286d9096/src/backend/replication/syncrep.c#L178-L187).
+The [cancellation branch](https://github.com/neondatabase/postgres/blob/1e01fcea2a6b38180021aa83e0051d95286d9096/src/backend/replication/syncrep.c#L317-L325) warns about local commit and leaves the wait.
+Thus return from this function alone cannot certify quorum commitment. These branches do not establish which settings or cancellations a hosted client can use.
+
+**Comparison and proposed test.** [BiHA vendor documentation](biha.md#2-extension-and-core) identifies an extension and server patches.
+[PolarDB source](polardb.md#3-sql-visibility-and-page-writes) shows checks on the synchronous publication and page-write paths.
+Neon instead places durable voting outside compute. For the [three-node target](../../architecture/replication-reliability.md#7-agreed-research-scope), isolate the writer from both peers.
+Keep its client connected. Cancel a waiting commit and take a new snapshot from another session.
+Require no unconfirmed success or visibility, even before a higher term reaches the writer.
+Let the pair recover automatically. Verify prior acknowledged writes and reject fresh reads on the isolated node.
+Repeat with all nodes isolated. No node may commit new writes.
+Measure failover time separately from safety. Compare throughput, latency, WAL volume, recovery time and resource use with synchronous replication.
+Test backups, point-in-time recovery, client protocols and operation with consensus disabled. The [failure example](#6-failure-example-and-reuse) does not verify these properties.
+
+**Sources:** Pinned compute, extension, server and upstream paths above; [extension feasibility](../../architecture/extension-feasibility.md); [research scope](../../architecture/replication-reliability.md#7-agreed-research-scope).
 
 ## Open questions
 

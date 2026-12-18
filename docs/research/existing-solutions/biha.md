@@ -22,6 +22,7 @@ The diagram shows a single segment with three data nodes. In this example both f
 See [the three thresholds](#3-three-different-thresholds), [election and fencing](#4-elections-and-fencing), [membership and referees](#5-membership-and-referees), and [repair and restore](#6-repair-and-restore).
 The [failure traces](#7-failure-traces-and-observations) show which claims need experiments.
 The [comparison](#8-what-to-reuse) identifies decisions to evaluate alongside Neon and PolarDB.
+The [component classification](#deployment-and-adoption) separates the vendor design from the proposed changes to upstream PostgreSQL.
 
 **Evidence boundary.** This study uses the English Postgres Pro Enterprise 18 manual, labeled 18.6.0 when reviewed.
 It covers a single segment unless explicitly stated. No matching public BiHA implementation tree was available for source-level verification.
@@ -34,6 +35,19 @@ The traces below describe documented behavior and derived test cases. They are n
 The vendor calls the complete solution **BiHA** and the preloaded extension `biha`.
 The [product description](https://postgrespro.com/docs/enterprise/18/biha-solution#BIHA-SOLUTION) explicitly includes core patches, `biha-background-worker`, a SQL interface and `bihactl`.
 This is evidence for a hybrid implementation. It does not show that the same extension runs on stock PostgreSQL.
+
+### Deployment and adoption
+
+The vendor says that BiHA needs no additional external cluster software.
+The [administration utility](https://postgrespro.com/docs/enterprise/18/biha-solution#BIHA-SOLUTION) is a separate program. The server worker coordinates the nodes.
+
+| Component | BiHA deployment (vendor documentation only) | Proposed use in pgiraffe |
+| --- | --- | --- |
+| `biha`, SQL interface and worker | Vendor extension in a modified server. Compatibility with stock PostgreSQL is unknown. | Use a [stock PostgreSQL extension](../../architecture/extension-feasibility.md#2-extension-components) for heartbeats, elections and status. Persist votes before replies. |
+| Server patches | PostgreSQL core modification. The manual does not assign individual checks to patches. | Test [narrow core changes](../../architecture/extension-feasibility.md#6-implementation-choice) for transaction decisions, fresh snapshots, replay and promotion. |
+| Physical streaming, slots and strict [`ANY 1`](https://www.postgresql.org/docs/18/runtime-config-replication.html#GUC-SYNCHRONOUS-STANDBY-NAMES) | [Stock PostgreSQL features](https://www.postgresql.org/docs/18/warm-standby.html#SYNCHRONOUS-REPLICATION). BiHA manages the configuration. | Reuse transport and flush reports. The worker must identify the active voters, term and matching WAL history before counting replies. |
+| [Relaxed `MIN 0`](#3-three-different-thresholds) | Vendor server syntax. The exact patch is unknown. | Exclude it from protected commits. Loss of a durable majority must stop commitment. |
+| `bihactl` and [Enterprise rewind](#6-repair-and-restore) | External utility processes. `--biha` is a vendor change to the rewind tool. | Use external tools for setup and offline repair. Verify identity and history before the worker can vote again. |
 
 ### Initialization and persistent state
 
@@ -112,6 +126,16 @@ The leader's flush does not count as a standby reply. One reply can cover many t
 These are Enterprise server settings. The cited BiHA documentation does not establish whether a cluster can prohibit every per-transaction override.
 The [server's restart caveat](https://postgrespro.com/docs/enterprise/18/warm-standby#SYNCHRONOUS-REPLICATION-HA) is important: after a crash during a synchronous wait, local recovery can mark X committed even if a standby lacks it.
 This does not prove that BiHA reopens that node for reads. Test the order of recovery, fencing and snapshot admission.
+
+**Verified upstream behavior only.** In PostgreSQL 18.0, [a user cancellation can end the synchronous wait after local commit](https://github.com/postgres/postgres/blob/3d6a828938a5fa0444275d3d2f67b64ec3199eb7/src/backend/replication/syncrep.c#L311-L325).
+The server issues this warning detail:
+
+```text
+The transaction has already committed locally, but might not have been replicated to the standby.
+```
+
+This explains why the [cancellation test](#7-failure-traces-and-observations) records both the client result and a second session's view.
+The vendor patches may change this path. The manual does not settle that question.
 
 **Configuration matters.** The vendor documents enabling synchronous mode as irreversible for the cluster.
 Administrators can still [change the synchronous set](https://postgrespro.com/docs/enterprise/18/biha-administration#BIHA-MANAGING-REPLICATION) or [relax the minimum](https://postgrespro.com/docs/enterprise/18/biha-administration#BIHA-RELAXED-SYNC-REPLICATION).
@@ -293,6 +317,23 @@ These are historical fixes, not claims that the reviewed release still has those
 3. Track voting, leadership eligibility, WAL storage and replay as separate capabilities. Begin with three full data voters.
 4. Preserve voter identity through rewind and suppress live membership on a restored copy. Keep WAL decoding available during isolated recovery.
 5. Test the worker, the database server and the network independently. A worker restart must not reopen writes under stale authority.
+
+### Acceptance criteria for pgiraffe
+
+Apply the [agreed scope](../../architecture/replication-reliability.md#7-agreed-research-scope) to three full voters, one per zone.
+These are proposed checks, not BiHA guarantees.
+
+- **Partition:** Only the connected pair may commit new writes. If all three lose contact, none may commit.
+  Test existing sessions before the heartbeat timeout expires. A timeout cannot substitute for agreement on X.
+- **Visibility:** X must see its own writes. Require durable quorum commitment before client success or visibility to another transaction.
+  Check both conditions independently, including prepared transactions.
+- **Reads:** Before a fresh primary snapshot, confirm authority with a quorum and apply the required committed prefix.
+  Preserve existing snapshots. Permit explicitly stale replica reads. A healthy watchdog cannot prove freshness.
+- **Promotion:** With the archive offline, verify the winning history before replay passes its confirmed boundary or promotion creates a new timeline.
+  If required WAL is missing, keep writes closed. Measure the delay separately from safety.
+  [Stop and rewind the former primary](../../decisions/former-primary-rejoin.md) or rebuild it before readmission.
+- **Membership:** Compare [Neon's joint majorities](neon.md#4-membership) with one voter change at a time.
+  Test a crash between changes. Verify that every new quorum preserves earlier commits and measure any write interruption.
 
 **Still unverified for BiHA:** persistent vote ordering, the precise LSN used for elections, joint membership safety, per-snapshot authority checks, cancellation behavior, and whether consensus gates page writes or all replay.
 The public architecture is useful evidence for a hybrid implementation. It does not resolve these [core integration questions](../../architecture/extension-feasibility.md#6-implementation-choice).
