@@ -14,6 +14,10 @@ English notes use filenames without a language suffix; Russian versions use `.ru
 
 First, compile overview inventories with brief technical profiles. Then create a separate subdirectory for each solution's detailed architectural study.
 
+- [PostgreSQL source architecture comparison](existing-solutions/postgresql/architecture-comparison.md); [source registry/checkpoint](existing-solutions/postgresql/research-progress.md).
+
+- [Architecture dossier quality recheck: completeness and corrections](existing-solutions/postgresql/quality-review.md).
+
 ## Writing guidelines
 
 - Be concise, technically precise, and cite sources.

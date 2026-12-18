@@ -363,3 +363,17 @@ The Raft implementation status of each database is not independently established
 The survey is substantially more complete, but **coverage of all existing solutions has not been demonstrated**. Remaining gaps include unexhausted broad GitHub README result sets, unindexed/closed-source work, some alternate branches, and other hosting platforms without a full API crawl. Applications merely using PG and Raft alongside each other are not exhaustively listed; the inventory focuses on engineering integrations, with PG-store/command-wrapper examples retained as a separate class.
 
 No builds or tests were run. The second search added profiles and refined classification but did not replace a future architectural audit. No new files or empty solution directories were created during that recheck.
+
+
+## Source-stage follow-up, 2026-12-17
+
+The [source registry](research-progress.md) covers 59 checkouts/58 bilingual dossiers, with exact revisions and review limits. Four previously unpinned references (HyperionDB fork, Canonical watcher, NestJS app, mha4rdb) were resolved to HEAD once and then reviewed at that SHA; original discovery pins were not silently advanced.
+
+Source corrections: Rust-line quan compute is stock PG16/archive_command, not the README's patched-compute path; pg_broker default SQL is 0.2.0; Python wrapper applies DAO only on its leader. PgVisor has OpenRaft components but the active election path is HTTP polling/minimum node ID. Hanzo SQLHA and Gorgona GFM contain real PG HA adapters under custom/external protocols, so their exclusion is specifically from demonstrated **Raft**, not from PG HA altogether. The current ShardPG membership code differs materially from its older no-joint-consensus audit.
+
+These are source-stage findings; see the linked dossiers for code lines, executed tests and unverified failure scenarios. Other-engine/PG-wire-only projects listed for track 2 remain outside this PG-engine pass. A reference to a planned protocol or private engine is not an implemented public adapter.
+
+
+## Deep source pass — 2026-12-18
+
+The selected registry now has39 paired deep analyses and19 bounded exclusions/availability reviews. [Current coverage](deep-coverage.md), [root integration problems](integration-problems.md), [executed checks and limits](deep-tests.md). This search log preserves discovery history and original links; it is not the latest source-proof matrix. Twelve historical pinned README references outside the checkout registry and one mutable historical raw URL were not revalidated by the final local source checker; see deep-verification.json. They are not safety evidence for the deep conclusions.

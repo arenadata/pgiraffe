@@ -363,3 +363,17 @@ ShardPG: main `CyanPandas/ShardPG` и проверенная более позд
 Обзор стал существенно полнее, но **полный охват всех существующих решений не доказан**. Остались невычерпанные широкие GitHub README-выдачи, неиндексируемые/закрытые разработки, часть alternate branches и другие хостинги без полного API-обхода. Прикладные системы, просто использующие PG и Raft рядом, не перечисляются исчерпывающе; реестр выделяет инженерные интеграции, а PG-store/command-wrapper примеры сохранены отдельным классом.
 
 Сборки и испытания не выполнялись. Повторный поиск добавил карточки и уточнил классификацию, но не заменил будущий архитектурный аудит. Новых файлов/пустых solution-каталогов в этой перепроверке не создавалось.
+
+
+## Исходниковый этап, 2026-12-17
+
+[Реестр](research-progress.ru.md) учитывает 59 checkout/58 двуязычных досье с точными ревизиями и границами проверки. Четыре unpinned ссылки (HyperionDB fork, Canonical watcher, NestJS app, mha4rdb) один раз разрешены в HEAD и прочитаны по этому SHA; исходные discovery pins незаметно не обновлялись.
+
+Исправления по коду: Rust compute quan — stock PG16/archive_command, не описанный README patched path; default SQL pg_broker — 0.2.0; Python wrapper применяет DAO только на лидере. В PgVisor есть компоненты OpenRaft, но активные выборы — HTTP polling/minimum ID. Hanzo SQLHA и Gorgona GFM содержат настоящие PG HA adapters с custom/external protocols; исключаются именно из доказанного **Raft**, не из PG HA вообще. Текущий membership ShardPG существенно отличается от старого audit без joint consensus.
+
+Основания — в досье: code lines, выполненные тесты, непроверенные failure scenarios. Other-engine/PG-wire-only из track 2 вне PG-engine прохода. План протокола/private engine не равен реализованному public adapter.
+
+
+## Deep source pass — 2026-12-18
+
+В выбранном реестре39 пар углублённого анализа и19 ограниченных проверок исключений/доступности. [Актуальный охват](deep-coverage.ru.md), [корневые проблемы](integration-problems.ru.md), [выполненные проверки/ограничения](deep-tests.ru.md). Searchlog сохраняет discovery history и исходные ссылки; это не актуальная source-proof matrix. Финальная локальная проверка не перепроверяла12 исторических pinned README refs вне checkout registry и один mutable historical raw URL — см. deep-verification.json. Они не используются как safety evidence новых выводов.

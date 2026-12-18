@@ -2,11 +2,25 @@
 
 English | [Русский](README.ru.md)
 
-**Reviewed: December 17, 2026. Stage 1 — discovery and technical classification.** Sources: public documentation, source code at specific revisions, and developer publications. No builds or tests were run; implementation correctness has not been independently established.
+**Study queue:** [prioritized projects, segments and reading goals](study-priorities.md).
+
+**PostgreSQL integration approaches:** [shared classification for project analyses](integration-classification.md).
+
+**Delta review before commit:** [corpus consistency, corrections and review limits](commit-review.md).
+
+**Substantive recheck 2026-12-18:** [depth assessment and corrections](architecture-recheck.md), [all 58 dossiers](architecture-recheck-matrix.md). Useful selected architecture paths; full lifecycle and all available source are not uniformly closed.
+
+**Deep pass 2026-12-18:** [12 root problems](integration-problems.md), [architecture comparison](architecture-comparison.md), [39 deep /19 boundary: coverage](deep-coverage.md), [executed checks](deep-tests.md), [current checkpoint](research-progress.md). Full lifecycle/safety verification is not claimed.
+
+**Quality recheck:** [per-dossier completeness and corrections](quality-review.md); [native PG commit, MVCC, replay and integration points](pg-integration-boundaries.md).
+
+**Reviewed: December 17, 2026. Stage 1 — discovery and technical classification.** Sources: public documentation, source code at specific revisions, and developer publications. This discovery stage ran no builds or tests. Later source-level checks are recorded separately below; implementation correctness has not been independently established.
 
 The inventory contains **33 solution and prototype profiles**, including application wrappers and PostgreSQL used as Raft storage. A second search on 2026-12-17 added 12 projects missed in the first pass. Related copies, plans, insufficiently supported claims, and other algorithms are listed separately. This is neither a count of complete consensus replication implementations for PostgreSQL WAL nor a guarantee of exhaustive internet coverage.
 
 [Methodology, queries, revisions, and search limitations](search-log.md). [Common research outline](../README.md).
+
+**Stage 2 — source research:** 59 pinned checkouts, 58 bilingual dossiers. [Architecture comparison](architecture-comparison.md), [registry, depth and checkpoint](research-progress.md), [revisions](source-manifest.json). Traced call paths, incomplete integrations and private-source boundaries are distinguished; this is not a full safety audit.
 
 ## Classes
 
@@ -33,7 +47,7 @@ Public source availability and the commercial model are independent properties. 
 | 4 | [BiHA / Postgres Professional](#4-biha--postgres-professional) | C | Closed-source BiHA; exact component license not checked | Commercial Postgres Pro distribution; Enterprise 18 documentation. |
 | 5 | [HyperionDB / pg_replica](#5-hyperiondb--pg_replica) | C | Public, AGPL-3.0 | Author claims production use; PGXN labels releases stable. Not independently verified. |
 | 6 | [pg_raft / dreamoutbox](#6-postgresql-raft-extension--dreamoutbox) | C | Public; license not established | Implemented PG18 prototype/project; commercial model and production maturity not established. |
-| 7 | [pgbattery / electricapp](#7-pgbattery--electricapp) | C | Public, AGPL-3.0 | Alpha according to README; commercial model not established. |
+| 7 | [pgbattery / electricapp](#7-pgbattery--electricapp) | C | Public, AGPL-3.0 | Alpha according to README; AGPL source and a separate commercial offer documented in LICENSE_COMMERCIAL. |
 | 8 | [pg-ha / seraphico](#8-pg-ha--seraphico) | C | Public, Apache-2.0 | Implementation with documented invariants and outstanding work; commercial model not established. |
 | 9 | [PgVisor / dreamoutbox](#9-pgvisor--dreamoutbox) | C | Public; license not established | Supervisor/proxy; commercial model and production maturity not established. |
 | 10 | [pg-agent-rs / ophymx](#10-pg-agent-rs--ophymx) | C | Public, MIT OR Apache-2.0 | Workspace version 0.10.1; commercial model not established. |
@@ -67,6 +81,8 @@ All profiles were reviewed on **2026-12-17**. Status and licenses are listed in 
 
 ### 1. pg-raft / dirac
 
+[Source dossier](dirac-pg-raft/README.md).
+
 **Revision:** [c7e4fd01](https://github.com/dirac/pg-raft/tree/c7e4fd01ad32cf56181e77d43352d74adfb33aef). C++, with a custom Raft implementation alongside PG. WAL operations and bytes pass through the consensus log; the ledger combines index/term, operation description, and payload. Materialized WAL files remain separate copies. The main path intercepts WAL through FUSE; another variant uses a PostgreSQL patch and hooks. [Storage](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/docs/ledger.md), [hooks](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/pg_raft_wal/pg_raft_wal.c).
 
 **Relevance:** a direct example of the boundary between Raft commitment and serving WAL to standbys. **Investigate next:** differences between flush-gated and sync-rep-commit modes, recovery, compaction, timelines, and configuration restrictions. The project itself maintains a list of unresolved correctness issues. [WAL sender](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/docs/wal_sender.md), [TODO](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/docs/todo.md).
@@ -93,11 +109,15 @@ All profiles were reviewed on **2026-12-17**. Status and licenses are listed in 
 
 ### 5. HyperionDB / pg_replica
 
+[Source dossier](hyperiondb/README.md).
+
 **Revision:** [e19a55a1](https://github.com/hyperiondb/hyperiondb/tree/e19a55a1a0aa52dbe52fcc5c6bf8438403403f77). Rust/pgrx + OpenRaft inside a background worker. The Raft command is a decision about the primary; physical streaming replication carries user WAL. [`Decision` type](https://github.com/hyperiondb/hyperiondb/blob/e19a55a1a0aa52dbe52fcc5c6bf8438403403f77/src/failover.rs#L37), [architecture](https://github.com/hyperiondb/hyperiondb/blob/e19a55a1a0aa52dbe52fcc5c6bf8438403403f77/docs/ARCHITECTURE.md).
 
 **Relevance:** an embedded control plane, synchronous quorum, and former-primary rejoin. **Investigate next:** LSN/timeline rules, the relationship between voting and write acknowledgments, and fencing. PGXN releases and GitHub HEAD are not treated as equivalent: [PGXN 0.6.5](https://pgxn.org/dist/pg_replica/0.6.5/) identifies stable releases but does not validate the current branch.
 
 ### 6. postgresql-raft-extension / dreamoutbox
+
+[Source dossier](dreamoutbox-pg-raft/README.md).
 
 **Revision:** [0e0731ea](https://github.com/dreamoutbox/postgresql-raft-extension/tree/0e0731eabe2f772bdf086367491f5bf04bccf6d2). C/PGXS, custom Raft in a PG18 background worker. The replicated `SET_PRIMARY` command authorizes a role change; promotion, upstream, and synchronous standbys are then configured. WAL travels through ordinary streaming replication. [Commands](https://github.com/dreamoutbox/postgresql-raft-extension/blob/0e0731eabe2f772bdf086367491f5bf04bccf6d2/src/raft_cmd.h), [PG actions](https://github.com/dreamoutbox/postgresql-raft-extension/blob/0e0731eabe2f772bdf086367491f5bf04bccf6d2/src/pg_actions.c).
 
@@ -105,11 +125,15 @@ All profiles were reviewed on **2026-12-17**. Status and licenses are listed in 
 
 ### 7. pgbattery / electricapp
 
+[Source dossier](pgbattery/README.md).
+
 **Revision:** [d1b5e629](https://github.com/electricapp/pgbattery/tree/d1b5e629ffa6bd7f9dbbaf99f39589116f4d62b4). Rust + OpenRaft. Consensus state describes membership, modes, and authority; `raft.db` is separate from PGDATA, and WAL travels through streaming replication. [Commands](https://github.com/electricapp/pgbattery/blob/d1b5e629ffa6bd7f9dbbaf99f39589116f4d62b4/src/governor/state_machine.rs#L490), [architecture](https://github.com/electricapp/pgbattery/blob/d1b5e629ffa6bd7f9dbbaf99f39589116f4d62b4/docs/ARCHITECTURE.md).
 
 **Relevance:** the gateway distinguishes a migratable idle connection from an in-flight request; it returns an error for an uncertain outcome rather than silently retrying SQL. [Failover handler](https://github.com/electricapp/pgbattery/blob/d1b5e629ffa6bd7f9dbbaf99f39589116f4d62b4/src/gateway/handlers/failover.rs#L348). **Investigate next:** migratable session state, synchronous replica set, candidate freshness, leases, and reads. Claimed TLA+/chaos checks were not repeated by us.
 
 ### 8. pg-ha / seraphico
+
+[Source dossier](seraphico-pg-ha/README.md).
 
 **Revision:** [368404b7](https://github.com/seraphico/pg-ha/tree/368404b7d5996dff08e3557ea38365f214c86d17). Rust/OpenRaft DCS, KV/CAS/TTL leader lock, external HA agent, and TCP proxy. The consensus log is the DCS's own WAL; PG WAL is replicated separately. [State machine](https://github.com/seraphico/pg-ha/blob/368404b7d5996dff08e3557ea38365f214c86d17/crates/pg-ha-dcs/src/state_machine.rs), [contract](https://github.com/seraphico/pg-ha/blob/368404b7d5996dff08e3557ea38365f214c86d17/docs/en/invariants.md).
 
@@ -117,11 +141,15 @@ All profiles were reviewed on **2026-12-17**. Status and licenses are listed in 
 
 ### 9. PgVisor / dreamoutbox
 
-**Revision:** [7e335d26](https://github.com/dreamoutbox/pgvisor/tree/7e335d2629ff40e967c26350bab9c906e88c2ac5). Rust/OpenRaft supervisor and L7 proxy. Consensus entries register nodes, roles, and KV state; PG handles SQL/WAL. WAL archiving and basebackup form a separate backup pipeline. [Commands](https://github.com/dreamoutbox/pgvisor/blob/7e335d2629ff40e967c26350bab9c906e88c2ac5/crates/pgvisor-core/src/raft/types.rs), [WAL pipeline](https://github.com/dreamoutbox/pgvisor/blob/7e335d2629ff40e967c26350bab9c906e88c2ac5/PGVISOR_WAL.md).
+[Source dossier](pgvisor/README.md).
+
+**Revision:** [7e335d26](https://github.com/dreamoutbox/pgvisor/tree/7e335d2629ff40e967c26350bab9c906e88c2ac5). Rust supervisor and L7 proxy with available OpenRaft components. The active election is HTTP polling; the Raft runtime is not wired into the shipped executables. Declared control entries contain nodes, roles and KV; PG handles SQL/WAL. WAL archiving and basebackup form a separate backup pipeline. [Commands](https://github.com/dreamoutbox/pgvisor/blob/7e335d2629ff40e967c26350bab9c906e88c2ac5/crates/pgvisor-core/src/raft/types.rs), [WAL pipeline](https://github.com/dreamoutbox/pgvisor/blob/7e335d2629ff40e967c26350bab9c906e88c2ac5/PGVISOR_WAL.md).
 
 **Relevance:** orchestration, bootstrap, and client routing. **Investigate next:** buffering/retry guarantees, open transactions, and lease fencing. Archiving WAL does not mean committing it through Raft.
 
 ### 10. pg-agent-rs / ophymx
+
+[Source dossier](pg-agent-rs/README.md).
 
 **Revision:** [5e5a1d1c](https://github.com/ophymx/pg-agent-rs/tree/5e5a1d1c9bea187f91e8522b228997b95d6b4ea2). OpenRaft + redb; an agent for PostgreSQL/pgpool-II. Agrees on authority through lease/CAS operations; the Raft leader need not be the PG primary. [Consensus adapter](https://github.com/ophymx/pg-agent-rs/blob/5e5a1d1c9bea187f91e8522b228997b95d6b4ea2/crates/pg-agent-core/src/raftconsensus.rs#L1), [workspace license](https://github.com/ophymx/pg-agent-rs/blob/5e5a1d1c9bea187f91e8522b228997b95d6b4ea2/Cargo.toml#L9).
 
@@ -129,11 +157,15 @@ All profiles were reviewed on **2026-12-17**. Status and licenses are listed in 
 
 ### 11. Patroni
 
+[Source dossier](patroni-raft/README.md).
+
 **Revision:** [b6d00ee4](https://github.com/patroni/patroni/tree/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab). HA manager; its embedded Raft DCS uses PySyncObj for control KV state. Other modes use an external DCS, including etcd/Consul; data travels through streaming replication. [Backend code](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/dcs/raft.py).
 
 **Status:** Patroni 5.0.0 was released on 2026-12-16; its own Raft backend is deprecated in current documentation. [Release](https://www.postgresql.org/about/news/patroni-500-released-3494/), [backend deprecation](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/docs/ENVIRONMENT.rst#L139). **Relevance:** a baseline for comparing an external control plane. **Investigate next:** the specific DCS and sync/quorum mode; guarantees of one mode cannot be transferred to others.
 
 ### 12. Stolon / Sorint.lab
+
+[Source dossier](stolon/README.md).
 
 **Revision:** [bcea7a75](https://github.com/sorintlab/stolon/tree/bcea7a7548d5e2af95025cefbfd526f98c15b5e6). Keepers/sentinels/proxy, external etcd/Consul/Kubernetes store, and physical streaming replication. No custom WAL-Raft engine is claimed. [README](https://github.com/sorintlab/stolon/blob/bcea7a7548d5e2af95025cefbfd526f98c15b5e6/README.md).
 
@@ -141,11 +173,15 @@ All profiles were reviewed on **2026-12-17**. Status and licenses are listed in 
 
 ### 13. pgcluster / vontikov
 
+[Source dossier](vontikov-pgcluster/README.md).
+
 **Revision:** [86e4b03a](https://github.com/vontikov/pgcluster/tree/86e4b03ab94c66b3d8e9a1d31d7f6ff8a4d3f6c5). PG and a monitoring agent in a Docker image; external etcd or Stoa for leader election/cluster state. The repository is archived. [README](https://github.com/vontikov/pgcluster/blob/86e4b03ab94c66b3d8e9a1d31d7f6ff8a4d3f6c5/README.md).
 
 **Relevance:** a historical DCS-based approach. **Not established:** a detailed data-path contract or current support. It is not counted as a separate consensus WAL engine.
 
 ### 14. PgDog Enterprise
+
+[Source dossier](pgdog/README.md).
 
 **Revisions:** CE [0c361f79](https://github.com/pgdogdev/pgdog/tree/0c361f79a14f68550fd644341da18c0fd7af7827), Helm [75bf119b](https://github.com/pgdogdev/helm-ee/tree/75bf119b05bef5407abf866faacc634ec22cb50a). EE uses Raft for its HA control plane, maintenance state, and distributed sequence values. The changelog distinguishes AGPL CE from the Enterprise license; the public MIT Helm chart describes `raft.redb` but does not disclose the consensus core implementation. [EE changelog](https://github.com/pgdogdev/pgdog/blob/0c361f79a14f68550fd644341da18c0fd7af7827/CHANGELOG-ENTERPRISE.md), [deployment](https://github.com/pgdogdev/helm-ee/blob/75bf119b05bef5407abf866faacc634ec22cb50a/README.md#L57).
 
@@ -153,11 +189,15 @@ All profiles were reviewed on **2026-12-17**. Status and licenses are listed in 
 
 ### 15. DB Branch
 
+[Source dossier](db-branch/README.md).
+
 **Revision:** [227b2b86](https://github.com/db-branch/db-branch/tree/227b2b86c4fc4cd9f28e847ee77679545afd8fe5). Manages PostgreSQL/MySQL branches on ZFS. HashiCorp Raft/raft-boltdb agrees on a registry of bases, branches, nodes, operations, and configuration; this is a metadata plane, not a stream of SQL/WAL. [FSM](https://github.com/db-branch/db-branch/blob/227b2b86c4fc4cd9f28e847ee77679545afd8fe5/internal/infrastructure/raftstore/fsm.go), [storage](https://github.com/db-branch/db-branch/blob/227b2b86c4fc4cd9f28e847ee77679545afd8fe5/internal/infrastructure/raftstore/store.go).
 
 **Distribution:** Apache-2.0 core and paid modules according to the [README](https://github.com/db-branch/db-branch/blob/227b2b86c4fc4cd9f28e847ee77679545afd8fe5/README.md). **Relevance:** membership, snapshots, and administrative operations. **Not established:** HA guarantees for user transactions; managing snapshot replication is not equated with Raft commitment of every PG change.
 
 ### 16. pgraft / pgElephant
+
+[Source dossier](pgelephant-pgraft/README.md).
 
 **Revision:** [bc816afe](https://github.com/pgElephant/pgraft/tree/bc816afee21018a6836356fcc8d2cbf44753be54), control version 2.0.0. C/Go bridge to etcd-io/raft, SQL API, and its own KV store. Committed entries are passed to a C apply queue. **The inspected worker has no database connection/transaction and explicitly rejects arbitrary SQL apply**; the presence of `SPI_execute` further down does not make that path functional. [Apply guard](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_apply.c#L86), [worker](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft.c#L206).
 
@@ -165,11 +205,15 @@ All profiles were reviewed on **2026-12-17**. Status and licenses are listed in 
 
 ### 17. pg_raft / Masahiko Sawada
 
+[Source dossier](masahiko-sawada-pg-raft/README.md).
+
 **Revision:** [320d2cb8](https://github.com/MasahikoSawada/pg_raft/tree/320d2cb89a5a971ed2b3f9430b16a5ed20344da1), SQL version 1.0. Experimental C extension: worker, node/group management, election RPCs over SQL/libpq. The checklist leaves log replication and join/part incomplete. [README and TODO](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/README.md).
 
 **Relevance:** election integration prototype. **Not established:** a complete, robust replication protocol. Log tables and an AppendEntries RPC do not remove this limitation.
 
 ### 18. pg_leader / extio1
+
+[Source dossier](pg-leader/README.md).
 
 **Revision:** [14a3e656](https://github.com/extio1/pg_leader/tree/14a3e656552ec48bc07114a9d5280ba22d8e4756). C extension with Raft-inspired leader election and a Linux network-namespace test setup. The author explicitly limits its purpose to leader election. [Description](https://github.com/extio1/pg_leader/blob/14a3e656552ec48bc07114a9d5280ba22d8e4756/README.md).
 
@@ -177,13 +221,17 @@ All profiles were reviewed on **2026-12-17**. Status and licenses are listed in 
 
 ### 19. RaftWithPostgresAsStore
 
+[Source dossier](raft-with-postgres-as-store/README.md).
+
 **Revision:** [15c76f2c](https://github.com/ArturMarekNowak/RaftWithPostgresAsStore/tree/15c76f2c51959d05bceaa641acccdbff7d26c2b2). Artur Marek Nowak; Go/HashiCorp Raft. Uses GORM to store the log, stable state, and KV FSM in PostgreSQL tables. PG provides local persistence for Raft's own entries. [Setup](https://github.com/ArturMarekNowak/RaftWithPostgresAsStore/blob/15c76f2c51959d05bceaa641acccdbff7d26c2b2/setup/raft.go), [storage/FSM](https://github.com/ArturMarekNowak/RaftWithPostgresAsStore/blob/15c76f2c51959d05bceaa641acccdbff7d26c2b2/internal/database/postgres_accessor.go).
 
 **Relevance:** PG as a storage adapter. **Limitation:** snapshot/restore contain unfinished methods. This is not cluster replication of arbitrary PG tables; atomicity of apply and progress tracking requires separate verification.
 
 ### 20. raft-postgres-wrapper
 
-**Revision:** [3977d25f](https://github.com/tarunannapareddy/raft-postgres-wrapper/tree/3977d25f93559bf5e33a0ff994dfed72670bda93). Python/HTTP and a custom Raft-like protocol over CartDAO commands. Executes an application action in PostgreSQL after consensus; term/log/staged state is in memory in the inspected code. [Node](https://github.com/tarunannapareddy/raft-postgres-wrapper/blob/3977d25f93559bf5e33a0ff994dfed72670bda93/node.py).
+[Source dossier](raft-postgres-wrapper/README.md).
+
+**Revision:** [3977d25f](https://github.com/tarunannapareddy/raft-postgres-wrapper/tree/3977d25f93559bf5e33a0ff994dfed72670bda93). Python/HTTP and a custom Raft-like protocol over CartDAO commands. The DAO executes only on the leader after the prototype’s response-counting condition; followers do not execute that PG action; term/log/staged state is in memory in the inspected code. [Node](https://github.com/tarunannapareddy/raft-postgres-wrapper/blob/3977d25f93559bf5e33a0ff994dfed72670bda93/node.py).
 
 **Relevance:** a minimal illustration of command → consensus → PG. **Limitation:** durable consensus state storage is not established; the prototype cannot be treated as crash-safe PostgreSQL replication.
 
@@ -195,11 +243,15 @@ A separate HA description identifies DB_HA over streaming replication, sync/asyn
 
 ### 22. Shahrah / rs-alireza
 
+[Source dossier](shahrah/README.md).
+
 **Revision:** [ac057a6c](https://github.com/rs-alireza/shahrah/tree/ac057a6c7bf45395f33e74ff47d61486bd03ddfb). Rust PG proxy for geo-sharding. OpenRaft agrees on `SetTopology` and `KeyMoved`; a custom JSON file holds log/vote/FSM state. SQL executes on PostgreSQL backends; user WAL is not this Raft's payload. [Commands](https://github.com/rs-alireza/shahrah/blob/ac057a6c7bf45395f33e74ff47d61486bd03ddfb/crates/topology/src/types.rs), [store/apply](https://github.com/rs-alireza/shahrah/blob/ac057a6c7bf45395f33e74ff47d61486bd03ddfb/crates/topology/src/store.rs).
 
 **Relevance:** consistent routing and key relocation. **Investigate next:** JSON-store crash durability, atomicity of routing changes and data migration, and reads through follower proxies. Consensus on topology does not establish consensus on every PG change.
 
 ### 23. ProtectDB / ssudarshaniitb
+
+[Source dossier](protectdb/README.md).
 
 **Revision:** [ab4f19d5](https://github.com/ssudarshaniitb/protectdb/tree/ab4f19d541955bc98aa0a7e36d20948d4ea32bc7). Modified PostgreSQL with Aria/BCDB deterministic execution, a C++ gateway, and NuRaft. The Raft log contains requests/SQL batches; the `commit()` callback parses them and queues them for the PG executor. A separate segmented Raft log does not replace PG's internal logging. [Callback](https://github.com/ssudarshaniitb/protectdb/blob/ab4f19d541955bc98aa0a7e36d20948d4ea32bc7/protectdb_modules/src/pg_state_machine.cxx#L351), [execution queue](https://github.com/ssudarshaniitb/protectdb/blob/ab4f19d541955bc98aa0a7e36d20948d4ea32bc7/protectdb_modules/src/pg_state_machine.cxx#L587), [Raft storage](https://github.com/ssudarshaniitb/protectdb/blob/ab4f19d541955bc98aa0a7e36d20948d4ea32bc7/protectdb_modules/src/durable_log_store.cxx).
 
@@ -207,17 +259,23 @@ A separate HA description identifies DB_HA over streaming replication, sync/asyn
 
 ### 24. ShardPG / pg_partdist
 
+[Source dossier](shardpg/README.md).
+
 **Reviewed development line:** [xinrongpeng14-web/shardpg, 4f4e5453](https://github.com/xinrongpeng14-web/shardpg/tree/4f4e5453497d6eed1a7fa5944cda488f1e6429fa). PG16 + Citus13.1, `pg_partdist`/`pg_raft` extensions, and mandatory core patches. Custom C Raft: group 0 for control, partition groups for PartWAL; a separate RDL stores descriptors and commit/truncation/snapshot events. [Current overview and limitations](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/README.md), [RDL](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_durable_log.c), [PG/Raft boundary](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/raft_boundary.c).
 
 **Relevance:** a direct experiment with per-partition WAL, quorum/apply, and 2PC decisions. **Limitation:** the README explicitly reports unresolved defects, including loss or invisibility of acknowledged data. Documents contain historical and reverted designs, including SQL `raft_log`; the exact PartWAL/RDL/SQL-store mapping must be established from current code. Documents reference the [CyanPandas/ShardPG](https://github.com/CyanPandas/ShardPG) development line; its main branch and the reviewed line have different commits and are not treated as equivalent.
 
 ### 25. pg_broker / justusepostgres
 
+[Source dossier](pg-broker/README.md).
+
 **Revision:** [ea011262](https://github.com/justusepostgres/pg_broker/tree/ea01126292720fd5376f5f1e67f2547c74613f37). PostgreSQL/pgrx event log with a Kafka gateway. Optional `crates/cluster` stores OpenRaft votes/journal in WAL-logged SQL tables; PG COMMIT confirmation serves as the flush callback. Local application of a committed command atomically updates partition data and the applied marker. [Storage adapter](https://github.com/justusepostgres/pg_broker/blob/ea01126292720fd5376f5f1e67f2547c74613f37/crates/cluster/src/storage.rs), [application](https://github.com/justusepostgres/pg_broker/blob/ea01126292720fd5376f5f1e67f2547c74613f37/crates/cluster/src/application.rs).
 
-**Relevance:** a concrete PG-backed Raft log and the boundary between apply and progress tracking. **Limitation:** the main gateway/default SQL 0.1.7 does not use this path; experimental migrations and an alpha harness do not constitute complete network replication. [Status and missing mechanisms](https://github.com/justusepostgres/pg_broker/blob/ea01126292720fd5376f5f1e67f2547c74613f37/docs/distributed-storage.md). Do not treat it as a complete quorum broker or replication of all PG tables.
+**Relevance:** a concrete PG-backed Raft log and the boundary between apply and progress tracking. **Limitation:** the main gateway/default SQL 0.2.0 does not use this path; experimental migrations and an alpha harness do not constitute complete network replication. [Status and missing mechanisms](https://github.com/justusepostgres/pg_broker/blob/ea01126292720fd5376f5f1e67f2547c74613f37/docs/distributed-storage.md). Do not treat it as a complete quorum broker or replication of all PG tables.
 
 ### 26. libraft / Adjoint
+
+[Source dossier](libraft-postgresql/README.md).
 
 **Reviewed public copy:** [aravindgopall/libraft, ac6776a1](https://github.com/aravindgopall/libraft/tree/ac6776a17aa87c7f7f2701af99972ff08cc28dea). Adjoint's Haskell Raft library with `Raft.Log.PostgreSQL`: log entries with index/term/payload are stored in a SQL table. PostgreSQL WAL provides local persistence of SQL operations; PG WAL itself is not transmitted through Raft. [Adapter](https://github.com/aravindgopall/libraft/blob/ac6776a17aa87c7f7f2701af99972ff08cc28dea/src/Raft/Log/PostgreSQL.hs), [BSD3 manifest](https://github.com/aravindgopall/libraft/blob/ac6776a17aa87c7f7f2701af99972ff08cc28dea/libraft.cabal).
 
@@ -225,17 +283,23 @@ A separate HA description identifies DB_HA over streaming replication, sync/asyn
 
 ### 27. pgcluster / VALKV-LABS
 
+[Source dossier](valkv-pgcluster/README.md).
+
 **Revision:** [6941cb70](https://github.com/VALKV-LABS/pgcluster/tree/6941cb7045f6b723d7f8a2e9a4d80bb5df13c798). Rust HA manager/proxy, stock PG, and `vk-agent`. OpenRaft0.9 + sled agree on `TopologyCommand`: primary, roles, upstream, observed LSNs, and sync-degraded state. Raft log/metadata are stored separately from PostgreSQL WAL. [Commands](https://github.com/VALKV-LABS/pgcluster/blob/6941cb7045f6b723d7f8a2e9a4d80bb5df13c798/pgcluster/src/raft/commands.rs), [sled storage](https://github.com/VALKV-LABS/pgcluster/blob/6941cb7045f6b723d7f8a2e9a4d80bb5df13c798/pgcluster/src/raft/storage.rs).
 
 **Relevance:** orchestration, proxy, replication, and synchronous replication policy management in one binary. **Investigate next:** freshness/fencing, failover under synchronous quorum degradation, and client/session guarantees. This is a different project from the archived `vontikov/pgcluster`.
 
 ### 28. quan-postgres-db / jianshangquan
 
-**Revision:** [f407e6d2](https://github.com/jianshangquan/quan-postgres-db/tree/f407e6d251485ec7462f9e3d471e1ff4a4301ac4), specifically `database-rust/`. Patched PG16 compute, safekeepers, pageserver, and S3. A custom simplified Rust Raft replicates `AppendWal`; after commitment, WAL reaches the object store/pageserver. The experiment resembles Neon in component separation but uses a different consensus protocol. [Architecture and limitations](https://github.com/jianshangquan/quan-postgres-db/blob/f407e6d251485ec7462f9e3d471e1ff4a4301ac4/database-rust/README.md), [Raft and apply](https://github.com/jianshangquan/quan-postgres-db/blob/f407e6d251485ec7462f9e3d471e1ff4a4301ac4/database-rust/src/raft/mod.rs).
+[Source dossier](quan-postgres-db/README.md).
+
+**Revision:** [f407e6d2](https://github.com/jianshangquan/quan-postgres-db/tree/f407e6d251485ec7462f9e3d471e1ff4a4301ac4), specifically `database-rust/`. The shipped Rust-line compute image is stock PG16 with `archive_command`, alongside safekeeper/pageserver/S3 prototypes; the README’s patched-compute description is not supported by that Dockerfile. A custom simplified Rust Raft replicates `AppendWal`; after commitment, WAL reaches the object store/pageserver. The experiment resembles Neon in component separation but uses a different consensus protocol. [Architecture and limitations](https://github.com/jianshangquan/quan-postgres-db/blob/f407e6d251485ec7462f9e3d471e1ff4a4301ac4/database-rust/README.md), [Raft and apply](https://github.com/jianshangquan/quan-postgres-db/blob/f407e6d251485ec7462f9e3d471e1ff4a4301ac4/database-rust/src/raft/mod.rs).
 
 **Relevance:** WAL consensus outside compute. **Critical limitation:** the author explicitly notes the lack of a persistent Raft log across restart; FPI-first replay is limited. **Not established:** the connection between PG COMMIT acknowledgment and quorum, or complete recovery. The more "hardened" Go line does not validate the Raft variant.
 
 ### 29. PgFacade / 3ilib0ba
+
+[Source dossier](pgfacade/README.md).
 
 **Revision:** [e1d2e7da](https://github.com/3ilib0ba/PgFacade/tree/e1d2e7da1e37531943eef26e310211985c7bd03d). Java/Quarkus Docker orchestrator, pooler, and WAL archiver. Custom `pgfacade-protocol` Raft agrees on PG instance information, settings, switchover notifications, archive metadata, and load-balancer metadata. User data remains in PG; the archive pipeline is not a Raft user-data log. [FSM](https://github.com/3ilib0ba/PgFacade/blob/e1d2e7da1e37531943eef26e310211985c7bd03d/orchestration/src/main/java/com/lantromipis/orchestration/service/impl/raft/PgFacadeRaftStateMachineImpl.java).
 
@@ -243,11 +307,15 @@ A separate HA description identifies DB_HA over streaming replication, sync/asyn
 
 ### 30. sql-raft / euforia
 
+[Source dossier](sql-raft/README.md).
+
 **Revision:** [bb4ab091](https://github.com/euforia/sql-raft/tree/bb4ab091b98eaccbfa1677107f1822a6062183ae), 2016-07-20. Go/HashiCorp Raft with `raft.db` through raft-boltdb. Raft role observations invoke PostgreSQL handlers for leader/follower configuration and basebackup; PG support is described as >9.5. [Raft setup](https://github.com/euforia/sql-raft/blob/bb4ab091b98eaccbfa1677107f1822a6062183ae/raft/raft.go), [PG driver](https://github.com/euforia/sql-raft/blob/bb4ab091b98eaccbfa1677107f1822a6062183ae/resource/pgsql/postgres.go).
 
 **Relevance:** historical embedded-Raft orchestration. **Limitation:** FSM `Apply` effectively only writes a log message, and the snapshot is empty; user SQL/WAL is not replicated through it. [FSM](https://github.com/euforia/sql-raft/blob/bb4ab091b98eaccbfa1677107f1822a6062183ae/raft/fsm.go). License, current support, and crash/fencing guarantees are not established.
 
 ### 31. Geryon / GeryonProxy
+
+[Source dossier](geryon/README.md).
 
 **Revision:** [b789fa81](https://github.com/GeryonProxy/geryon/tree/b789fa81a9f316b2398701a32925ed1ea27e0356). Go proxy/pooler for PostgreSQL/MySQL/MSSQL. Custom Raft agrees on pool configurations, proxy users, backend attach/detach, and cache invalidation; a separate `raft.log` stores these entries. PostgreSQL executes SQL independently. [FSM](https://github.com/GeryonProxy/geryon/blob/b789fa81a9f316b2398701a32925ed1ea27e0356/internal/raft/fsm.go), [Raft WAL](https://github.com/GeryonProxy/geryon/blob/b789fa81a9f316b2398701a32925ed1ea27e0356/internal/raft/wal.go).
 
@@ -255,11 +323,15 @@ A separate HA description identifies DB_HA over streaming replication, sync/asyn
 
 ### 32. ClusterGuard HA / dgudgh
 
+[Source dossier](clusterguard-ha/README.md).
+
 **Revision:** [0151614b](https://github.com/dgudgh/ClusterGuard-HA/tree/0151614b86c69ba4af2605a7ebb3fb25d121251c), default branch `codex/2.2-postgresql`. Go/HashiCorp Raft + raft-boltdb: control metadata, writer/endpoint leases, operation locks, and change authorization. The PG adapter handles LSN/timeline, native replication, promotion, and rejoin; WAL payload is not placed in the control log. [Consensus](https://github.com/dgudgh/ClusterGuard-HA/blob/0151614b86c69ba4af2605a7ebb3fb25d121251c/internal/consensus/raft.go), [PG execution](https://github.com/dgudgh/ClusterGuard-HA/blob/0151614b86c69ba4af2605a7ebb3fb25d121251c/adapters/postgresql/execution.go).
 
 **Distribution:** public AGPL-3.0 source; the README describes PG16.4 support from the 2.2 series and subscription enterprise upgrades. **Relevance:** controlled fencing and write-endpoint ownership. **Investigate next:** the lease-to-PG write path, loss of a controller majority, and operation retries. The README's production confirmation concerns MySQL and is not transferred to PG. [Versions and distribution](https://github.com/dgudgh/ClusterGuard-HA/blob/0151614b86c69ba4af2605a7ebb3fb25d121251c/README.md).
 
 ### 33. Orochi DB / howlerops
+
+[Source dossier](orochi-db/README.md).
 
 **Revision:** [38f02286](https://github.com/howlerops/orochi-db/tree/38f0228648b344829ce62b0a27286fe1067d66f2). HTAP PG extension, custom C Raft, and transaction-submit/commit interfaces. **Key limitation:** the Makefile selects full integration only with `RAFT_INTEGRATION`; by default, `raft_stubs.c` returns success/leader without actual consensus. [Build selection](https://github.com/howlerops/orochi-db/blob/38f0228648b344829ce62b0a27286fe1067d66f2/extensions/postgres/Makefile#L59), [stubs](https://github.com/howlerops/orochi-db/blob/38f0228648b344829ce62b0a27286fe1067d66f2/extensions/postgres/src/consensus/raft_stubs.c), [integration code](https://github.com/howlerops/orochi-db/blob/38f0228648b344829ce62b0a27286fe1067d66f2/extensions/postgres/src/consensus/raft_integration.c).
 
@@ -299,7 +371,9 @@ A separate HA description identifies DB_HA over streaming replication, sync/asyn
 | **Cabinet**, [adc4bfea](https://github.com/gengruizhang/cabinet/tree/adc4bfea9b120b11f787dd05ae6fe7c35de0113e) | MIT, research weighted-consensus algorithm and benchmark framework with PostgreSQL/TPC-C and a Raft baseline. Not complete replication of all PG WAL. [Paper](https://arxiv.org/html/2503.08914v1), [code](https://github.com/gengruizhang/cabinet/blob/adc4bfea9b120b11f787dd05ae6fe7c35de0113e/README.md). |
 | **YugabyteDB; CockroachDB; WaterbugDB and derivatives; Egres; OmniKV; memdb; distsql; QRDB** | Own storage engines or SQLite; some reuse the PG SQL layer, others only PG wire/parser components. Detailed analysis belongs to [other databases](../other-databases/README.md); these are not ready-made extensions for native PG WAL. [YugabyteDB](https://github.com/yugabyte/yugabyte-db), [WaterbugDB](https://github.com/eatonphil/waterbugdb), [remaining candidates](search-log.md#solutions-for-the-second-research-track). |
 
-## Priorities for the next stage
+## Discovery-stage priorities (historical)
+
+The current full-corpus queue is in [study priorities](study-priorities.md); the list below preserves the discovery-stage plan.
 
 1. **dirac/pg-raft:** physical WAL, ledger, two waiting modes, replay gate, and recovery.
 2. **ShardPG and quan-postgres-db:** direct WAL/PartWAL experiments; reconstruct the current log mapping and verify stated limitations before judging suitability.
@@ -311,4 +385,4 @@ A separate HA description identifies DB_HA over streaming replication, sync/asyn
 8. **pgbattery, PgFacade, and proxy projects:** client/session failover and uncertain request outcomes.
 9. **pgElephant/pgraft and Orochi:** restricted APIs, build flags/stubs, persistence, and implementation boundaries.
 
-**Public evidence does not establish that we have found a complete, independently verified, general-purpose Raft implementation for vanilla PostgreSQL.** The findings include implementations with different objects of consensus, commercially documented mechanisms, and unfinished prototypes. Verification of each specific guarantee is the next stage.
+**Public evidence does not establish that we have found a complete, independently verified, general-purpose Raft implementation for vanilla PostgreSQL.** The findings include implementations with different objects of consensus, commercially documented mechanisms, and unfinished prototypes. Current guarantee-specific evidence and remaining work are in the deep-pass links at the top; the discovery list is not a safety finding.

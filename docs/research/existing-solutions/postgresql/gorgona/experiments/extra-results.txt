@@ -1,0 +1,4 @@
+2026-12-18
+PgControlPlane readonly test: missing go.sum entries. External source copy, dependency resolution allowed: internal/reconciler compile errors unused query354 and invalid concrete type assertion359; prototype reconciler test PASS. Original checkout unchanged.
+GFM actual demote_node with mocked subprocess exit1: STANDBY/fenced=True, no real process/service invoked.
+Hanzo Go1.27.1 available. Selected ConfigParsingAndDefaults, StandbyPromotionOnlyAfterQuasarCASWinAndHighestLSN, DemotedPrimaryRewindAndRejoinFlow tests setup failed: luxfi/consensus v1.36.95 and luxfi/crypto v1.20.2 unreachable without authentication; zero test cases executed.

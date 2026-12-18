@@ -14,6 +14,10 @@
 
 Сначала составляем обзорные реестры с краткими досье. Затем создаём отдельные подкаталоги решений для глубокого архитектурного анализа.
 
+- [Сравнение архитектур по исходникам PostgreSQL](existing-solutions/postgresql/architecture-comparison.ru.md); [реестр и checkpoint](existing-solutions/postgresql/research-progress.ru.md).
+
+- [Перепроверка архитектурных досье: полнота и исправления](existing-solutions/postgresql/quality-review.ru.md).
+
 ## Правила материалов
 
 - Пишем ёмко, технически точно, с указанием источников.

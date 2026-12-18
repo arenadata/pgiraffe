@@ -1,0 +1,772 @@
+{
+  "date": "2026-12-17",
+  "scope": "All 58 English dossier bodies; bilingual citation/pair checks; targeted source recheck of 12 dossiers. Not a reread of all source files or a new internet census.",
+  "levels": {
+    "P": "architecture and selected paths established; lifecycle/protocol proof incomplete",
+    "L": "limited specimen or fork/wiring review; insufficient for a complete integration dossier",
+    "B": "source/scope boundary established; no full PG Raft implementation available in this scope"
+  },
+  "dossiers": [
+    {
+      "dossier": "dirac-pg-raft",
+      "repositories": [
+        {
+          "repo": "dirac/pg-raft",
+          "sha": "c7e4fd01ad32cf56181e77d43352d74adfb33aef"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": true,
+      "remaining_en": "Flush settings, page repair, interrupted install",
+      "remaining_ru": "Flush-настройки, repair страниц, прерванная установка"
+    },
+    {
+      "dossier": "shardpg",
+      "repositories": [
+        {
+          "repo": "xinrongpeng14-web/shardpg",
+          "sha": "4f4e5453497d6eed1a7fa5944cda488f1e6429fa"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": true,
+      "remaining_en": "Physical ACK evidence, prepared outcomes, projection recovery",
+      "remaining_ru": "Physical evidence каждого ACK, prepared outcomes, recovery проекций"
+    },
+    {
+      "dossier": "quan-postgres-db",
+      "repositories": [
+        {
+          "repo": "jianshangquan/quan-postgres-db",
+          "sha": "f407e6d251485ec7462f9e3d471e1ff4a4301ac4"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Rust prototype limits established; Go line not reviewed",
+      "remaining_ru": "Границы Rust-прототипа установлены; Go-линия не исследована"
+    },
+    {
+      "dossier": "protectdb",
+      "repositories": [
+        {
+          "repo": "ssudarshaniitb/protectdb",
+          "sha": "ab4f19d541955bc98aa0a7e36d20948d4ea32bc7"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": true,
+      "remaining_en": "Effect/ledger atomicity and deterministic SQL; no DB snapshots",
+      "remaining_ru": "Атомарность effect/ledger, детерминизм SQL; нет DB snapshots"
+    },
+    {
+      "dossier": "masahiko-sawada-pg-raft",
+      "repositories": [
+        {
+          "repo": "MasahikoSawada/pg_raft",
+          "sha": "320d2cb89a5a971ed2b3f9430b16a5ed20344da1"
+        }
+      ],
+      "coverage": "L",
+      "targeted_source_recheck": false,
+      "remaining_en": "Unfinished append/apply, durable-before-response chain",
+      "remaining_ru": "Незавершённый append/apply, durable-before-response"
+    },
+    {
+      "dossier": "pgelephant-pgraft",
+      "repositories": [
+        {
+          "repo": "pgElephant/pgraft",
+          "sha": "bc816afee21018a6836356fcc8d2cbf44753be54"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "C apply completion/restart and state-complete snapshots",
+      "remaining_ru": "Завершение C apply/restart и полнота snapshots"
+    },
+    {
+      "dossier": "pg-broker",
+      "repositories": [
+        {
+          "repo": "justusepostgres/pg_broker",
+          "sha": "ea01126292720fd5376f5f1e67f2547c74613f37"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": true,
+      "remaining_en": "Adapter contracts traced; running Raft/FSM/install missing",
+      "remaining_ru": "Контракты adapter раскрыты; нет полного runtime/FSM/install"
+    },
+    {
+      "dossier": "raft-with-postgres-as-store",
+      "repositories": [
+        {
+          "repo": "ArturMarekNowak/RaftWithPostgresAsStore",
+          "sha": "15c76f2c51959d05bceaa641acccdbff7d26c2b2"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Storage violations clear; no complete snapshot/recovery",
+      "remaining_ru": "Нарушения storage раскрыты; нет полного snapshot/recovery"
+    },
+    {
+      "dossier": "libraft-postgresql",
+      "repositories": [
+        {
+          "repo": "aravindgopall/libraft",
+          "sha": "ac6776a17aa87c7f7f2701af99972ff08cc28dea"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": true,
+      "remaining_en": "Commit-index flaw, log ordering and apply/cache recovery",
+      "remaining_ru": "Ошибка commit-index, порядок log и recovery apply/cache"
+    },
+    {
+      "dossier": "raft-postgres-wrapper",
+      "repositories": [
+        {
+          "repo": "tarunannapareddy/raft-postgres-wrapper",
+          "sha": "3977d25f93559bf5e33a0ff994dfed72670bda93"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Volatile state and leader-only DAO; no replicated PG FSM",
+      "remaining_ru": "Volatile state и DAO только лидера; нет replicated PG FSM"
+    },
+    {
+      "dossier": "hyperiondb",
+      "repositories": [
+        {
+          "repo": "hyperiondb/hyperiondb",
+          "sha": "e19a55a1a0aa52dbe52fcc5c6bf8438403403f77"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Data-history eligibility, existing-session fencing, watchdog",
+      "remaining_ru": "Data-history eligibility, fencing открытых сессий, watchdog"
+    },
+    {
+      "dossier": "dreamoutbox-pg-raft",
+      "repositories": [
+        {
+          "repo": "dreamoutbox/postgresql-raft-extension",
+          "sha": "0e0731eabe2f772bdf086367491f5bf04bccf6d2"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Core counterexamples reproduced; PG failure path untested",
+      "remaining_ru": "Core-контрпримеры воспроизведены; PG failover не испытан"
+    },
+    {
+      "dossier": "pgbattery",
+      "repositories": [
+        {
+          "repo": "electricapp/pgbattery",
+          "sha": "d1b5e629ffa6bd7f9dbbaf99f39589116f4d62b4"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": true,
+      "remaining_en": "Full sync-set/fence/gateway/lease proof and PG-redb restart",
+      "remaining_ru": "Полная связь sync set/fence/gateway/lease, restart PG-redb"
+    },
+    {
+      "dossier": "seraphico-pg-ha",
+      "repositories": [
+        {
+          "repo": "seraphico/pg-ha",
+          "sha": "368404b7d5996dff08e3557ea38365f214c86d17"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Quorum transition machine and multi-file install recovery",
+      "remaining_ru": "Quorum transition machine и recovery multi-file install"
+    },
+    {
+      "dossier": "pgvisor",
+      "repositories": [
+        {
+          "repo": "dreamoutbox/pgvisor",
+          "sha": "7e335d2629ff40e967c26350bab9c906e88c2ac5"
+        }
+      ],
+      "coverage": "L",
+      "targeted_source_recheck": false,
+      "remaining_en": "Active HTTP election differs from unconnected Raft components",
+      "remaining_ru": "Активные HTTP-выборы отличаются от несвязанных Raft components"
+    },
+    {
+      "dossier": "pg-agent-rs",
+      "repositories": [
+        {
+          "repo": "ophymx/pg-agent-rs",
+          "sha": "5e5a1d1c9bea187f91e8522b228997b95d6b4ea2"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Data eligibility, intended ANY 1 topology and stop confirmation",
+      "remaining_ru": "Data eligibility, целевая топология ANY 1, подтверждение stop"
+    },
+    {
+      "dossier": "patroni-raft",
+      "repositories": [
+        {
+          "repo": "patroni/patroni",
+          "sha": "b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Complete quorum transition machine and pinned PySyncObj internals",
+      "remaining_ru": "Полная quorum transition machine и закреплённый PySyncObj"
+    },
+    {
+      "dossier": "stolon",
+      "repositories": [
+        {
+          "repo": "sorintlab/stolon",
+          "sha": "bcea7a7548d5e2af95025cefbfd526f98c15b5e6"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Sync-set transition, keeper/direct-access fencing",
+      "remaining_ru": "Смена sync set, fencing keeper/прямого доступа"
+    },
+    {
+      "dossier": "vontikov-pgcluster",
+      "repositories": [
+        {
+          "repo": "vontikov/pgcluster",
+          "sha": "86e4b03ab94c66b3d8e9a1d31d7f6ff8a4d3f6c5"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "External authority loss, data eligibility and repair",
+      "remaining_ru": "Потеря внешних полномочий, data eligibility, repair"
+    },
+    {
+      "dossier": "pgdog",
+      "repositories": [
+        {
+          "repo": "pgdogdev/pgdog",
+          "sha": "0c361f79a14f68550fd644341da18c0fd7af7827"
+        },
+        {
+          "repo": "pgdogdev/helm-ee",
+          "sha": "75bf119b05bef5407abf866faacc634ec22cb50a"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "Private EE protocol unavailable; chart is deployment evidence",
+      "remaining_ru": "EE-протокол закрыт; chart показывает развёртывание"
+    },
+    {
+      "dossier": "shahrah",
+      "repositories": [
+        {
+          "repo": "rs-alireza/shahrah",
+          "sha": "ac057a6c7bf45395f33e74ff47d61486bd03ddfb"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Metadata durability and routing-versus-SQL atomicity",
+      "remaining_ru": "Устойчивость metadata, атомарность routing/SQL"
+    },
+    {
+      "dossier": "valkv-pgcluster",
+      "repositories": [
+        {
+          "repo": "VALKV-LABS/pgcluster",
+          "sha": "6941cb7045f6b723d7f8a2e9a4d80bb5df13c798"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Compacted FSM restart, promote/publication and agent fence",
+      "remaining_ru": "Restart compacted FSM, promote/publication, agent fence"
+    },
+    {
+      "dossier": "pgfacade",
+      "repositories": [
+        {
+          "repo": "3ilib0ba/PgFacade",
+          "sha": "e1d2e7da1e37531943eef26e310211985c7bd03d"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": true,
+      "remaining_en": "Stable protocol state, complete-prefix apply, orchestration recovery",
+      "remaining_ru": "Stable protocol state, полный prefix apply, recovery действий"
+    },
+    {
+      "dossier": "sql-raft",
+      "repositories": [
+        {
+          "repo": "euforia/sql-raft",
+          "sha": "bb4ab091b98eaccbfa1677107f1822a6062183ae"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Role events mapped; data admission and divergence repair absent",
+      "remaining_ru": "Role events раскрыты; нет доказанной admission/repair"
+    },
+    {
+      "dossier": "geryon",
+      "repositories": [
+        {
+          "repo": "GeryonProxy/geryon",
+          "sha": "b789fa81a9f316b2398701a32925ed1ea27e0356"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": true,
+      "remaining_en": "Proposal/commit distinction, stable vote and apply-error policy",
+      "remaining_ru": "Proposal/commit, stable vote, политика apply errors"
+    },
+    {
+      "dossier": "clusterguard-ha",
+      "repositories": [
+        {
+          "repo": "dgudgh/ClusterGuard-HA",
+          "sha": "0151614b86c69ba4af2605a7ebb3fb25d121251c"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Automatic failover and restart of partially executed plans",
+      "remaining_ru": "Автоматический failover, restart частично выполненных планов"
+    },
+    {
+      "dossier": "orochi-db",
+      "repositories": [
+        {
+          "repo": "howlerops/orochi-db",
+          "sha": "38f0228648b344829ce62b0a27286fe1067d66f2"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": true,
+      "remaining_en": "Worker/backend wiring, fail-open decisions and 2PC recovery",
+      "remaining_ru": "Связь worker/backend, fail-open decisions, recovery 2PC"
+    },
+    {
+      "dossier": "pgelephant-ram",
+      "repositories": [
+        {
+          "repo": "pgElephant/ram",
+          "sha": "be10315f3dd94f5492a26c596787b36d1410c2f6"
+        }
+      ],
+      "coverage": "L",
+      "targeted_source_recheck": false,
+      "remaining_en": "Bundled engine/daemon authority and data/fence coupling",
+      "remaining_ru": "Связь bundled engine/daemon, data и fencing"
+    },
+    {
+      "dossier": "antioff-pgraft",
+      "repositories": [
+        {
+          "repo": "antioff/pgraft",
+          "sha": "5f0f24a59399d815e137793f6a1b27564d1d22d2"
+        }
+      ],
+      "coverage": "L",
+      "targeted_source_recheck": true,
+      "remaining_en": "Missing commit-to-SQL bridge established in this recheck",
+      "remaining_ru": "В перепроверке установлен отсутствующий commit-to-SQL bridge"
+    },
+    {
+      "dossier": "metatroni",
+      "repositories": [
+        {
+          "repo": "sealdb/metatroni",
+          "sha": "46b39a64a23dff843337632d52b87d3cbc078d88"
+        }
+      ],
+      "coverage": "L",
+      "targeted_source_recheck": false,
+      "remaining_en": "Only bounded fork delta; full PG safety differences pending",
+      "remaining_ru": "Только прицельный fork delta; полные PG safety differences не раскрыты"
+    },
+    {
+      "dossier": "negroni",
+      "repositories": [
+        {
+          "repo": "jcfdeb/negroni",
+          "sha": "24bbeee7a2fa5b99cc44dafcb6b3065f2d4946dc"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "Empty Raft feature; external-DCS HA is a different study",
+      "remaining_ru": "Пустой Raft feature; HA с внешним DCS — другая задача"
+    },
+    {
+      "dossier": "pg-control-plane",
+      "repositories": [
+        {
+          "repo": "pgElephant/pgControlPlane",
+          "sha": "d2fa9e549c26bffffd86b66b9dc6fa3aa56a53d7"
+        }
+      ],
+      "coverage": "L",
+      "targeted_source_recheck": false,
+      "remaining_en": "Resolve executable/internal versus prototype reconciler",
+      "remaining_ru": "Разобрать executable/internal и prototype reconciler"
+    },
+    {
+      "dossier": "rale",
+      "repositories": [
+        {
+          "repo": "pgElephant/rale",
+          "sha": "ca08d06723dd29614f4cf589641339dc35f7af32"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "Standalone coordination library; no PG adapter established",
+      "remaining_ru": "Отдельная coordination library; PG adapter не установлен"
+    },
+    {
+      "dossier": "orioledb",
+      "repositories": [
+        {
+          "repo": "orioledb/orioledb",
+          "sha": "a9c794eb2e9a9dad11af52807b7fead8d3dea14e"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "Storage substrate; no consensus engine in pinned tree",
+      "remaining_ru": "Storage substrate; consensus engine в ревизии нет"
+    },
+    {
+      "dossier": "omnigres",
+      "repositories": [
+        {
+          "repo": "omnigres/omnigres",
+          "sha": "4f03ed48fdee1f4c7b9bccccf20a643cdae1f371"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "No identified public buildable Raft module",
+      "remaining_ru": "Публичный собираемый Raft module не найден"
+    },
+    {
+      "dossier": "pgex",
+      "repositories": [
+        {
+          "repo": "szuwgh/pgex",
+          "sha": "c9c82776194da0b2db028e448f48c1c91734fd0f"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "Placeholder, no implementation to audit",
+      "remaining_ru": "Placeholder; реализации для аудита нет"
+    },
+    {
+      "dossier": "alohadb",
+      "repositories": [
+        {
+          "repo": "Vern-AllWorks-LLC/alohadb",
+          "sha": "8d19750889d8269bbeefa65627479d676b5ff115"
+        }
+      ],
+      "coverage": "L",
+      "targeted_source_recheck": false,
+      "remaining_en": "Core prototype is unwired; no operational commit path",
+      "remaining_ru": "Core-прототип не связан; рабочего commit path нет"
+    },
+    {
+      "dossier": "pg-ha-orchestrator",
+      "repositories": [
+        {
+          "repo": "evansuslovich/pg-ha-orchestrator",
+          "sha": "dd8e34518f24e116d291629c0c5443262bb8a4c0"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "Integer-FSM educational Raft; PG integration planned",
+      "remaining_ru": "Учебный integer FSM; PG integration только запланирован"
+    },
+    {
+      "dossier": "multigres",
+      "repositories": [
+        {
+          "repo": "multigres/multigres",
+          "sha": "9d4119805b83ca98ad7128441293a1366c312ce9"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Own rule/promise protocol; full transaction/policy recovery",
+      "remaining_ru": "Собственный rule/promise protocol; полный transaction/policy recovery"
+    },
+    {
+      "dossier": "cabinet",
+      "repositories": [
+        {
+          "repo": "gengruizhang/cabinet",
+          "sha": "adc4bfea9b120b11f787dd05ae6fe7c35de0113e"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "Weighted benchmark; own protocol proof outside PG Raft",
+      "remaining_ru": "Weighted benchmark; доказательство своего протокола вне PG Raft"
+    },
+    {
+      "dossier": "cyanpandas-shardpg",
+      "repositories": [
+        {
+          "repo": "CyanPandas/ShardPG",
+          "sha": "5cfe861ea7a751d7dad9a84ca1031fbe5c7e71a3"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "PartWAL precursor; missing exact gitlink remotes",
+      "remaining_ru": "PartWAL-предшественник; нет точных remotes gitlinks"
+    },
+    {
+      "dossier": "dcdr",
+      "repositories": [
+        {
+          "repo": "decodeRing-core/dcdr",
+          "sha": "381087fb1a07cf86877056cd586409d8e79d5c8e"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "Concrete FSM uses SQLite, not PostgreSQL",
+      "remaining_ru": "Конкретный FSM использует SQLite, не PostgreSQL"
+    },
+    {
+      "dossier": "lapidus",
+      "repositories": [
+        {
+          "repo": "JarvusInnovations/lapidus",
+          "sha": "8140a6ca7d2ab46b97523726425093165a9f9435"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "CDC consumer, not consensus",
+      "remaining_ru": "CDC consumer, не consensus"
+    },
+    {
+      "dossier": "gorgona",
+      "repositories": [
+        {
+          "repo": "psqlmaster/gorgona",
+          "sha": "2f7b6d5815b0afbf075ebdaff62d43d3df6cb7bd"
+        }
+      ],
+      "coverage": "L",
+      "targeted_source_recheck": false,
+      "remaining_en": "Custom GFM protocol; exclusive authority/durability unproved",
+      "remaining_ru": "Собственный GFM; исключительность полномочий/durability не доказаны"
+    },
+    {
+      "dossier": "hanzo-sqlha",
+      "repositories": [
+        {
+          "repo": "hanzoai/sql",
+          "sha": "ad40d55ca2242662b5806707aa8ba19845da210c"
+        }
+      ],
+      "coverage": "L",
+      "targeted_source_recheck": false,
+      "remaining_en": "External Quasar dependency and full native PG lifecycle",
+      "remaining_ru": "Внешняя Quasar dependency и полный PG lifecycle"
+    },
+    {
+      "dossier": "diplomat",
+      "repositories": [
+        {
+          "repo": "WeAreFarmGeek/diplomat",
+          "sha": "313f94ff2582c7eb161e2aa775182db10ad14285"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "Consul HTTP client, not PG consensus adapter",
+      "remaining_ru": "Consul HTTP client, не PG consensus adapter"
+    },
+    {
+      "dossier": "pg-leader",
+      "repositories": [
+        {
+          "repo": "extio1/pg_leader",
+          "sha": "14a3e656552ec48bc07114a9d5280ba22d8e4756"
+        }
+      ],
+      "coverage": "L",
+      "targeted_source_recheck": false,
+      "remaining_en": "Election-only volatile prototype, no PG promotion",
+      "remaining_ru": "Volatile election-прототип, без PG promotion"
+    },
+    {
+      "dossier": "db-branch",
+      "repositories": [
+        {
+          "repo": "db-branch/db-branch",
+          "sha": "227b2b86c4fc4cd9f28e847ee77679545afd8fe5"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": false,
+      "remaining_en": "Catalog effects versus actual base-image reconciliation",
+      "remaining_ru": "Эффекты catalog и сверка реальных base images"
+    },
+    {
+      "dossier": "turbodb",
+      "repositories": [
+        {
+          "repo": "qigao/turbodb",
+          "sha": "7b9e747b04c52f54c7305245b47a891a2909be07"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "Ordinary PG client/ORM path",
+      "remaining_ru": "Обычный PG client/ORM"
+    },
+    {
+      "dossier": "sraft",
+      "repositories": [
+        {
+          "repo": "X3no21/SRAFT",
+          "sha": "b06f74bdab0a3a9d6616e1bd26a020a5113490a0"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "Firmware consensus; PostgreSQL only telemetry sink",
+      "remaining_ru": "Firmware consensus; PG только сохраняет телеметрию"
+    },
+    {
+      "dossier": "vec-h",
+      "repositories": [
+        {
+          "repo": "mageirakos/vec-h",
+          "sha": "a6b62a0e502d11301634ae4b22788db75057a442"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "GPU RAFT name collision",
+      "remaining_ru": "Совпадение имени с GPU RAFT"
+    },
+    {
+      "dossier": "cauchy",
+      "repositories": [
+        {
+          "repo": "wienerlabs/cauchy",
+          "sha": "31fea86987c43d23066e3828a7e1dae9f18509a7"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "CRDT, no Raft/PG adapter established",
+      "remaining_ru": "CRDT; Raft/PG adapter не установлен"
+    },
+    {
+      "dossier": "neon-safekeepers",
+      "repositories": [
+        {
+          "repo": "neondatabase/neon",
+          "sha": "fa504217c61bbcaf5c512d75830564541f917f8f"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": true,
+      "remaining_en": "Native feedback traced; recovery/read/membership proof remains",
+      "remaining_ru": "Native feedback прослежен; остаются recovery/read/membership"
+    },
+    {
+      "dossier": "polardb-x-paxos",
+      "repositories": [
+        {
+          "repo": "polardb/PolarDB-for-PostgreSQL",
+          "sha": "92b47e57851bb29b58d3b5afb6c44751588122be"
+        }
+      ],
+      "coverage": "P",
+      "targeted_source_recheck": true,
+      "remaining_en": "Normal byte/descriptor path traced; special modes/restart remain",
+      "remaining_ru": "Обычный bytes/descriptor path раскрыт; остаются особые режимы/restart"
+    },
+    {
+      "dossier": "hyperiondb-fork",
+      "repositories": [
+        {
+          "repo": "armantarkhanian/pg-raft",
+          "sha": "270dcdbe8700f88c6fe090575a91e227b8ceb56d"
+        }
+      ],
+      "coverage": "L",
+      "targeted_source_recheck": false,
+      "remaining_en": "Shared store established; full supervisor delta pending",
+      "remaining_ru": "Общий store подтверждён; полный supervisor delta не раскрыт"
+    },
+    {
+      "dossier": "canonical-watcher",
+      "repositories": [
+        {
+          "repo": "canonical/postgresql-watcher-operator",
+          "sha": "8f8ae2dcaa91e8769b8c8b06ff6b0754110067b6"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "Witness packaging; exact packaged Patroni version pending",
+      "remaining_ru": "Упаковка witness; точная версия Patroni не сопоставлена"
+    },
+    {
+      "dossier": "raftlab-nestjs",
+      "repositories": [
+        {
+          "repo": "Rishabhdewang/raftlab-nestjs-sequelize-pg",
+          "sha": "4ea829e9b1bdf2e0efaee0bdb07f0f1bbcef9919"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "Name-only match; ordinary CRUD",
+      "remaining_ru": "Совпадение имени; обычный CRUD"
+    },
+    {
+      "dossier": "mha4rdb",
+      "repositories": [
+        {
+          "repo": "turtacn/mha4rdb",
+          "sha": "db44683bb6e940b1b6733c92151480d00c4c743c"
+        }
+      ],
+      "coverage": "B",
+      "targeted_source_recheck": false,
+      "remaining_en": "Design-only; delegated Vastbase implementation unavailable",
+      "remaining_ru": "Только дизайн; предполагаемая реализация Vastbase недоступна"
+    }
+  ],
+  "historical_stage": true,
+  "superseded_for_current_depth_by": "deep-coverage.json",
+  "current_progress": "research-progress.md"
+}

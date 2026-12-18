@@ -1,0 +1,49 @@
+[
+  {
+    "repo": "postgres/postgres",
+    "sha": "c372fbbd8e911f2412b80a8c39d7079366565d67",
+    "path": "src/backend/access/transam/xact.c",
+    "url": "https://raw.githubusercontent.com/postgres/postgres/c372fbbd8e911f2412b80a8c39d7079366565d67/src/backend/access/transam/xact.c",
+    "sha256": "91df9082afeab8e0e97ca61055087a539974fc78c21f4dd3fab082b120dfcf40",
+    "evidence_path": "~/ARENADATA/research-cache/pgiraffe/review-2026-12-17/postgres16/xact.c"
+  },
+  {
+    "repo": "postgres/postgres",
+    "sha": "c372fbbd8e911f2412b80a8c39d7079366565d67",
+    "path": "src/backend/replication/syncrep.c",
+    "url": "https://raw.githubusercontent.com/postgres/postgres/c372fbbd8e911f2412b80a8c39d7079366565d67/src/backend/replication/syncrep.c",
+    "sha256": "b5bd4d9fe5d44f42aa3b3fcf9f6bb506d8f85ca31e6f5253b05995fbe68242f5",
+    "evidence_path": "~/ARENADATA/research-cache/pgiraffe/review-2026-12-17/postgres16/syncrep.c"
+  },
+  {
+    "repo": "neondatabase/postgres",
+    "sha": "a42351fcd41ea01edede1daed65f651e838988fc",
+    "path": "src/backend/access/transam/xact.c",
+    "url": "https://raw.githubusercontent.com/neondatabase/postgres/a42351fcd41ea01edede1daed65f651e838988fc/src/backend/access/transam/xact.c",
+    "sha256": "5105efa477b17edee0d04ae435f7f52df365ab8fbc001af9914cd527039b7bd1",
+    "evidence_path": "~/ARENADATA/research-cache/pgiraffe/review-2026-12-17/neon-pg16/xact.c"
+  },
+  {
+    "repo": "neondatabase/postgres",
+    "sha": "a42351fcd41ea01edede1daed65f651e838988fc",
+    "path": "src/backend/replication/walsender.c",
+    "url": "https://raw.githubusercontent.com/neondatabase/postgres/a42351fcd41ea01edede1daed65f651e838988fc/src/backend/replication/walsender.c",
+    "sha256": "a5319914f172e25ffaaa31054e1b88498701a785efba75af3f409ddc71c7a1e8",
+    "evidence_path": "~/ARENADATA/research-cache/pgiraffe/review-2026-12-17/neon-pg16/walsender.c"
+  },
+  {
+    "repo": "neondatabase/postgres",
+    "sha": "a42351fcd41ea01edede1daed65f651e838988fc",
+    "path": "src/backend/replication/syncrep.c",
+    "url": "https://raw.githubusercontent.com/neondatabase/postgres/a42351fcd41ea01edede1daed65f651e838988fc/src/backend/replication/syncrep.c",
+    "sha256": "2794d0e81da7dccb1dc0e29ef0e1c456348b42287ed867e12259c597ba6690e7",
+    "evidence_path": "~/ARENADATA/research-cache/pgiraffe/review-2026-12-17/neon-pg16/syncrep.c"
+  },
+  {
+    "repo": "postgres/postgres",
+    "sha": "c372fbbd8e911f2412b80a8c39d7079366565d67",
+    "path": "src/backend/access/common/heaptuple.c",
+    "evidence_path": "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/recheck-2026-12-18-043452/postgres-c372-heaptuple.c",
+    "sha256": "382450bd22fbb4125e8934b3410f3404201bba8f2e8825232b39839a7f8675d7"
+  }
+]

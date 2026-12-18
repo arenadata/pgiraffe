@@ -1,0 +1,2 @@
+GOTOOLCHAIN=go1.27.3 GOPATH=<external-cache>/go GOMODCACHE=<external-cache>/go-mod go test -mod=readonly ./internal/infrastructure/raftstore -run 'TestStore_ディスクに保存し再起動後も状態が残る|TestStore_適用に失敗したコマンドはエラーを返す' -count=1
+GOTOOLCHAIN=go1.27.3 GOPATH=<external-cache>/go GOMODCACHE=<external-cache>/go-mod go test -mod=readonly ./internal/usecase/dbbranch -run 'TestReplicate_初回は全体を受け取り保持を記録する|TestReplicate_手元のコピーが合わなければ作り直す|TestReplicate_失敗は理由を返し他のベースは続ける' -count=1

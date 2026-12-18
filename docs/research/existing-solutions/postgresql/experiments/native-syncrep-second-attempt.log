@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/deep-2026-12-17/native_syncrep_probe.py", line 28, in <module>
+    event('version',value=sql(a,'SELECT version()'),image=image)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/deep-2026-12-17/native_syncrep_probe.py", line 11, in sql
+    def sql(node,query):return docker('exec','--user','postgres',node,'psql','-X','-v','ON_ERROR_STOP=1','-At','-U','postgres','-c',query)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/deep-2026-12-17/native_syncrep_probe.py", line 10, in docker
+    def docker(*args,**kw):return cmd('docker',*args,**kw)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/deep-2026-12-17/native_syncrep_probe.py", line 8, in cmd
+    if check and p.returncode:raise RuntimeError(str(args)+'\n'+p.stdout+p.stderr)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: ('docker', 'exec', '--user', 'postgres', 'pgiraffe-b8ccc267-a', 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-At', '-U', 'postgres', '-c', 'SELECT version()')
+psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  the database system is shutting down

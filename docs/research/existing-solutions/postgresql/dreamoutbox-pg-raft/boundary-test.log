@@ -1,0 +1,2 @@
+REPRODUCED: vote granted after persist_meta returned false
+REPRODUCED: empty AppendEntries matching only index 1 reports/applies local index 2

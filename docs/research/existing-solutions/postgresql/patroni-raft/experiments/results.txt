@@ -1,0 +1,5 @@
+2026-12-18
+Patroni pinned tests/test_quorum.py: 19 tests PASS (Python3.12; PYTHONPATH set to pinned checkout).
+PySyncObj0.3.8 restart vote harness: first vote term7; second candidate refused same process; journal reopen currentTerm0; second candidate vote term7. Capturing transport; no sockets/PG/power-loss test.
+Multigres Go1.26.2 policy/transition targeted unit tests: PASS package go/common/consensus, 0.008s.
+PySyncObj source archive/tag syncobj.py,journal.py,serializer.py byte equality verified.

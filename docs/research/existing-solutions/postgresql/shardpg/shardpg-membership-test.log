@@ -1,0 +1,6 @@
+test_append_commit_truncate (__main__.MembershipMachineTest.test_append_commit_truncate) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.205s
+
+OK

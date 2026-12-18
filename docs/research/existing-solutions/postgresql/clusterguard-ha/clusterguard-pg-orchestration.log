@@ -1,0 +1,12 @@
+=== RUN   TestPostgreSQLSwitchoverExecuteAndVerifyRealOrdering
+--- PASS: TestPostgreSQLSwitchoverExecuteAndVerifyRealOrdering (0.00s)
+=== RUN   TestPostgreSQLSwitchoverRollsBackStoppedSourceBeforePromotion
+--- PASS: TestPostgreSQLSwitchoverRollsBackStoppedSourceBeforePromotion (0.00s)
+=== RUN   TestPostgreSQLSwitchoverFallsBackToBaseBackupWhenRewindCannotReadOldWAL
+--- PASS: TestPostgreSQLSwitchoverFallsBackToBaseBackupWhenRewindCannotReadOldWAL (0.00s)
+=== RUN   TestPostgreSQLSwitchoverRemainsIndeterminateWhenRewindAndBaseBackupFail
+--- PASS: TestPostgreSQLSwitchoverRemainsIndeterminateWhenRewindAndBaseBackupFail (0.00s)
+=== RUN   TestLiveSourceLossRevalidatesBoundHistoryWithoutBootstrapGUC
+--- PASS: TestLiveSourceLossRevalidatesBoundHistoryWithoutBootstrapGUC (0.00s)
+PASS
+ok  	clusterguard.io/ha/adapters/postgresql	0.004s

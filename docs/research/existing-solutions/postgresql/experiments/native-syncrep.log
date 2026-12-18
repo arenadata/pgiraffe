@@ -1,0 +1,41 @@
+[
+  {
+    "event": "version",
+    "value": "PostgreSQL 17.6 (Debian 17.6-2.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+    "image": "postgres@sha256:f3bd19c606e442c3d7bdfa8002e03fe260a1023351e0ea4598032022b68dd6e3"
+  },
+  {
+    "event": "waiting",
+    "primary_visible": 0,
+    "standby_visible": 1,
+    "wait_event": "SyncRep",
+    "required_standbys": 2,
+    "connected_standbys": 1
+  },
+  {
+    "event": "cancel_wait",
+    "psql_returncode": 0,
+    "stdout": "SET\nBEGIN\nINSERT 0 1\nCOMMIT\n",
+    "stderr": "WARNING:  canceling wait for synchronous replication due to user request\nDETAIL:  The transaction has already committed locally, but might not have been replicated to the standby.\n",
+    "primary_visible": 1
+  },
+  {
+    "event": "before_crash",
+    "row2_visible": 0,
+    "connected_standbys": 0,
+    "wait_event": "SyncRep"
+  },
+  {
+    "event": "after_crash_recovery",
+    "row2_visible": 1,
+    "writer_returncode": 137,
+    "writer_stdout": "",
+    "writer_stderr": "",
+    "connected_standbys": 0
+  },
+  {
+    "event": "result",
+    "status": "PASS",
+    "limit": "Native PG17.6 baseline only; no Raft integration, promotion or simulated power loss. Container SIGKILL followed by local crash recovery."
+  }
+]

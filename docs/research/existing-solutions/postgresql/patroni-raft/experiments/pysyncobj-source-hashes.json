@@ -1,0 +1,30 @@
+{
+  "repo": "bakwc/PySyncObj",
+  "sha": "296a54db38d47d66c1d13527e98be19f291292d5",
+  "version": "0.3.8",
+  "package": "pysyncobj",
+  "files": {
+    "__init__.py": "4966a9dd893542b1b0e0fcef3d2ea44f2f40919d66b684992e5511be7503c036",
+    "atomic_replace.py": "43a5252a241939b7f457cbbf39480260c91f0d2035a62b170bf1e1d20d0f9c1d",
+    "batteries.py": "b47a4f0605b6ba62f2cb7080d95b5bd7d0847e0e58b6cf7aad36bcc5e6f34694",
+    "config.py": "eb538b1d9b097b1d5e33ea9f4967f85b6f73fb6c16b374468b599a0471bfd44f",
+    "dns_resolver.py": "a15eacec34779547125c52a8261e4dddf19b97ad138c0bf570e97b681261963f",
+    "encryptor.py": "db20725465efdfc6d7a3b5b2112f53bc5426d36c56312ebdf5fbcf05423a7c19",
+    "fast_queue.py": "a75b0e600fa2145845417c89623268a4d220b63726a462498482541d03e17093",
+    "journal.py": "425d847b8e7489d2c1385d040dfc6985cb26f6895351d1f4be13b61d55c8b502",
+    "monotonic.py": "d116df70e1f81bcab1fb89191fe2fe18486bc25187401d73fd6101cfe686e0a3",
+    "node.py": "031d55f1dc4c3b7aee97554bd21e4910948348b36d300c66048bf9acea7d856e",
+    "pickle.py": "e9327780738065cec5d600484b936c91e7c13875206cb584d5ff7f5d0dc9c474",
+    "pipe_notifier.py": "587d964bfa5d62320f3541cbb283ff3e282cb2db95e1b8cfd888dc3d53af82aa",
+    "poller.py": "f69ac749fb410670282fd9520c5805ffc684c8a5f762a927127753d9be8551e6",
+    "serializer.py": "97e74d304fd3a00296d8f1625c76ebb506a861703274bef4c779816cb1033a8b",
+    "syncobj.py": "49c62b38dfb6e6b4a5ad9746d7b81696175a7e81aaa8b78aa3e0273837abc876",
+    "syncobj_admin.py": "a7cdbf16f225916dc21f6e43d291f31ec3c3e464fcafef27b2daab684e24ee62",
+    "tcp_connection.py": "0e7c83cb53cea420946414bc1417416943a0e72d53f797b5700fa2c884281db8",
+    "tcp_server.py": "c3ce531536d88f857de651d66daaed7a1f5559564c66e9fc332e4fa6f465286e",
+    "transport.py": "645283e73dcf8b89ecc422d11389228217cdd57d2a98df1f60a592966b259a14",
+    "utility.py": "1aa0c49d3558c5df6489235b94ae44357b382f9f0792b9d72ae6e5ae0c0039ea",
+    "version.py": "3ba8ab5e0851657291ba0b75ac909f52d500f39b16785e177a2d493c23d47ce5",
+    "win_inet_pton.py": "75315fdf68bfa4219c2952b21077387be45a02c4f01db45c7355cdc883c8e9cc"
+  }
+}
