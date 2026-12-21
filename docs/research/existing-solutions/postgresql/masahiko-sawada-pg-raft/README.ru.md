@@ -2,31 +2,44 @@
 
 [English](README.md) | Русский
 
-**Основание:** разбор исходников и углублённая проверка, 2026-12-18; [`320d2cb89a5a971ed2b3f9430b16a5ed20344da1`](https://github.com/MasahikoSawada/pg_raft/tree/320d2cb89a5a971ed2b3f9430b16a5ed20344da1). Detached checkout: `~/ARENADATA/research-cache/pgiraffe/MasahikoSawada--pg_raft`. Исходники проекта не изменялись.
+Это историческое расширение на C демонстрирует выборы между фоновыми процессами через SQL RPC. Сборка по умолчанию не реплицирует журнал команд или WAL PostgreSQL.
+
+**Основание:** повторная проверка исходников от 2026-12-18; ревизия [`320d2cb89a5a971ed2b3f9430b16a5ed20344da1`](https://github.com/MasahikoSawada/pg_raft/tree/320d2cb89a5a971ed2b3f9430b16a5ed20344da1). В досье добавлены результаты разбора той же ревизии. Исходники проекта не изменялись.
+
+- [Обзор проекта](project-overview.ru.md): область исследования, сборка и статус проверок.
+- [Краткие ответы](analysis-brief.ru.md): ответы на шесть вопросов.
+- [Обзор архитектуры](architecture-overview.ru.md): процессы, RPC и локальное состояние.
+- [Анализ архитектуры](architecture-analysis.ru.md#шесть-вопросов-анализа): шесть подробных ответов и предыдущие выводы из кода.
+- [Работа пользователя](user-experience.ru.md): сеансы SQL, переключение и потеря ответов.
+- [Администрирование](admin-experience.ru.md): настройка, диагностика и восстановление.
+- [Выводы для проектирования](design-takeaways.ru.md): что переиспользовать, отвергнуть и проверить для pgiraffe.
+- [Эксперименты](experiments.ru.md): предыдущие результаты и план проверок.
+- [Исходное исследование](../../masahiko-sawada-pg-raft.md): выборы и интеграция расширения PostgreSQL.
 
 ## Вывод
 
-Локальная перепроверка [существующего исследования](../../masahiko-sawada-pg-raft.md): прототип выборов/расширения, не консенсус native WAL. Makefile собирает `worker.c`, `comm.c`; отдельный `raft.c` не является исполняемым путём протокола. SQL/libpq RPC передаются worker. [comm.c](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/comm.c#L250-L282)
+Перепроверка [исходного исследования](../../masahiko-sawada-pg-raft.md) подтвердила, что это прототип выборов в расширении, а не консенсус по штатному WAL. Makefile собирает `worker.c` и `comm.c`. Отдельный `raft.c` не входит в исполняемый путь протокола. RPC через SQL и libpq поступают фоновому процессу. [comm.c](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/comm.c#L250-L282)
 
 ## Состояние и исполнение
 
-Term/vote columns и text entries находятся в SQL-таблицах, но updater заменяет лишь term: `replaces[2]={true}` оставляет voted_for прежним. Даже successful PG COMMIT не сохраняет новый granted vote. См. [независимое исправление](architecture-analysis.ru.md); PG restart/double-vote test не выполнялся. PG WAL через Raft не реплицируется. View с `committed` фильтрует только эти сообщения. Worker запускается при `BgWorkerStart_RecoveryFinished` и требует database connection: физическая standby в recovery не может непосредственно голосовать по этой схеме. [pg_raft.c](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/pg_raft.c#L310-L351) [pg_raft--1.0.sql](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/pg_raft--1.0.sql#L18-L32) [pg_raft.c](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/pg_raft.c#L49-L78)
+Срок, голос и текстовые записи хранятся в таблицах SQL. Функция обновления заменяет только срок: `replaces[2]={true}` оставляет `voted_for` прежним. Поэтому даже успешный COMMIT в PostgreSQL не сохраняет новый голос. См. [независимое уточнение](architecture-analysis.ru.md). Проверка перезапуска PostgreSQL и повторного голосования не выполнялась. WAL PostgreSQL через Raft не реплицируется. Представление с условием `committed` фильтрует только строки этих сообщений. Фоновый процесс запускается при `BgWorkerStart_RecoveryFinished` и требует подключения к базе. Физический резервный сервер в режиме восстановления не может непосредственно голосовать по этой схеме. [pg_raft.c](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/pg_raft.c#L310-L351) [pg_raft--1.0.sql](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/pg_raft--1.0.sql#L18-L32) [pg_raft.c](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/pg_raft.c#L49-L78)
 
-Leader proposal находится в `#ifdef UNUSED`; follower append оставляет применение полученных entries XXX-комментарием, но может вернуть success при matching predecessor. Такой ответ не доказывает persistence новой команды. Полный append/commit/apply и безопасный snapshot/membership path не установлены. [worker.c](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L690-L715) [worker.c](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L850-L920)
+Код обработки предложений у лидера находится под `#ifdef UNUSED`. У ведомого применение полученных записей оставлено комментарием `XXX`, однако при совпадении предыдущей записи он может вернуть `success`. Такой ответ не доказывает сохранение новой команды. Полный цикл добавления, фиксации и применения записей не установлен. Безопасной работы со снимками и составом группы также не подтверждено. [worker.c](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L690-L715) [worker.c](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L850-L920)
 
-## Сопоставление с Figure 2
+[Повторная проверка запуска](architecture-analysis.ru.md#1-журнал-raft-и-postgresql-wal) выявила ошибки выбора строки и столбца при чтении непустого журнала. Отдельно [`propose_message` возвращает `true` после завершения вызова через очередь](architecture-analysis.ru.md#6-единица-журнала-источник-и-применение) без проверки результата `success` от фонового процесса.
 
-Vote требует одновременно не меньшие term и index вместо лексикографического term-first сравнения. Кандидат `(term 8,index 100)` отвергается voter `(term 7,index 150)` при остальных выполненных условиях: это ограничение liveness, само по себе не safety counterexample. Startup берёт advertised last-entry pair только из uncommitted rows, отдельно от committed progress; если есть только committed rows, tail становится invalid. [worker.c](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L850-L920) [worker.c](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L290-L342)
+## Сопоставление с рисунком 2
 
-Из таблиц/RPC не следуют native SQL visibility, physical promotion, repair страниц, bootstrap и client retry/deduplication. SQL route с ReadIndex не установлен.
+При голосовании срок и индекс кандидата по отдельности должны быть не меньше локальных значений. В каноническом Raft сначала сравнивают сроки, а при их равенстве — индексы. Кандидат `(term 8,index 100)` ошибочно получает отказ от узла `(term 7,index 150)`, даже если остальные условия выполнены. Это ограничение живучести, которое само по себе не доказывает нарушения безопасности. [Условие голосования](https://github.com/MasahikoSawada/pg_raft/blob/320d2cb89a5a971ed2b3f9430b16a5ed20344da1/worker.c#L850-L920).
+
+Если история состоит только из зафиксированных записей, первый запрос при запуске устанавливает недействительные координаты последней записи. Следующий запрос может завершиться ошибкой до отправки RequestVote. Недействительное значение попадёт в запрос только при достижении пути отправки. [Код запуска и отправки](architecture-analysis.ru.md#1-журнал-raft-и-postgresql-wal).
+
+Таблицы и имена RPC не подтверждают видимость изменений произвольного SQL, повышение физического резервного сервера, исправление разошедшихся страниц, начальную загрузку и безопасные повторы или дедупликацию. Путь SQL с защитой `ReadIndex` не установлен.
 
 ## Проверки и применимость
 
-Только source review; сборка extension не выполнялась, election tests не запускались. Полезно для worker/RPC plumbing и негативных election-примеров; не доказывает решения Q1–Q10 или Q11–Q20. Далее: committed-only startup, canonical freshness, append success с payload, durable vote перед ответом. Незавершённость соответствует прототипу, не объявляется production failure.
+Выполнен только разбор исходного кода. Расширение не собиралось, выборы не проверялись. Прототип полезен как пример связи фонового процесса с RPC и ошибок реализации выборов. Он не подтверждает решения задач Q1–Q10 и Q11–Q20 pgiraffe. Следующие проверки: запуск с журналом из зафиксированных строк, каноническое сравнение актуальности журналов, успешный ответ на добавление непустого запроса и сохранение голоса до ответа. Незавершённость прототипа не оценивается как сбой в эксплуатации.
 
 ## Доступность и лицензия
 
-- `MasahikoSawada/pg_raft`: публичные исходники; основание лицензии: root license file не найден; права/условия не установлены.
-
-
-Подробный [архитектурный разбор](architecture-analysis.ru.md): реальные пути, состояние, отказы и границы доказательств.
+- `MasahikoSawada/pg_raft`: исходники публичны. Файл лицензии в корне не найден. Права и условия использования не установлены.

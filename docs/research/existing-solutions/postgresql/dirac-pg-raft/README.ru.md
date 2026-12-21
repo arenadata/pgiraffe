@@ -1,6 +1,8 @@
 # dirac/pg-raft
 
-[Структура папки и назначение каждого документа](#структура-досье-и-навигация).
+[English](README.md) | Русский
+
+[Структура досье и назначение документов](#структура-досье-и-навигация) · [Исходное исследование](../../dirac-pg-raft.md).
 
 [Бриф-досье: краткие технические ответы на все шесть ключевых вопросов](analysis-brief.ru.md).
 
@@ -10,19 +12,17 @@
 
 Модели использования: [пользовательский опыт](user-experience.ru.md) и [опыт развёртывания и администрирования](admin-experience.ru.md).
 
-[План экспериментов: Figure 8, fsync / sync_rep и возврат старого primary](experiments.ru.md).
+[Планы экспериментов: рис. 8, возврат прежнего primary и потеря ответа на COMMIT](experiments.ru.md).
 
 **Глубокая перепроверка, 2026-12-18:** Глубокая трасса различает fsync и sync_rep barriers и прослеживает ledger install/restart с needs_backup admission. Physical restore использует in-place rsync без explicit sync в copy path; repair speculative pages и interrupted restore остаются задачами fault tests.
 
-**Перепроверка всех пяти вопросов, 2026-12-21:** [карта покрытия и оставшиеся проверки](architecture-analysis.ru.md#покрытие-пяти-analysis-questions). Уточнены клиентский failover, физический bootstrap и фиксированный состав; выполнены [шесть upstream cases и libpq-сценарий](experiments/lifecycle/README.ru.md).
+**Перепроверка жизненного цикла, 2026-12-21.** Уточнены переключение с точки зрения клиента, начальное восстановление из физической копии и фиксированный состав. [Сводка по шести вопросам](architecture-analysis.ru.md#ответы-на-шесть-вопросов-анализа) связывает эти выводы, [шесть тестов проекта и сценарий с libpq](experiments/lifecycle/README.ru.md) и описание формата записей WAL.
 
 [Подробный архитектурный разбор](architecture-analysis.ru.md): цепочки, состояние, crash windows и ответы Q1–Q20.
 
 [Разбор commit barrier и репликации](commit-barrier-analysis.ru.md): [короткий ответ на вопрос №1](commit-barrier-analysis.ru.md#question-1), [ответ на вопрос №5](commit-barrier-analysis.ru.md#question-5), полная цепочка quorum → WAL → разрешение PG, native callers PG18.7 и результаты сборки/проверок.
 
-[English](README.md) | Русский
-
-**Основание:** разбор исходников, 2026-12-18; [`c7e4fd01ad32cf56181e77d43352d74adfb33aef`](https://github.com/dirac/pg-raft/tree/c7e4fd01ad32cf56181e77d43352d74adfb33aef). Detached checkout: `~/ARENADATA/research-cache/pgiraffe/dirac--pg-raft`. Исходники проекта не изменялись.
+**Основание:** разбор исходников, 2026-12-18; [`c7e4fd01ad32cf56181e77d43352d74adfb33aef`](https://github.com/dirac/pg-raft/tree/c7e4fd01ad32cf56181e77d43352d74adfb33aef). Исходники проекта не изменялись.
 
 ## Структура досье и навигация
 
@@ -69,10 +69,10 @@ dirac-pg-raft/
 | [analysis-brief](analysis-brief.ru.md) | Каковы краткие технические ответы на все шесть общих вопросов? | Основа; сводка со ссылками на подробности |
 | [architecture-overview](architecture-overview.ru.md) | Как расположены процессы, компоненты и потоки данных в FUSE и hooks? | Основа; визуальная архитектура |
 | [architecture-analysis](architecture-analysis.ru.md) | Как устроены протокол, состояния, bootstrap, смена состава, клиентский failover и переходы ролей PG? | Основа; подробный разбор и открытые проверки |
-| [user-experience](user-experience.ru.md) | Насколько приложение работает с кластером как с одиночным PG; что замечает при отказах? | Основа; пока заготовка |
-| [admin-experience](admin-experience.ru.md) | Как установить, настроить, сопровождать, обновлять и восстанавливать кластер? | Основа; пока заготовка |
+| [user-experience](user-experience.ru.md) | Насколько приложение работает с кластером как с одиночным PG; что замечает при отказах? | Основа; сессии, транзакции и повтор операций |
+| [admin-experience](admin-experience.ru.md) | Как установить, настроить, сопровождать, обновлять и восстанавливать кластер? | Основа; настройка, диагностика и ручные действия при восстановлении |
 | [design-takeaways](design-takeaways.ru.md) | Какие идеи, риски и ограничения полезны для проектирования PGiraffe? | Основа; гибридная репликация, управление WAL flush и открытый вопрос восстановления PGDATA |
-| [experiments](experiments.ru.md) | Что ещё необходимо проверить, каким сценарием и по каким критериям? | Основа; план Figure 8, ещё не выполнен |
+| [experiments](experiments.ru.md) | Что ещё необходимо проверить, каким сценарием и по каким критериям? | Основа; ещё не выполненные сценарии по рис. 8 и потере ответа на COMMIT |
 | [commit-barrier-analysis](commit-barrier-analysis.ru.md) | Где находится Raft commit barrier, как он связан с WAL/redo, четырьмя режимами и восстановлением PGDATA? | Тематический разбор; углубление вопросов №1 и №5 |
 | [diagram-review](diagram-review.ru.md) | Чем подтверждены блоки и стрелки схем; какие упрощения допустимы? | Проверка визуальной архитектуры по коду |
 

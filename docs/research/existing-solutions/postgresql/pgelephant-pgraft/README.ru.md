@@ -2,45 +2,60 @@
 
 [English](README.md) | Русский
 
-Углублённая проверка выполнила exact etcd Ready lifecycle: без Advance повторной выдачи Ready нет. Persistence-failure return не содержит explicit retry; предположение automatic retry неверно. См. разбор и experiment artifacts.
+pgraft встраивает etcd Raft в расширение PostgreSQL. Его группа Raft реплицирует хранилище «ключ — значение» (KV) расширения и изменения состава. Группа не реплицирует таблицы приложений и не управляет восстановлением по WAL PostgreSQL.
 
-**Основание:** разбор исходников и углублённая проверка, 2026-12-18; [`bc816afee21018a6836356fcc8d2cbf44753be54`](https://github.com/pgElephant/pgraft/tree/bc816afee21018a6836356fcc8d2cbf44753be54). Detached checkout: `~/ARENADATA/research-cache/pgiraffe/pgElephant--pgraft`. Исходники проекта не изменялись.
+- [Обзор проекта](project-overview.ru.md): назначение, компоненты и ревизии исходного кода.
+- [Краткий разбор](analysis-brief.ru.md): шесть кратких ответов на общие вопросы.
+- [Обзор архитектуры](architecture-overview.ru.md): схема процессов и путь данных.
+- [Архитектурный разбор](architecture-analysis.ru.md#повторная-проверка-по-шести-вопросам): подробные ответы и различия ревизий.
+- [Опыт пользователя](user-experience.ru.md): выбор адреса, сеансы и неизвестный результат записи.
+- [Опыт администратора](admin-experience.ru.md): установка, диагностика и восстановление.
+- [Выводы для проектирования](design-takeaways.ru.md): применимые идеи, ограничения и открытые вопросы.
+- [Эксперименты](experiments.ru.md): результат предыдущей проверки библиотеки и планы кластерных тестов.
+- [Исходное исследование](../../pgelephant-pgraft.md): разбор исходников `835bf392`.
 
-## Архитектура и реальный scope
+## Предыдущий углублённый разбор
 
-C PGXS extension и Go bridge к etcd Raft v3.6.0. Консенсус относится к собственному entry/KV API. Worker получает shared-memory access и стартует при consistency, но не имеет database connection/transaction. JSON KV apply предусмотрен; SQL для non-JSON entries явно отклоняется. SPI-код за этим guard не делает application tables реплицируемыми. [src/pgraft.c](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft.c#L199-L209) [src/pgraft_apply.c](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_apply.c#L70-L107)
+Выводы ниже относятся к `bc816afe`. [Повторная проверка по шести вопросам](architecture-analysis.ru.md#повторная-проверка-по-шести-вопросам) описывает отличия `835bf392`: журнал Raft с дозаписью, явный повтор сохранения `Ready` и снимки с состоянием KV.
+
+Углублённая проверка воспроизвела цикл `Ready` в etcd: без `Advance` библиотека не выдаёт `Ready` повторно. При ошибке сохранения код возвращается без явного повтора. Описанное предположение об автоматическом повторе неверно. См. разбор и материалы эксперимента.
+
+Подробный [архитектурный разбор](architecture-analysis.ru.md) описывает рабочие пути, состояние, отказы и границы доказательств.
+
+**Основание:** разбор исходников и углублённая проверка, 2026-12-18; [`bc816afee21018a6836356fcc8d2cbf44753be54`](https://github.com/pgElephant/pgraft/tree/bc816afee21018a6836356fcc8d2cbf44753be54). Исходники проекта не изменялись.
+
+## Архитектура и фактическая область репликации
+
+Расширение на C, собранное через PGXS, связывается с etcd Raft v3.6.0 через Go. Консенсус охватывает собственные записи и KV API расширения. Фоновый процесс имеет доступ к общей памяти и запускается после достижения согласованного состояния, но не подключается к базе данных и не открывает транзакцию. Он применяет KV-операции в JSON и явно отклоняет записи с SQL не в JSON. Ветвь SPI за этой проверкой не обеспечивает репликацию произвольных таблиц приложений. [src/pgraft.c](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft.c#L199-L209) [src/pgraft_apply.c](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_apply.c#L70-L107)
 
 ```text
 SQL API расширения -> Go Propose -> etcd Raft Ready
- -> JSON persistence + peer messages -> C apply queue -> shared-memory KV
-native SQL/WAL PostgreSQL остаётся отдельным механизмом
+ -> сохранение JSON и отправка сообщений узлам -> очередь применения C -> KV в общей памяти
+Штатные SQL и WAL PostgreSQL остаются отдельным механизмом
 ```
 
-## Persistence и интеграция библиотеки
+## Хранение и интеграция библиотеки
 
-Ready сначала сохраняет snapshot, entries и HardState, затем отправляет messages, применяет и вызывает Advance. JSON writer синхронизирует файл и каталог после replacement. Это собственный storage вокруг `MemoryStorage`, не persistence всего etcd server. [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L1975-L2055) [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L395-L416)
+Обработчик `Ready` сначала сохраняет снимок, записи и `HardState`, затем отправляет сообщения, передаёт записи на применение и вызывает `Advance`. При записи JSON синхронизируются содержимое файла и родительский каталог после замены файла. Это собственное хранилище расширения поверх `MemoryStorage`, а не вся подсистема хранения сервера etcd. [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L1975-L2055) [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L395-L416)
 
-**Recovery:** `NewPersistentStorage` логирует любую ошибку load/decode и продолжает с пустым state. Voter может забыть обещанный term, если отдельный admission fence не запретит запуск. Проверить corrupted/truncated state при живом кластере. При Ready persistence failure код возвращается без Advance; явного повтора сохранённого Ready в цикле не видно. Harness настоящего etcd3.6.0 подтвердил отсутствие redelivery до Advance; требуется explicit retry path. [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L272-L318) [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L1975-L2055)
+**Риск при восстановлении:** `NewPersistentStorage` записывает любую ошибку чтения или декодирования в журнал и продолжает с пустым состоянием. Голосующий участник может снова запуститься, потеряв сохранённый номер срока, если отдельный механизм допуска не запретит запуск. Следует проверить повреждённые или усечённые файлы состояния при работающих остальных узлах. При ошибке сохранения `Ready` код возвращается без `Advance`. Цикл не повторяет обработку полученного `Ready` явно. Тест с etcd 3.6.0 подтвердил, что до `Advance` повторной выдачи нет. Нужен явный повтор. [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L272-L318) [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L1975-L2055)
 
-## Commitment, apply и snapshot gap
+## Фиксация, применение и неполный снимок
 
-Успех `Propose` означает submission, не commitment/SQL completion. Для committed entries Go ставит работу в C-очередь и продвигает `appliedIndex`, даже если enqueue сообщил ошибку. Worker может пропустить неудачный apply. Этот cursor опережает реальный эффект C и не может удостоверять snapshot БД. [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L771-L796) [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L2131-L2182) [src/pgraft.c](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft.c#L639-L657)
+Успех `Propose` означает отправку предложения. Он не подтверждает фиксацию или завершение SQL. Go ставит обычные зафиксированные записи в очередь C и продвигает `appliedIndex`, даже если постановка завершилась ошибкой. Фоновый процесс может пропустить запись после ошибки применения. Индекс может опережать фактические изменения в C и сам по себе не подтверждает полноту снимка базы данных. [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L771-L796) [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L2131-L2182) [src/pgraft.c](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft.c#L639-L657)
 
-Автоматический snapshot вызывает `CreateSnapshot(applied,&confState,nil)`, затем compaction. KV bytes в snapshot нет; receiving Ready продвигает index без восстановления C store. Отдельный KV dump делает fwrite/fclose непосредственно в файл, без atomic replacement/fsync в этой функции. Сценарий: задержать/сломать C queue, вызвать compaction, установить snapshot на пустой recipient. Требовать одинаковые keys/progress: metadata недостаточно. Это gap по исходникам, не выполненный кластерный тест. [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L2791-L2839) [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L1975-L2055) [src/pgraft_kv.c](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_kv.c#L460-L508)
+Автоматическое создание снимка вызывает `CreateSnapshot(applied,&confState,nil)` и уплотняет журнал. Снимок не содержит данных KV. Приём `Ready` продвигает индекс без восстановления хранилища C. Отдельная выгрузка KV пишет непосредственно в файл через `fwrite` и `fclose`, без атомарной замены или `fsync` в этой функции. Сценарий отказа: задержать обработку очереди C или вызвать сбой, уплотнить журнал и установить снимок на получателе без данных. Ключи и позиция применения должны совпадать, но метаданных для восстановления ключей недостаточно. Разрыв выявлен по исходникам, испытание кластера не проводилось. [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L2791-L2839) [src/pgraft_go.go](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_go.go#L1975-L2055) [src/pgraft_kv.c](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/src/pgraft_kv.c#L460-L508)
 
-## Membership, PG и клиент
+## Состав группы, PostgreSQL и клиенты
 
-Committed ConfChange/V2 передаются membership API библиотеки. Это не координирует synchronous standbys PG, replay и promotion. Mandatory publication/replay gate и physical repair не установлены. SQL follower не становится линеаризуемым чтением Raft API автоматически. Durable serial/result deduplication произвольного SQL не установлен.
+Зафиксированные записи `ConfChange` и `ConfChangeV2` передаются в API управления составом библиотеки. Оно не координирует синхронные реплики PostgreSQL, воспроизведение WAL или повышение реплики до ведущего узла. Обязательный барьер публикации транзакций и воспроизведения WAL, а также физическое восстановление не подтверждены. SQL-чтение на ведомом узле, если PostgreSQL его обслуживает, не становится автоматически линеаризуемым чтением API Raft. Дедупликация произвольных SQL-запросов с сохранением идентификатора операции и результата не подтверждена.
 
 ## Проверки и применимость
 
-Source review и выполненный harness настоящего etcd3.6.0 Ready/Advance; сборка расширения и PG integration test не выполнялись. Полный аудит внутренних механизмов etcd не проводился. Библиотека не исправляет отсутствие FSM bytes в snapshot и преждевременный applied progress.
+Проверены исходники и цикл `Ready` / `Advance` в тесте с etcd 3.6.0. Расширение не собирали, тест интеграции с PostgreSQL не запускали. Полный аудит внутренних механизмов etcd не проводился. Корректная библиотека не устраняет отсутствие состояния машины в снимке и преждевременные подтверждения применения.
 
-Q4/Q8/Q9 требуют атомарной связи storage и applied-state recovery; Q15 — передавать FSM, не только index/term/config; Q16/Q17 — данная интеграция не добавляет native-WAL commit/visibility barrier. Копию antioff проверять отдельно: guards/fixes между forks автоматически не переносятся.
+Для Q4/Q8/Q9 нужен атомарный контракт между хранилищем и восстановлением применённого состояния. Для Q15 нужно передавать состояние машины вместе с индексом, номером срока и конфигурацией. Для Q16/Q17 эта реализация не даёт отсутствующего барьера фиксации и видимости штатного WAL. Родственную копию antioff следует проверять отдельно: проверки и исправления в форках могут различаться.
 
 ## Доступность и лицензия
 
 - `pgElephant/pgraft`: публичные исходники; основание лицензии: [LICENSE (MIT)](https://github.com/pgElephant/pgraft/blob/bc816afee21018a6836356fcc8d2cbf44753be54/LICENSE).
-
-
-Подробный [архитектурный разбор](architecture-analysis.ru.md): реальные пути, состояние, отказы и границы доказательств.

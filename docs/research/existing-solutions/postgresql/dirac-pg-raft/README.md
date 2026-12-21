@@ -1,6 +1,8 @@
 # dirac/pg-raft
 
-[Directory structure and document purposes](#dossier-structure-and-navigation).
+English | [Русский](README.ru.md)
+
+[Directory structure and document purposes](#dossier-structure-and-navigation) · [Original study](../../dirac-pg-raft.md).
 
 [Brief dossier: short technical answers to all six key questions](analysis-brief.md).
 
@@ -10,19 +12,17 @@
 
 Usage models: [user experience](user-experience.md) and [deployment and administration experience](admin-experience.md).
 
-[Experiment plan: Figure 8, fsync / sync_rep and the former primary’s return](experiments.md).
+[Experiment plans: Figure 8, the former primary’s return and a lost COMMIT reply](experiments.md).
 
 **Deep recheck, 2026-12-18:** The deep trace distinguishes fsync and sync_rep barriers and follows ledger install/restart plus needs_backup admission. Physical restore uses in-place rsync without explicit sync in that copy path; speculative-page repair and interrupted restore remain fault-test obligations.
 
-**Five-question recheck, 2026-12-21:** [coverage and remaining checks](architecture-analysis.md#coverage-of-the-five-analysis-questions). Client failover, physical bootstrap and fixed membership were clarified; [six upstream cases and a libpq scenario](experiments/lifecycle/README.md) were executed.
+**Lifecycle recheck, 2026-12-21:** client failover, physical bootstrap and fixed membership were clarified. The [six-question coverage map](architecture-analysis.md#coverage-of-the-six-analysis-questions) links these findings, the [six upstream cases and libpq scenario](experiments/lifecycle/README.md), and the WAL entry format.
 
 [Detailed architecture analysis](architecture-analysis.md): traces, state, crash windows and Q1–Q20 answers.
 
 [Commit-barrier and replication analysis](commit-barrier-analysis.md): [short answer to Question 1](commit-barrier-analysis.md#question-1), [answer to Question 5](commit-barrier-analysis.md#question-5), the quorum → WAL → PG permission chain, native PG18.7 callers and build/runtime evidence.
 
-English | [Русский](README.ru.md)
-
-**Basis:** source review, 2026-12-18; [`c7e4fd01ad32cf56181e77d43352d74adfb33aef`](https://github.com/dirac/pg-raft/tree/c7e4fd01ad32cf56181e77d43352d74adfb33aef). Detached checkout: `~/ARENADATA/research-cache/pgiraffe/dirac--pg-raft`. No upstream files changed.
+**Basis:** source review, 2026-12-18; [`c7e4fd01ad32cf56181e77d43352d74adfb33aef`](https://github.com/dirac/pg-raft/tree/c7e4fd01ad32cf56181e77d43352d74adfb33aef). No upstream files changed.
 
 ## Dossier structure and navigation
 
@@ -69,10 +69,10 @@ dirac-pg-raft/
 | [analysis-brief](analysis-brief.md) | What are the short technical answers to all six shared questions? | Core; summary linked to details |
 | [architecture-overview](architecture-overview.md) | How are processes, components and data flows arranged in FUSE and hooks? | Core; visual architecture |
 | [architecture-analysis](architecture-analysis.md) | How do protocol, state, bootstrap, membership, client failover and PG role transitions work? | Core; detailed analysis and open checks |
-| [user-experience](user-experience.md) | How closely does application behavior resemble a single PG, including failures? | Core; currently an outline |
-| [admin-experience](admin-experience.md) | How is the cluster installed, configured, operated, upgraded and recovered? | Core; currently an outline |
+| [user-experience](user-experience.md) | How closely does application behavior resemble a single PG, including failures? | Core; session, transaction and retry behavior |
+| [admin-experience](admin-experience.md) | How is the cluster installed, configured, operated, upgraded and recovered? | Core; setup, diagnostics and manual recovery work |
 | [design-takeaways](design-takeaways.md) | Which ideas, risks and constraints matter for PGiraffe's design? | Core; hybrid replication, WAL flush control and the open PGDATA recovery question |
-| [experiments](experiments.md) | What remains to test, with which scenario and criteria? | Core; unexecuted Figure 8 plan |
+| [experiments](experiments.md) | What remains to test, with which scenario and criteria? | Core; unexecuted Figure 8 and lost COMMIT reply plans |
 | [commit-barrier-analysis](commit-barrier-analysis.md) | Where is the Raft commit barrier, and how does it relate to WAL/redo, the four modes and PGDATA recovery? | Focused analysis; details for Questions 1 and 5 |
 | [diagram-review](diagram-review.md) | What source evidence supports diagram blocks/arrows, and which simplifications are valid? | Source review of the visual architecture |
 

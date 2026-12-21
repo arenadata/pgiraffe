@@ -6,7 +6,7 @@ Reviewed 2026-12-18. Dirac revision: `c7e4fd01ad32cf56181e77d43352d74adfb33aef`.
 
 Questions 1 and 5 rechecked on 2026-12-20 at the same revision. Short answers come first, followed by data/wait paths and code traces. The experiments in §9 are earlier runs; this recheck adds no new runtime tests.
 
-2026-12-21 addition: client and restore checks are recorded in the [lifecycle experiments](experiments/lifecycle/README.md); the [architecture analysis](architecture-analysis.md#coverage-of-the-five-analysis-questions) covers all five questions. These checks do not change the scope of the earlier §9 runs.
+2026-12-21 addition: client and restore checks are recorded in the [lifecycle experiments](experiments/lifecycle/README.md). The [six-question coverage map](architecture-analysis.md#coverage-of-the-six-analysis-questions) also links to the log unit and application details. The lifecycle checks do not change the scope of the earlier §9 runs.
 
 ## 1. Short answers and architectural mechanism
 

@@ -4,17 +4,20 @@
 
 2026-12-18; `c7e4fd01ad32cf56181e77d43352d74adfb33aef`. Первоначальный source review; перепроверка всех пяти вопросов и lifecycle-тесты добавлены 2026-12-21. Полный fault-аудит не завершён.
 
-## Покрытие пяти Analysis Questions
+<a id="покрытие-пяти-analysis-questions"></a>
 
-Перепроверено 2026-12-21 по той же ревизии. Это рамка из [пяти вопросов](../analysis-questions.ru.md); нумерация Q1–Q20 ниже относится к другому общему списку.
+## Ответы на шесть вопросов анализа
+
+При перепроверке жизненного цикла 2026-12-21 использовались первые пять вопросов. Сводка охватывает все [шесть вопросов](../analysis-questions.ru.md) по той же ревизии. Ниже у [ответов Q1–Q20](#ответы-q1q20) своя нумерация.
 
 | Вопрос | Ответ и подтверждение | Остаток проверки |
 | --- | --- | --- |
 | 1. Raft log / PG WAL | Механизм раскрыт в [разборе барьера](commit-barrier-analysis.ru.md#question-1), включая настройки и ранее выполненные probes | Power loss, все PGDATA write paths и полный repair остаются открытыми |
-| 2. Клиент при failover | Установлены маршрутизация, ожидания и разрыв соединений во всех трёх relay engines; libpq проверен на реальном кластере | Иные драйверы и сетевые отказы; потерянный ответ COMMIT требует отдельного сценария, механизма дедупликации нет |
-| 3. Initial state / catch-up | Прослежен backup-store → PGDATA → WAL; прошли штатный backup/restore и восстановление стёртого участника с InstallSnapshot | Авария внутри установки, чужая история backup и power-loss durability не проверены |
-| 4. Смена состава | Отрицательный ответ: реализован фиксированный состав, безопасный онлайн-переход в проверенных config/protocol-путях отсутствует | Это ограничение реализации, а не неотвеченный вопрос о существующем механизме |
+| 2. Клиент при failover | [Маршрутизация, ожидание и разрыв соединений](#client-failover) прослежены во всех трёх реализациях прокси; libpq проверен на реальном кластере | Иные драйверы и сетевые отказы; потерянный ответ COMMIT требует отдельного сценария, механизма дедупликации нет |
+| 3. Начальное состояние и синхронизация | Прослежен [путь от хранилища копий к PGDATA и WAL](#initial-state); прошли штатное резервное копирование, восстановление и возврат узла после стирания данных с помощью InstallSnapshot | Сбой посреди установки, копия из другой истории и сохранность после потери питания не проверены |
+| 4. Смена состава | [Состав фиксирован](#membership); в проверенных путях конфигурации и протокола нет безопасного перехода без остановки | Это ограничение реализации, а не неотвеченный вопрос о существующем механизме |
 | 5. Реализация репликации | [Гибридная схема](commit-barrier-analysis.ru.md#question-5) разобрана по четырём участкам и всем capture/wait режимам | Гарантии сохранности зависят от ограничений вопроса 1 |
+| 6. Содержимое журнала | [Записи журнала](#6-формат-и-применение-записей-журнала) содержат индекс и срок Raft, команду WAL и, при необходимости, байты сегмента. Raft материализует WAL, а PostgreSQL затем отдельно выполняет redo | Отдельная запись или граница записанных байтов не определяет целую запись WAL, SQL-транзакцию или позицию воспроизведения |
 
 Новые результаты: [шесть upstream cases и libpq-сценарий](experiments/lifecycle/README.ru.md). Ни таблица, ни успешные штатные сценарии не являются полным доказательством отказоустойчивости.
 
@@ -35,6 +38,20 @@ Backend меняет shared pages и генерирует WAL. `async_publish` �
 Freshness голоса сравнивает term/index лексикографически; TermFile сохраняет голос через checked temp-write/fsync/rename/directory-sync. Выборы добавляют пустую запись текущего term. Проверка predecessor и опциональный sync follower предшествуют success; commit leader требует текущего term и учитывает durable_idx. Упорядоченное применение пишет производный raft/wal до on_applied и продвижения локальных WAL sender. Получение payload consensus follower поэтому не равно replay в PG. Состав задан конфигурацией; работающий онлайн-переход §6 не установлен.
 
 Исходники: [src/raft/ledger.cc:1842–1963](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/ledger.cc#L1842-L1963), [src/raft/raft_server.cc:593–754](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L593-L754), [src/raft/raft_server.cc:900–952](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L900-L952), [src/raft/raft_server.cc:1208–1274](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1208-L1274), [src/node/node.cc:470–485](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L470-L485).
+
+### 6. Формат и применение записей журнала
+
+**Проверено по коду.** PostgreSQL исполняет SQL и формирует физический WAL. На лидере `NodeWalTracker` объединяет ожидающие записи в пределах одного сегмента. Когда диапазон достигает порога из конфигурации, модуль отправляет `WriteOp`. В противном случае байты может передать следующий `FlushOp`. Даже если новых байтов нет, сброс создаёт запись барьера. В записи журнала хранятся индекс и срок, сериализованные метаданные `WalCommand` и байты диапазона `[offset, offset + size)` в `cmd.segment`, если `wal_bytes()` возвращает непустой диапазон. Запись начала срока содержит пустую команду без байтов WAL. `TimelineOp` хранит текст истории временной шкалы в метаданных команды. Raft согласует WAL базы и её историю. Отдельного потока SQL-команд или логических изменений строк нет. См. [запись через `NodeWalTracker`](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node_wal_tracker.cc#L107-L143), [формирование записи сброса и ожидание](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node_wal_tracker.cc#L146-L204), [заголовок и данные записи](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/ledger.h#L47-L66), [`WalCommand` и диапазоны байтов](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/wal_types.h#L74-L105), [поля временной шкалы](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/wal_types.h#L8-L18) и [запись начала срока](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L613-L627).
+
+Диапазон может охватывать часть записи WAL PostgreSQL или несколько записей. [Цикл применения Raft](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1225-L1253) обрабатывает согласованный префикс по порядку. Он записывает байты в `raft/wal`, обновляет состояние Raft и сохраняет историю временной шкалы, после чего уведомляет узел о применении записи. [Обработчик уведомления](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L470-L485) в штатном режиме продвигает границу локальной выдачи WAL до применённой позиции `flushed_lsn`. Затем резервный PostgreSQL выполняет физический redo. [Сопоставление индекса с LSN и три представления журнала](commit-barrier-analysis.ru.md#2-позиции-что-именно-движется) показывают, почему индекс применения, конец материализованного WAL и позиция воспроизведения в PostgreSQL не заменяют друг друга.
+
+[Цикл применения записывает WAL до публикации состояния](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1243-L1245):
+
+```cpp
+    write_wal(e, *batch.at(next - 1).wal);
+    state_.apply(idx, e);
+    publish_state();
+```
 
 <a id="membership"></a>
 

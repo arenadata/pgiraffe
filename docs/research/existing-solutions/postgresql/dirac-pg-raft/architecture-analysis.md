@@ -4,17 +4,20 @@ English | [Русский](architecture-analysis.ru.md)
 
 2026-12-18; `c7e4fd01ad32cf56181e77d43352d74adfb33aef`. Initial source review; the five-question recheck and lifecycle tests were added on 2026-12-21. The full fault audit remains incomplete.
 
-## Coverage of the five Analysis Questions
+<a id="coverage-of-the-five-analysis-questions"></a>
 
-Rechecked on 2026-12-21 at the same revision. This uses the [five-question framework](../analysis-questions.md); Q1–Q20 below refers to a different shared list.
+## Coverage of the six Analysis Questions
+
+The lifecycle recheck used the first five questions on 2026-12-21. This map uses the current [six-question framework](../analysis-questions.md) at the same source revision. The [Q1–Q20 list](#q1q20-answers) below uses separate numbering.
 
 | Question | Answer and evidence | Remaining verification |
 | --- | --- | --- |
 | 1. Raft log / PG WAL | The [barrier analysis](commit-barrier-analysis.md#question-1) covers the mechanism, settings and earlier executed probes | Power loss, all PGDATA write paths and complete repair remain open |
-| 2. Client failover | Routing, waits and disconnection traced across all three relay engines; libpq checked on a real cluster | Other drivers and network failures; a lost COMMIT reply needs a separate scenario, and deduplication is absent |
-| 3. Initial state / catch-up | Backup-store → PGDATA → WAL traced; normal backup/restore and wiped-member recovery with InstallSnapshot passed | Crashes during installation, foreign backup history and power-loss durability remain unchecked |
-| 4. Membership changes | Negative answer: membership is fixed; a safe online transition is absent from the inspected configuration/protocol paths | An implementation limitation, not an unanswered question about an existing mechanism |
+| 2. Client failover | [Routing, waits and disconnection](#client-failover) traced across all three relay engines; libpq checked on a real cluster | Other drivers and network failures; a lost COMMIT reply needs a separate scenario, and deduplication is absent |
+| 3. Initial state / catch-up | [Backup-store → PGDATA → WAL](#initial-state) traced; normal backup/restore and wiped-member recovery with InstallSnapshot passed | Crashes during installation, foreign backup history and power-loss durability remain unchecked |
+| 4. Membership changes | [Membership is fixed](#membership); a safe online transition is absent from the inspected configuration/protocol paths | An implementation limitation, not an unanswered question about an existing mechanism |
 | 5. Replication implementation | The [hybrid design](commit-barrier-analysis.md#question-5) is explained across four stages and all capture/wait modes | Durability guarantees depend on the limits of Question 1 |
+| 6. Exact log contents | [Ledger records](#6-exact-log-unit-and-application) carry a Raft index and term, a WAL command and optional segment bytes. Raft apply materializes WAL before separate PostgreSQL redo | An entry or materialized byte boundary does not identify a complete WAL record, SQL transaction or replay point |
 
 New results: [six upstream cases and a libpq scenario](experiments/lifecycle/README.md). Neither the table nor successful normal scenarios establish complete fault tolerance.
 
@@ -35,6 +38,20 @@ Sources: [src/node/node_wal_tracker.cc:107–204](https://github.com/dirac/pg-ra
 Vote freshness is lexicographic term/index; TermFile persists vote through checked temp-write/fsync/rename/directory-sync. Election appends an empty current-term entry. Follower predecessor validation and optional sync precede success; leader commitment requires current term and includes its durable_idx. Ordered application writes the derived raft/wal before on_applied advances local WAL senders. A consensus follower receiving payload therefore need not replay it in PG. Membership is configured statically; no established online §6 transition path.
 
 Sources: [src/raft/ledger.cc:1842–1963](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/ledger.cc#L1842-L1963), [src/raft/raft_server.cc:593–754](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L593-L754), [src/raft/raft_server.cc:900–952](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L900-L952), [src/raft/raft_server.cc:1208–1274](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1208-L1274), [src/node/node.cc:470–485](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L470-L485).
+
+### 6. Exact log unit and application
+
+**Verified implementation.** PostgreSQL executes SQL and produces physical WAL. The leader's tracker merges pending writes for one segment. It submits a `WriteOp` when the pending range reaches the configured threshold. Otherwise the next `FlushOp` can carry those bytes; a flush with no pending bytes still creates a barrier entry. The ledger record has an index and term, serialized `WalCommand` metadata and, when `wal_bytes()` returns a nonempty range, the bytes for `[offset, offset + size)` of `cmd.segment`. The term-start entry has an empty command and no WAL bytes. A `TimelineOp` carries history text in the command metadata. These entries agree on database WAL and history, with no SQL or logical row-change stream. See [tracker writes](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node_wal_tracker.cc#L107-L143), [flush encoding and wait](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node_wal_tracker.cc#L146-L204), [record header and payload](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/ledger.h#L47-L66), [`WalCommand` and byte ranges](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/wal_types.h#L74-L105), [timeline fields](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/wal_types.h#L8-L18) and [term-start entry](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L613-L627).
+
+A byte range can cover part of one PostgreSQL WAL record or multiple records. The [Raft apply loop](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1225-L1253) processes the committed prefix in order. It writes the bytes into `raft/wal`, updates Raft state and writes timeline history before notifying the node of apply. The [notification path](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L470-L485) advances the normal local sender through applied `flushed_lsn`. PostgreSQL's native standby then does physical redo. [Index-to-LSN mapping and all three log representations](commit-barrier-analysis.md#2-positions-what-actually-advances) explain why applied index, materialized WAL end and PG replay cannot substitute for one another.
+
+The [apply loop writes the WAL before publishing state](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1243-L1245):
+
+```cpp
+    write_wal(e, *batch.at(next - 1).wal);
+    state_.apply(idx, e);
+    publish_state();
+```
 
 <a id="membership"></a>
 

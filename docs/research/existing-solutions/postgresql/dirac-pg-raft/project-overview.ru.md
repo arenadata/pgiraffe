@@ -2,7 +2,7 @@
 
 [English](project-overview.md) | Русский
 
-[Архитектура в картинках: отдельно FUSE и WAL hooks](architecture-overview.ru.md).
+[Архитектурные схемы: отдельно FUSE и перехват WAL через хуки](architecture-overview.ru.md) · [Краткие ответы на все шесть вопросов](analysis-brief.ru.md).
 
 **dirac/pg-raft — это внешняя HA-система для PostgreSQL, которая пропускает физический WAL через собственную реализацию Raft.** Её цель — связать репликацию журнала, выбор нового primary и продолжение истории после отказа.
 
@@ -146,7 +146,7 @@ Raft term/index и PostgreSQL timeline/LSN — разные координаты
 - Закрытие соединений к прежнему primary: [Proxy::on_primary_change](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/proxy/proxy.cc#L449-L457).
 - Режимы перехвата и ожидания: [Config](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/base/config.h#L49-L81); загрузка модуля и подключение standby — [Node::write_standby_config](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L430-L456).
 - Перехват FUSE: [write/fsync](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/wal_fuse/wal_fuse_ops.cc#L86-L125); установка hooks: [_PG_init](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/pg_raft_wal/pg_raft_wal.c#L251-L284).
-- Монтирование FUSE или подключение обычного каталога WAL: [Node::attach_wal](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L765-L793); изменения ядра в hooks-режиме: [полный патч PostgreSQL](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/external/patch_files/postgresql-18.7-pg-raft-wal-hooks.patch).
+- Монтирование FUSE или подключение обычного каталога WAL: [Node::attach_wal](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L765-L793); изменения ядра в hooks-режиме: [полный патч PostgreSQL](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/external/patch_files/postgresql-18.7-pg-raft-wal-hooks.patch#L1-L223).
 - Публикация WAL лидером и ожидание commit: [NodeWalTracker](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node_wal_tracker.cc#L56-L204).
 - Формат WAL-команд: [wal_types.h](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/wal_types.h#L1-L94); материализация после Raft commit: [apply_entries](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1225-L1274).
 - Продвижение локального WAL sender: [Node::on_applied](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L470-L478), [promotion](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L620-L667).

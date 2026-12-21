@@ -4,7 +4,26 @@
 
 **Очередь изучения:** [приоритеты проектов, сегменты и цели чтения](study-priorities.ru.md).
 
-**Вопросы к каждой реализации:** [четыре ключевых вопроса архитектурного анализа](analysis-questions.ru.md).
+**Вопросы к каждой реализации:** [шесть вопросов архитектурного анализа](analysis-questions.ru.md).
+
+**Досье девяти проектов:** начните с того, что видит клиент, затем изучите механизм и его ограничения.
+В оглавлении каждого досье есть ссылки на руководство по администрированию, выводы для проектирования и исходное исследование.
+[Очередь изучения](study-priorities.ru.md) определяет приоритеты. В таблице проекты сгруппированы по цели сравнения.
+
+| Проект | Вопрос для PGiraffe | Краткие ответы | Проверки и планы |
+| --- | --- | --- | --- |
+| [dirac/pg-raft](dirac-pg-raft/README.ru.md) | [Что происходит с открытыми сессиями, когда прокси переключается на новый primary?](dirac-pg-raft/user-experience.ru.md) | [Журнал операций с WAL](dirac-pg-raft/analysis-brief.ru.md) | [Сброс на диск, восстановление и переключение](dirac-pg-raft/experiments.ru.md) |
+| [Neon](neon-safekeepers/README.ru.md) | [Что сохраняется при замене вычислительного узла?](neon-safekeepers/user-experience.ru.md) | [Согласование WAL](neon-safekeepers/analysis-brief.ru.md) | [Safekeeper](neon-safekeepers/experiments.ru.md) |
+| [PolarDB](polardb-x-paxos/README.ru.md) | [Когда клиент SQL может получить ответ об успехе?](polardb-x-paxos/user-experience.ru.md) | [Согласование позиций WAL](polardb-x-paxos/analysis-brief.ru.md) | [X-Paxos](polardb-x-paxos/experiments.ru.md) |
+| [BiHA](biha/README.ru.md) | [Как клиент находит лидера, готового принимать запись?](biha/user-experience.ru.md) | [Правила выборов и репликации по документации](biha/analysis-brief.ru.md) | [Поведение продукта](biha/experiments.ru.md) |
+| [Patroni](patroni-raft/README.ru.md) | [Когда клиенты могут переподключиться после смены лидера?](patroni-raft/user-experience.ru.md) | [Управляющее состояние и синхронная репликация](patroni-raft/analysis-brief.ru.md) | [Политика высокой доступности](patroni-raft/experiments.ru.md) |
+| [pg_auto_failover](pg-auto-failover/README.ru.md) | [Когда новый primary может принимать запись?](pg-auto-failover/user-experience.ru.md) | [Высокая доступность с монитором](pg-auto-failover/analysis-brief.ru.md) | [Монитор и процессы keeper](pg-auto-failover/experiments.ru.md) |
+| [PostgreSQL](postgresql-synchronous-replication/README.ru.md) | [Что гарантирует синхронная фиксация транзакции?](postgresql-synchronous-replication/user-experience.ru.md) | [Штатные механизмы](postgresql-synchronous-replication/analysis-brief.ru.md) | [Синхронная репликация](postgresql-synchronous-replication/experiments.ru.md) |
+| [pgElephant/pgraft](pgelephant-pgraft/README.ru.md) | [Чем результат операции с ключом и значением отличается от фиксации SQL-транзакции?](pgelephant-pgraft/user-experience.ru.md) | [Состояние расширения](pgelephant-pgraft/analysis-brief.ru.md) | [Адаптер Raft](pgelephant-pgraft/experiments.ru.md) |
+| [MasahikoSawada/pg_raft](masahiko-sawada-pg-raft/README.ru.md) | [Меняется ли primary PostgreSQL после выборов лидера среди фоновых процессов?](masahiko-sawada-pg-raft/user-experience.ru.md) | [Прототип выборов](masahiko-sawada-pg-raft/analysis-brief.ru.md) | [Работа фонового процесса](masahiko-sawada-pg-raft/experiments.ru.md) |
+
+Девять досье дополняют [исходное сравнение](../consensus-comparison.md).
+Числа ниже относятся к исходному обзору. План эксперимента не подтверждает результат.
 
 **Способы интеграции с PostgreSQL:** [общая классификация для проектных разборов](integration-classification.ru.md).
 

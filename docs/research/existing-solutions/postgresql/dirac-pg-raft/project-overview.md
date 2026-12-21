@@ -2,7 +2,7 @@
 
 English | [Русский](project-overview.ru.md)
 
-[Architecture diagrams: separate FUSE and WAL hooks views](architecture-overview.md).
+[Architecture diagrams: separate FUSE and WAL hooks views](architecture-overview.md) · [Brief answers to all six questions](analysis-brief.md).
 
 **dirac/pg-raft is an external PostgreSQL HA system that routes physical WAL through its own Raft implementation.** Its goal is to connect log replication, selection of a new primary and continuation of history after a failure.
 
@@ -146,7 +146,7 @@ Inspected revision: [`c7e4fd01ad32cf56181e77d43352d74adfb33aef`](https://github.
 - Closing connections to the former primary: [Proxy::on_primary_change](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/proxy/proxy.cc#L449-L457).
 - Capture and wait modes: [Config](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/base/config.h#L49-L81); module loading and standby connection: [Node::write_standby_config](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L430-L456).
 - FUSE capture: [write/fsync](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/wal_fuse/wal_fuse_ops.cc#L86-L125); hook installation: [_PG_init](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/pg_raft_wal/pg_raft_wal.c#L251-L284).
-- FUSE mount or plain WAL directory attachment: [Node::attach_wal](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L765-L793); core changes in hooks mode: [complete PostgreSQL patch](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/external/patch_files/postgresql-18.7-pg-raft-wal-hooks.patch).
+- FUSE mount or plain WAL directory attachment: [Node::attach_wal](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L765-L793); core changes in hooks mode: [complete PostgreSQL patch](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/external/patch_files/postgresql-18.7-pg-raft-wal-hooks.patch#L1-L223).
 - Leader WAL publication and commit waiting: [NodeWalTracker](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node_wal_tracker.cc#L56-L204).
 - WAL command format: [wal_types.h](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/wal_types.h#L1-L94); materialization after Raft commit: [apply_entries](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1225-L1274).
 - Local WAL sender advancement: [Node::on_applied](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L470-L478), [promotion](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L620-L667).
