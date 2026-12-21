@@ -48,6 +48,14 @@ How are the log or changes transferred between nodes: built-in PostgreSQL replic
 
 Establish separately whether PG's synchronous replication wait mechanism is reused: log transport and COMMIT waiting are distinct parts of the integration. Answer for each operating mode, identifying the components involved.
 
+## 6. What exactly is stored and replicated in the Raft log?
+
+What does the agreed log contain: SQL statements or transactions, logical row changes, physical WAL records, WAL byte ranges, pages/blocks, or control metadata?
+
+- **Log unit:** what one Raft entry contains and what it corresponds to in PostgreSQL. Check granularity explicitly: a Raft entry may contain several operations or part of a WAL record; do not assume one entry equals one SQL statement or WAL record.
+- **Creation and application:** who produces the entry's contents and what applying it means — executing SQL, applying logical changes, materializing WAL bytes, or physical redo. Distinguish application in the Raft state machine from subsequent replay in PostgreSQL.
+- **Consensus scope:** does Raft agree on the database changes themselves, or only cluster control state — PostgreSQL primary assignment, configuration and other metadata? If data are transferred separately, explain how that stream relates to the Raft log.
+
 For each answer, record the mechanism, native PostgreSQL facilities used, code or documentation evidence, and proof boundaries. Explicitly identify missing implementations or unavailable information.
 
 Related material: [PG integration classification](integration-classification.md), [detailed root problems](integration-problems.md), [solutions inventory](README.md).

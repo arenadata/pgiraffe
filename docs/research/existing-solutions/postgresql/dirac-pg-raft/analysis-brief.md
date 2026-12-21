@@ -2,7 +2,7 @@
 
 English | [Русский](analysis-brief.ru.md)
 
-Short answers to the five [Analysis Questions](../analysis-questions.md). Summary of the existing research at revision `c7e4fd01ad32cf56181e77d43352d74adfb33aef`, compiled on 2026-12-21; links below each answer provide details, sources and verification limits.
+Short answers to the six [Analysis Questions](../analysis-questions.md). Summary of the existing research at revision `c7e4fd01ad32cf56181e77d43352d74adfb33aef`, compiled on 2026-12-21; links below each answer provide details, sources and verification limits.
 
 ## 1. How are the Raft log and PostgreSQL WAL models reconciled?
 
@@ -43,3 +43,11 @@ Details: [fixed membership, voting and leadership transfer](architecture-analysi
 **Limit:** synthetic `apply` feedback does not establish redo on another PG node; COMMIT waiting and log transport are distinct mechanisms.
 
 Details: [node and local connection diagram](project-overview.md#local-standby-source), [four replication stages](commit-barrier-analysis.md#replication-mechanism).
+
+## 6. What exactly is stored and replicated in the Raft log?
+
+**Raft agrees on physical WAL bytes and WAL operations; client SQL statements are not replicated.** PostgreSQL executes SQL on the primary. The daemon captures the resulting WAL and stores ledger records with a Raft index/term, a `WalCommand` and, where needed, a copy of a WAL byte range. `WriteOp`/`FlushOp` specify an `offset/size` range within the identified segment; `TimelineOp` carries timeline history, while internal entries may have no WAL payload. This replicates data, not just control state.
+
+**Granularity and apply:** one Raft entry need not match a WAL record or SQL transaction; a range may contain several WAL records or part of one. Raft apply materializes committed bytes in `raft/wal` and updates the daemon's state. The PG standby receives the permitted prefix through the local sender and separately performs physical redo; the original SQL is not re-executed.
+
+Details: [logs and positions](commit-barrier-analysis.md#2-positions-what-actually-advances). Code: [WAL operations](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/wal_types.h#L8-L104), [ledger entry contents](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/ledger.h#L111-L122), [Raft apply](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1225-L1274).

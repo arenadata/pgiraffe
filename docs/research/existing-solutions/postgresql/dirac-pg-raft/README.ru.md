@@ -2,7 +2,7 @@
 
 [Структура папки и назначение каждого документа](#структура-досье-и-навигация).
 
-[Бриф-досье: краткие технические ответы на все пять ключевых вопросов](analysis-brief.ru.md).
+[Бриф-досье: краткие технические ответы на все шесть ключевых вопросов](analysis-brief.ru.md).
 
 [Начать здесь: что это за проект, его цель, программы и путь данных](project-overview.ru.md).
 
@@ -66,7 +66,7 @@ dirac-pg-raft/
 | --- | --- | --- |
 | [README](README.ru.md) | Что изучено, где это найти, какая ревизия и каковы границы выводов? | Основа; вход в досье |
 | [project-overview](project-overview.ru.md) | Что это за проект, какие задачи решает, из каких программ состоит и как интегрирован с PG? | Основа; знакомство с решением |
-| [analysis-brief](analysis-brief.ru.md) | Каковы краткие технические ответы на все пять общих вопросов? | Основа; сводка со ссылками на подробности |
+| [analysis-brief](analysis-brief.ru.md) | Каковы краткие технические ответы на все шесть общих вопросов? | Основа; сводка со ссылками на подробности |
 | [architecture-overview](architecture-overview.ru.md) | Как расположены процессы, компоненты и потоки данных в FUSE и hooks? | Основа; визуальная архитектура |
 | [architecture-analysis](architecture-analysis.ru.md) | Как устроены протокол, состояния, bootstrap, смена состава, клиентский failover и переходы ролей PG? | Основа; подробный разбор и открытые проверки |
 | [user-experience](user-experience.ru.md) | Насколько приложение работает с кластером как с одиночным PG; что замечает при отказах? | Основа; пока заготовка |
@@ -76,7 +76,7 @@ dirac-pg-raft/
 | [commit-barrier-analysis](commit-barrier-analysis.ru.md) | Где находится Raft commit barrier, как он связан с WAL/redo, четырьмя режимами и восстановлением PGDATA? | Тематический разбор; углубление вопросов №1 и №5 |
 | [diagram-review](diagram-review.ru.md) | Чем подтверждены блоки и стрелки схем; какие упрощения допустимы? | Проверка визуальной архитектуры по коду |
 
-Короткий маршрут чтения: **project-overview → analysis-brief → architecture-overview → architecture-analysis**. За деталями границ WAL и ожиданий — в commit-barrier-analysis; за выводами для нашего проекта — в design-takeaways. Нумерация пяти [Analysis Questions](../analysis-questions.ru.md) отличается от дополнительного списка Q1–Q20 в архитектурном разборе.
+Короткий маршрут чтения: **project-overview → analysis-brief → architecture-overview → architecture-analysis**. За деталями границ WAL и ожиданий — в commit-barrier-analysis; за выводами для нашего проекта — в design-takeaways. Нумерация шести [Analysis Questions](../analysis-questions.ru.md) отличается от дополнительного списка Q1–Q20 в архитектурном разборе.
 
 ### Иллюстрации и выполненные проверки
 

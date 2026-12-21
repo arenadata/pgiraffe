@@ -2,7 +2,7 @@
 
 [Directory structure and document purposes](#dossier-structure-and-navigation).
 
-[Brief dossier: short technical answers to all five key questions](analysis-brief.md).
+[Brief dossier: short technical answers to all six key questions](analysis-brief.md).
 
 [Start here: project purpose, programs and data path](project-overview.md).
 
@@ -66,7 +66,7 @@ dirac-pg-raft/
 | --- | --- | --- |
 | [README](README.md) | What was studied, where is it documented, which revision was used and what are the limits? | Core; dossier entry point |
 | [project-overview](project-overview.md) | What is the project, what problems does it solve, which programs compose it and how does it integrate with PG? | Core; introduction to the solution |
-| [analysis-brief](analysis-brief.md) | What are the short technical answers to all five shared questions? | Core; summary linked to details |
+| [analysis-brief](analysis-brief.md) | What are the short technical answers to all six shared questions? | Core; summary linked to details |
 | [architecture-overview](architecture-overview.md) | How are processes, components and data flows arranged in FUSE and hooks? | Core; visual architecture |
 | [architecture-analysis](architecture-analysis.md) | How do protocol, state, bootstrap, membership, client failover and PG role transitions work? | Core; detailed analysis and open checks |
 | [user-experience](user-experience.md) | How closely does application behavior resemble a single PG, including failures? | Core; currently an outline |
@@ -76,7 +76,7 @@ dirac-pg-raft/
 | [commit-barrier-analysis](commit-barrier-analysis.md) | Where is the Raft commit barrier, and how does it relate to WAL/redo, the four modes and PGDATA recovery? | Focused analysis; details for Questions 1 and 5 |
 | [diagram-review](diagram-review.md) | What source evidence supports diagram blocks/arrows, and which simplifications are valid? | Source review of the visual architecture |
 
-Short reading route: **project-overview → analysis-brief → architecture-overview → architecture-analysis**. For WAL boundaries and waits, read commit-barrier-analysis; for implications for our project, read design-takeaways. The five [Analysis Questions](../analysis-questions.md) use different numbering from the additional Q1–Q20 list in the architecture analysis.
+Short reading route: **project-overview → analysis-brief → architecture-overview → architecture-analysis**. For WAL boundaries and waits, read commit-barrier-analysis; for implications for our project, read design-takeaways. The six [Analysis Questions](../analysis-questions.md) use different numbering from the additional Q1–Q20 list in the architecture analysis.
 
 ### Illustrations and executed checks
 

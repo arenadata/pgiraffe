@@ -2,7 +2,7 @@
 
 [English](analysis-brief.md) | Русский
 
-Краткие ответы на пять вопросов из [Analysis Questions](../analysis-questions.ru.md). Сводка существующего исследования ревизии `c7e4fd01ad32cf56181e77d43352d74adfb33aef`, составлена 2026-12-21; детали, источники и пределы проверки — по ссылкам под каждым ответом.
+Краткие ответы на шесть вопросов из [Analysis Questions](../analysis-questions.ru.md). Сводка существующего исследования ревизии `c7e4fd01ad32cf56181e77d43352d74adfb33aef`, составлена 2026-12-21; детали, источники и пределы проверки — по ссылкам под каждым ответом.
 
 ## 1. Как согласованы логические модели Raft-журнала и PostgreSQL WAL?
 
@@ -43,3 +43,11 @@
 **Граница вывода:** синтетический `apply` feedback не означает redo на другой PG-ноде; ожидание COMMIT и транспорт журнала — разные механизмы.
 
 Подробнее: [схема узлов и локального подключения](project-overview.ru.md#local-standby-source), [четыре участка репликации](commit-barrier-analysis.ru.md#replication-mechanism).
+
+## 6. Что именно хранится и реплицируется в Raft-журнале?
+
+**Raft согласует физические байты WAL и операции над WAL; клиентские SQL-команды не реплицируются.** SQL исполняет PostgreSQL на primary. Демон перехватывает порождённый WAL и сохраняет в ledger записи с Raft index/term, `WalCommand` и, при необходимости, копией диапазона WAL-байтов. `WriteOp`/`FlushOp` задают диапазон `offset/size` внутри указанного сегмента; `TimelineOp` несёт timeline history, служебные записи могут не содержать WAL payload. Это репликация данных, а не только управляющего состояния.
+
+**Гранулярность и apply:** одна Raft entry не обязана совпадать с WAL record или SQL-транзакцией; диапазон может содержать несколько WAL records или часть записи. Raft apply материализует согласованные байты в `raft/wal` и обновляет состояние демона. PG standby получает разрешённый префикс через локальный sender и отдельно выполняет физический redo; исходный SQL повторно не исполняется.
+
+Подробнее: [журналы и позиции](commit-barrier-analysis.ru.md#2-позиции-что-именно-движется). Код: [WAL-операции](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/wal_types.h#L8-L104), [содержимое записи ledger](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/ledger.h#L111-L122), [Raft apply](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1225-L1274).
