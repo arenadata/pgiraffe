@@ -1,5 +1,7 @@
 # pg_auto_failover: proposed fault experiments
 
+English | [Русский](experiments.ru.md)
+
 **Status: plan only.** Check [client cutover](#1-client-cutover-and-lost-commit-reply), [authority and fencing](#2-monitor-outage-fencing-and-rejoin), and [initial copy and removal](#3-bootstrap-and-membership). These tests concern the native PostgreSQL HA baseline and do not test Raft.
 
 ## 0. Shared configuration

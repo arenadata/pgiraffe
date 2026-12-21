@@ -1,5 +1,7 @@
 # BiHA project overview
 
+English | [Русский](project-overview.ru.md)
+
 BiHA packages automatic leader election and physical streaming replication in Postgres Pro Enterprise. The preloaded `biha` extension, background worker and core patches manage PostgreSQL roles and replication settings. The `bihactl` command prepares nodes. Optional `proxima` routes client connections to the current write-ready leader. See the [component diagram](architecture-overview.md).
 
 ## 1. Scope

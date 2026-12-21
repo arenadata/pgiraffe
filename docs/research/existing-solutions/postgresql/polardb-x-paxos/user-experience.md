@@ -1,5 +1,7 @@
 # PolarDB X-Paxos: user experience
 
+English | [Русский](user-experience.ru.md)
+
 The public fork provides a PostgreSQL SQL endpoint on the primary. [Connections](#1-normal-operation) can use standard libpq. [Failover](#2-primary-replacement) interrupts server sessions. An application must handle [uncertain commit outcomes](#3-lost-commit-reply).
 
 ## 1. Normal operation

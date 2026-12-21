@@ -1,5 +1,7 @@
 # PostgreSQL synchronous physical replication
 
+English | [Русский](README.ru.md)
+
 Stock PostgreSQL 18.0 is a **comparison baseline**. Its native physical replication can wait for remote WAL durability or replay. It does not elect a primary, fence an old primary, or select a committed history.
 
 - [Project overview](project-overview.md): scope, version and reference topology.

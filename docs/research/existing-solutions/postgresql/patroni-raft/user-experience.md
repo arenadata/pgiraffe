@@ -1,5 +1,7 @@
 # Patroni: user experience
 
+English | [Русский](user-experience.ru.md)
+
 A stable endpoint can hide [primary discovery](#1-connections-and-routing). A failover still changes the [server session](#2-sql-and-session-state) and can make a [transaction outcome](#3-transactions-and-retry) uncertain. These are general Patroni properties with physical streaming. The built-in Raft DCS has no SQL endpoint.
 
 ## 1. Connections and routing

@@ -1,5 +1,7 @@
 # PostgreSQL synchronous physical replication: project overview
 
+English | [Русский](project-overview.ru.md)
+
 Stock PostgreSQL provides physical WAL streaming and a per-transaction acknowledgement policy. A primary runs SQL and generates WAL. A physical standby stores and replays WAL. A separate operator or HA manager controls changes of primary. See the [component diagram](architecture-overview.md).
 
 ## 1. Scope and reference configuration

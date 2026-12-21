@@ -1,5 +1,7 @@
 # Masahiko Sawada's pg_raft: brief answers
 
+English | [Русский](analysis-brief.ru.md)
+
 [Dossier](README.md) · [Six analysis questions](../analysis-questions.md) · [Detailed answers](architecture-analysis.md#six-analysis-questions)
 
 **Evidence:** source review of the [pinned default build](project-overview.md#1-build-scope). No cluster result validates these answers.

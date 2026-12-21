@@ -1,5 +1,7 @@
 # pg_auto_failover: PGiraffe design takeaways
 
+English | [Русский](design-takeaways.ru.md)
+
 Reuse [role convergence, admission and recovery checks](#1-reuse). Reject [native inter-node streaming as PGiraffe's replication design](#2-reject-and-check). Treat the monitor's separation from the data path as a [comparison tool](#3-comparisons-and-open-questions).
 
 ## 1. Reuse

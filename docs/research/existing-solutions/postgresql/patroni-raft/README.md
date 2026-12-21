@@ -1,8 +1,8 @@
 # Patroni with the built-in Raft DCS
 
-Patroni is a control-plane baseline. Its deprecated built-in Raft distributed configuration store (DCS) replicates control commands. PostgreSQL streams WAL separately.
-
 English | [Русский](README.ru.md)
+
+Patroni is a control-plane baseline. Its deprecated built-in Raft distributed configuration store (DCS) replicates control commands. PostgreSQL streams WAL separately.
 
 - [Project overview](project-overview.md): scope, versions and comparison baselines.
 - [Analysis brief](analysis-brief.md): six short answers.

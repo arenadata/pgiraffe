@@ -1,5 +1,7 @@
 # BiHA administration experience
 
+English | [Русский](admin-experience.ru.md)
+
 BiHA integrates server patches, the extension and the worker in Enterprise. There is no separate consensus service to install. Operators still configure each node, select replication and voting policy, and handle some repair and upgrade steps.
 
 ## 1. Set up an operational cluster

@@ -1,5 +1,7 @@
 # Masahiko Sawada's pg_raft: architecture overview
 
+English | [Русский](architecture-overview.ru.md)
+
 [Dossier](README.md) · [Detailed analysis](architecture-analysis.md)
 
 Two PostgreSQL instances exchange [worker RPCs](#1-process-and-rpc-path) through their normal SQL backends. Each instance has [local extension tables](#2-state-and-boundaries). No database replay path connects the instances.

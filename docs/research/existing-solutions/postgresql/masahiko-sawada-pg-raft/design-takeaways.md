@@ -1,5 +1,7 @@
 # Masahiko Sawada's pg_raft: design takeaways
 
+English | [Русский](design-takeaways.ru.md)
+
 [Dossier](README.md) · [Analysis](architecture-analysis.md) · [Proposed experiments](experiments.md)
 
 Reuse the [backend-to-worker handoff pattern](#1-what-to-reuse) as an integration example. Reject its result and startup semantics as a [data replication design](#2-risks-and-rejections). Use the [comparison baselines](#3-comparison-baselines) for missing data-path guarantees.

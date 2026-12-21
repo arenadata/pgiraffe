@@ -1,5 +1,7 @@
 # PostgreSQL synchronous physical replication: user experience
 
+English | [Русский](user-experience.ru.md)
+
 A connection to the current primary uses the normal PostgreSQL SQL protocol. Failover changes which server accepts writes. It does not extend an existing connection, transaction or session to the new primary.
 
 ## 1. Normal connection and SQL

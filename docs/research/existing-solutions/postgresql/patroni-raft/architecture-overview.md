@@ -1,5 +1,7 @@
 # Patroni: architecture overview
 
+English | [Русский](architecture-overview.ru.md)
+
 The [control path](#1-control-path) coordinates the PostgreSQL primary. The [WAL path](#2-wal-path) transfers database changes. The [client path](#3-client-path) sends SQL and receives PostgreSQL replies. Each path has its own failure boundary.
 
 ```mermaid

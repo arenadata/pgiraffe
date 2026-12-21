@@ -1,5 +1,7 @@
 # What pgiraffe can learn from BiHA
 
+English | [Русский](design-takeaways.ru.md)
+
 BiHA is useful for integrated packaging, visible role transitions and recovery procedures. Native streaming is a comparison baseline under the [pgiraffe replication constraint](../../../../project-principles.md#4-architectural-constraint-implement-replication-through-raft).
 
 ## 1. Reuse

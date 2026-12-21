@@ -1,5 +1,7 @@
 # BiHA: six short answers
 
+English | [Русский](analysis-brief.ru.md)
+
 The [six survey questions](../analysis-questions.md) apply to the Enterprise 18.6.0 documentation. The data path is a **native physical streaming baseline**. The vendor identifies Raft concepts in elections; the internal protocol and patches are unverified.
 
 1. **Raft and WAL:** Standbys report PostgreSQL write, flush and replay LSNs. Strict synchronous mode waits for the configured standby replies at COMMIT. There is no documented Raft commit or apply index for WAL. A divergent old primary needs heartbeat-only trim, rewind or reseed as applicable. [Details](architecture-analysis.md#1-wal-and-consensus-boundaries)

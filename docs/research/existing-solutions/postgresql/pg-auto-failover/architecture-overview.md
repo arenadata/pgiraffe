@@ -1,5 +1,7 @@
 # pg_auto_failover: architecture overview
 
+English | [Русский](architecture-overview.ru.md)
+
 One group contains a data primary, its standbys, and a separate control authority. The [monitor loop](#1-components-and-paths), [write path](#2-write-and-transition) and [client connection path](user-experience.md#1-connection-and-failover) can progress or fail independently.
 
 ## 1. Components and paths

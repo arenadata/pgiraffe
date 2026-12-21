@@ -1,5 +1,7 @@
 # pgElephant/pgraft: Project overview
 
+English | [Русский](project-overview.ru.md)
+
 [Dossier](README.md) · [Architecture](architecture-overview.md) · [Original study](../../pgelephant-pgraft.md#1-deployment-and-authority)
 
 pgraft provides a replicated key/value (KV) API inside PostgreSQL. It elects a Raft leader for that API and provides SQL functions to inspect the group. Ordinary PostgreSQL tables retain their own storage, transactions, and WAL. Upstream explicitly [excludes SQL and DDL from replication](https://github.com/pgElephant/pgraft/blob/835bf392357d0c3f16633d4323ffac78800d8023/README.md#L370-L378).

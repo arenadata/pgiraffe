@@ -1,5 +1,7 @@
 # pg_auto_failover: administrator experience
 
+English | [Русский](admin-experience.ru.md)
+
 Deployment adds [one monitor and one keeper per data host](#1-deploy-and-configure). The monitor tracks [role convergence and settings](#2-operate-and-diagnose). A lost monitor or disputed timeline can require [manual recovery](#3-recover-and-upgrade).
 
 ## 1. Deploy and configure

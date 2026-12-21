@@ -1,5 +1,7 @@
 # Masahiko Sawada's pg_raft: administration experience
 
+English | [Русский](admin-experience.ru.md)
+
 [Dossier](README.md) · [User experience](user-experience.md) · [Experiments](experiments.md)
 
 The deployment uses a PostgreSQL server and one preloaded extension per participating instance. The operator [provisions the servers and peers](#1-setup), [checks worker and database state separately](#2-operation-and-diagnosis), and manages [recovery outside this prototype](#3-recovery-and-maintenance).

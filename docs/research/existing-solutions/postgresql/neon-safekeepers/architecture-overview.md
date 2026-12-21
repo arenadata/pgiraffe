@@ -1,5 +1,7 @@
 # Neon Safekeepers: architecture overview
 
+English | [Русский](architecture-overview.ru.md)
+
 One write compute runs SQL. External acceptors make WAL durable and establish history. The page server consumes the committed prefix and serves versioned pages.
 
 ```mermaid

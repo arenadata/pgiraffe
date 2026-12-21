@@ -1,5 +1,7 @@
 # Patroni: project and research scope
 
+English | [Русский](project-overview.ru.md)
+
 Patroni manages PostgreSQL availability through a distributed configuration store (DCS). This dossier examines its [optional built-in Raft DCS](#1-scope-and-source). The general Patroni design remains an [external HA baseline](#2-comparison-baselines). See the [architecture overview](architecture-overview.md) and [six answers](analysis-brief.md).
 
 ## 1. Scope and source

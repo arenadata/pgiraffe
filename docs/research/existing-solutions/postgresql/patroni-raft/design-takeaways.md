@@ -1,5 +1,7 @@
 # Patroni: design takeaways for pgiraffe
 
+English | [Русский](design-takeaways.ru.md)
+
 Use Patroni as a [policy and recovery reference](#1-reuse). Reject the [native streaming dependency and proxy-only guarantees](#2-reject-and-check-risks) for the pgiraffe data plane. Define [explicit acceptance conditions](#3-open-questions) at the SQL and recovery boundaries.
 
 ## 1. Reuse

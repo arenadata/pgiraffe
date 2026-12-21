@@ -1,5 +1,7 @@
 # pgElephant/pgraft: Experiments
 
+English | [Русский](experiments.ru.md)
+
 [Dossier](README.md) · [Failure boundaries](architecture-analysis.md#six-question-recheck) · [Operational checks](admin-experience.md#2-diagnose-and-recover)
 
 ## 1. Prior execution

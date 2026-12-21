@@ -1,5 +1,7 @@
 # PolarDB X-Paxos: architecture overview
 
+English | [Русский](architecture-overview.ru.md)
+
 The [two streams](#1-two-streams) meet at the follower flush check. The [progress positions](#2-progress-positions) keep consensus and PostgreSQL redo distinct. The [server barriers](#3-server-barriers) consume the agreed WAL position.
 
 ## 1. Two streams

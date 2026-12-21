@@ -1,5 +1,7 @@
 # Masahiko Sawada's pg_raft: project overview
 
+English | [Русский](project-overview.ru.md)
+
 [Dossier](README.md) · [Original study](../../masahiko-sawada-pg-raft.md)
 
 `pg_raft` is an experimental PostgreSQL extension in C. It tests a [worker election and SQL RPC design](architecture-overview.md). Its [default build](#1-build-scope) cannot replicate database state. Its research value is in the [extension integration and failure cases](#2-research-value).

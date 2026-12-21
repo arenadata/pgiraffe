@@ -1,5 +1,7 @@
 # Postgres Pro BiHA
 
+English | [Русский](README.ru.md)
+
 **Classification: commercial HA comparison baseline.** BiHA uses Raft-based election concepts and native PostgreSQL physical streaming. Public evidence does not establish a Raft log for database changes.
 
 **Evidence:** The public Enterprise 18 manual identifies itself as 18.6.0. No matching public implementation was available. No BiHA measurements are reported in this dossier. See the [original BiHA study](../../biha.md#1-findings) and the [documentary priority queue](../study-priorities.md#v-parallel-documentary-queue).

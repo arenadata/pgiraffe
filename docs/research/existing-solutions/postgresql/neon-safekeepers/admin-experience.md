@@ -1,5 +1,7 @@
 # Neon Safekeepers: admin experience
 
+English | [Русский](admin-experience.ru.md)
+
 Local Neon requires a patched PostgreSQL compute and separate storage processes. The hosted service manages these roles for its users. Count those responsibilities when comparing packaging, diagnostics, and manual recovery with PGiraffe.
 
 ## 1. Setup and component count

@@ -1,5 +1,7 @@
 # PolarDB X-Paxos: administrator experience
 
+English | [Русский](admin-experience.ru.md)
+
 The patched database supervises its own consensus child. Administrators still [configure both network paths](#1-deploy-and-configure), [monitor separate progress positions](#2-diagnose) and [manage backup and repair](#3-recovery-and-manual-work).
 
 ## 1. Deploy and configure

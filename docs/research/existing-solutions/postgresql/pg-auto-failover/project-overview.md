@@ -1,5 +1,7 @@
 # pg_auto_failover: project overview
 
+English | [Русский](project-overview.ru.md)
+
 pg_auto_failover manages primary and standby roles around stock PostgreSQL. It combines a [monitor and keepers](architecture-overview.md#1-components-and-paths) with [native physical replication](architecture-analysis.md#5-replication-modes-and-acknowledgements). Applications connect directly to PostgreSQL using [client-side host selection](user-experience.md#1-connection-and-failover).
 
 ## 1. Scope and components

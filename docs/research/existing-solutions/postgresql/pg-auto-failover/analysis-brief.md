@@ -1,5 +1,7 @@
 # pg_auto_failover: brief answers
 
+English | [Русский](analysis-brief.ru.md)
+
 Answers to the six [shared questions](../analysis-questions.md) for a centralized HA baseline with native PostgreSQL physical replication.
 
 1. **Log alignment.** No Raft head, commit index or apply index exists. PostgreSQL has local and standby WAL positions. Native `SyncRep` can wait at `COMMIT`; the monitor uses reported positions for role changes. PostgreSQL replay has no monitor commit barrier. [Details](architecture-analysis.md#1-wal-and-progress-boundaries)

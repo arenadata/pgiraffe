@@ -1,5 +1,7 @@
 # pg_auto_failover
 
+English | [Русский](README.ru.md)
+
 **Classification: PostgreSQL HA comparison baseline.** A separate monitor assigns roles, external keepers act on those assignments, and stock PostgreSQL streams physical WAL. There is no Raft log or voter set in this architecture.
 
 | Document | Scope |

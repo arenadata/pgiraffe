@@ -1,5 +1,7 @@
 # PostgreSQL synchronous physical replication: administrator experience
 
+English | [Русский](admin-experience.ru.md)
+
 The fixed topology needs three PostgreSQL servers and a replication connection from each standby to the primary. Fully managed failover also needs failure detection, fencing, promotion control and a writer routing mechanism.
 
 ## 1. Set up and change the standby set

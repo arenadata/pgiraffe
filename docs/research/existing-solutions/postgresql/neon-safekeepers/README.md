@@ -1,5 +1,7 @@
 # Neon Safekeepers
 
+English | [Русский](README.ru.md)
+
 Neon uses a Paxos-derived protocol to agree on a durable PostgreSQL WAL history outside compute. It is a comparison baseline for WAL consensus.
 
 | Document | Scope |
@@ -18,8 +20,6 @@ Original evidence: [Neon WAL consensus study](../../neon.md). Earlier focused fi
 **Deep recheck, 2026-12-18:** The acceptor restart path now includes startup syncfs and retry-before-write truncation; pull bootstrap follows synced temporary files, validation and durable directory publication. Quorum feedback reaches native SyncRep, while compute/pageserver publication, retention and full membership lifecycle remain partial.
 
 [Detailed architecture analysis](architecture-analysis.md): traces, state, crash windows and Q1–Q20 answers.
-
-English | [Русский](README.ru.md)
 
 **Basis:** source review, 2026-12-18; [`fa504217c61bbcaf5c512d75830564541f917f8f`](https://github.com/neondatabase/neon/tree/fa504217c61bbcaf5c512d75830564541f917f8f). No upstream files changed.
 

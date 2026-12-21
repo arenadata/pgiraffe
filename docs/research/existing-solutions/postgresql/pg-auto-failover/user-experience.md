@@ -1,5 +1,7 @@
 # pg_auto_failover: user experience
 
+English | [Русский](user-experience.ru.md)
+
 The client uses ordinary PostgreSQL SQL and wire protocol. [Host selection](#1-connection-and-failover) can find a new writer. The application still handles [session reset, transaction failure and uncertain COMMIT](#2-sql-sessions-and-unknown-outcomes).
 
 ## 1. Connection and failover

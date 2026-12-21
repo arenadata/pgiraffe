@@ -1,5 +1,7 @@
 # pg_auto_failover: architecture analysis
 
+English | [Русский](architecture-analysis.ru.md)
+
 The [monitor](#6-log-unit-producer-and-apply) manages role metadata. PostgreSQL owns [physical WAL and its progress](#1-wal-and-progress-boundaries), [commit waits](#5-replication-modes-and-acknowledgements), and [initial recovery](#3-initial-state-and-catch-up). Keepers coordinate [live configuration](#4-live-membership) and [role changes](#2-client-failover). This baseline has no Raft state machine, commit index or replica votes. See the [component diagram](architecture-overview.md#1-components-and-paths).
 
 ## 1. WAL and progress boundaries

@@ -1,5 +1,7 @@
 # PolarDB X-Paxos: design takeaways
 
+English | [Русский](design-takeaways.ru.md)
+
 For pgiraffe, the main reusable mechanism is the [placement of the commit barrier](#1-reuse). The [transport and persistence choices](#2-reject-or-rework) are separate decisions. The [comparison baselines](#3-comparison-baselines) clarify those choices.
 
 ## 1. Reuse

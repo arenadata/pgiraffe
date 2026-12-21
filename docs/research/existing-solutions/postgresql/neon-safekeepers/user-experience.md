@@ -1,5 +1,7 @@
 # Neon Safekeepers: user experience
 
+English | [Русский](user-experience.ru.md)
+
 Hosted Neon provides a stable PostgreSQL endpoint. Compute replacement can still interrupt a session, stop an open transaction, or hide the result of `COMMIT`. The [single-server goal](../../../../project-principles.md#1-highest-priority-the-end-user-experience) requires clear behavior for each case.
 
 ## 1. Connection and failover

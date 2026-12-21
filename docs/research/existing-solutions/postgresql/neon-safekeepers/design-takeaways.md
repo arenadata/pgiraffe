@@ -1,5 +1,7 @@
 # Neon Safekeepers: design takeaways for PGiraffe
 
+English | [Русский](design-takeaways.ru.md)
+
 Reuse Neon's separation of durable WAL, authority, and apply frontiers. PGiraffe still needs its own PostgreSQL replay and page-repair rules because its nodes retain local data files.
 
 ## 1. Reuse

@@ -1,5 +1,7 @@
 # pgElephant/pgraft: Design takeaways
 
+English | [Русский](design-takeaways.ru.md)
+
 [Dossier](README.md) · [Architecture evidence](architecture-analysis.md#six-question-recheck) · [Test plans](experiments.md)
 
 pgraft is a useful implementation example for storage and apply adapters. Its KV quorum cannot certify PostgreSQL WAL or SQL visibility.

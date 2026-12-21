@@ -1,5 +1,7 @@
 # PolarDB X-Paxos: experiments
 
+English | [Русский](experiments.ru.md)
+
 The [prior review](#1-prior-results) is source evidence. The proposed checks cover [commit and reads](#3-commit-visibility-and-replacement), [vote metadata](#4-term-and-vote-persistence), [rejoin](#5-rejoin-with-a-wal-gap) and [membership](#6-learner-and-membership-timeout). None of these experiments ran for this dossier.
 
 ## 1. Prior results

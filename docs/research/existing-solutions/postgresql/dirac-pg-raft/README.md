@@ -1,5 +1,7 @@
 # dirac/pg-raft
 
+English | [Русский](README.ru.md)
+
 [Directory structure and document purposes](#dossier-structure-and-navigation) · [Original study](../../dirac-pg-raft.md).
 
 [Brief dossier: short technical answers to all six key questions](analysis-brief.md).
@@ -19,8 +21,6 @@ Usage models: [user experience](user-experience.md) and [deployment and administ
 [Detailed architecture analysis](architecture-analysis.md): traces, state, crash windows and Q1–Q20 answers.
 
 [Commit-barrier and replication analysis](commit-barrier-analysis.md): [short answer to Question 1](commit-barrier-analysis.md#question-1), [answer to Question 5](commit-barrier-analysis.md#question-5), the quorum → WAL → PG permission chain, native PG18.7 callers and build/runtime evidence.
-
-English | [Русский](README.ru.md)
 
 **Basis:** source review, 2026-12-18; [`c7e4fd01ad32cf56181e77d43352d74adfb33aef`](https://github.com/dirac/pg-raft/tree/c7e4fd01ad32cf56181e77d43352d74adfb33aef). No upstream files changed.
 

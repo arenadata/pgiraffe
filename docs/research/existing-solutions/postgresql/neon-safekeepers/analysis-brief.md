@@ -1,5 +1,7 @@
 # Neon Safekeepers: six short answers
 
+English | [Русский](analysis-brief.ru.md)
+
 Compute generates PostgreSQL WAL. A separate safekeeper quorum confirms its durable prefix. A page server ingests the committed stream. This is a Paxos-derived analogue in the [six-question framework](../analysis-questions.md).
 
 1. **[WAL and barriers](architecture-analysis.md#1-wal-head-commit-and-apply).** Append carries WAL bytes. Flush reports a complete record boundary. A term-qualified majority sets commit; the page server ingests through the serving safekeeper's commit LSN. Compute's local flush can run ahead. Losing safekeepers can truncate bytes; this does not repair compute pages.

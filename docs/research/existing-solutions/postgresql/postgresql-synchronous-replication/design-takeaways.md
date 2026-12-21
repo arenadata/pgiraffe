@@ -1,5 +1,7 @@
 # PostgreSQL synchronous physical replication: design takeaways
 
+English | [Русский](design-takeaways.ru.md)
+
 Use native PostgreSQL to measure the cost of a remote durable copy. Preserve the distinctions between local durability, remote durability, redo, SQL visibility and writer authority in any PGiraffe design.
 
 ## 1. Reuse and reject

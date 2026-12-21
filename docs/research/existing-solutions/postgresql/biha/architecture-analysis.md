@@ -1,5 +1,7 @@
 # BiHA architecture analysis
 
+English | [Русский](architecture-analysis.ru.md)
+
 The [architecture](architecture-overview.md) has two inter-node paths. BiHA coordinates leadership and PostgreSQL state. Physical streaming carries the data, with an optional remote wait at COMMIT. The analyses below separate **documented mechanisms**, **inferences**, and **unknown implementation details**. They do not establish a source-verified BiHA safety proof.
 
 ## 1. WAL and consensus boundaries

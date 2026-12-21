@@ -1,32 +1,41 @@
-# patroni/patroni
-
-
-[Подробный архитектурный разбор](architecture-analysis.ru.md): переходы, durability, restart и границы доказательства.
+# Patroni со встроенным Raft DCS
 
 [English](README.md) | Русский
 
-**Основание:** разбор исходников, 2026-12-17; [`b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab`](https://github.com/patroni/patroni/tree/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab). Detached checkout: `~/ARENADATA/research-cache/pgiraffe/patroni--patroni`. Исходники проекта не изменялись.
+Patroni служит ориентиром для сравнения систем управления. Его встроенное распределённое хранилище конфигурации (DCS) на Raft объявлено устаревшим. Оно реплицирует команды управления. PostgreSQL отдельно передаёт WAL по потоку.
 
-**Обновление 2026-12-18:** Quorum resolver/catch-up/interrupted transitions прослежены; 19 pinned авторских unit tests прошли. Проверен точный разрешённый минимум PySyncObj0.3.8; real-journal restart harness воспроизвёл забытый vote. Это не вывод обо всех installed dependencies и не Patroni cluster split brain.
+- [Обзор проекта](project-overview.ru.md): границы, версии и системы для сравнения.
+- [Краткий разбор](analysis-brief.ru.md): шесть кратких ответов.
+- [Обзор архитектуры](architecture-overview.ru.md): управление, WAL и клиентский доступ.
+- [Архитектурный разбор](architecture-analysis.ru.md): шесть подробных ответов, переходы и границы проверки.
+- [Работа с приложением](user-experience.ru.md): подключение, сеансы, транзакции и повторы.
+- [Администрирование](admin-experience.ru.md): настройка, диагностика и восстановление.
+- [Выводы для проекта](design-takeaways.ru.md): что перенять, исключить и проверить в pgiraffe.
+- [Эксперименты](experiments.ru.md): прежние результаты и планы проверки отказов.
+- [Исходное исследование Patroni](../../patroni.md): общий разбор полномочий и штатных механизмов PostgreSQL.
+
+**Основание:** разбор исходников, 2026-12-17; [`b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab`](https://github.com/patroni/patroni/tree/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab). Исходники проекта не изменялись.
+
+**Обновление 2026-12-18:** Прослежены алгоритм изменения кворума, догоняющая репликация и прерванные переходы. Прошли 19 модульных тестов закреплённой ревизии. Проверена минимально допустимая версия PySyncObj 0.3.8. Тест с повторным открытием настоящего журнала показал потерю сведений о поданном голосе и повторное голосование. Результат не относится ко всем установленным версиям зависимости и не доказывает появление двух первичных узлов в кластере Patroni.
 
 ## Архитектура
-Опциональный Raft DCS Patroni использует PySyncObj для TTL/CAS KV store. SQL и физический WAL PG в этот log не попадают. Raft leader, владелец DCS leader key и PG primary — разные роли. `KVStoreTTL` действительно создаётся с `.journal`, `.dump`, dynamic membership и manual ticking. [Конфигурация](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/dcs/raft.py#L135-L168). Разрешённый минимум PySyncObj0.3.8 проверен отдельно, см. обновление выше; installed-version durability требует проверки конкретной поставки. Зависимость/CAS не доказывают consensus данных.
+Необязательный Raft DCS Patroni на Python использует PySyncObj для репликации хранилища ключей и значений с TTL и CAS. SQL и физический WAL PostgreSQL в журнал не попадают. Лидер Raft, владелец ключа лидера DCS и первичный узел PostgreSQL — разные роли. `KVStoreTTL` создаётся с файлами `.journal` и `.dump`, изменяемым составом участников и внешним вызовом цикла Raft. [Конфигурация хранилища](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/dcs/raft.py#L135-L168). Отдельно проверена минимально допустимая версия PySyncObj 0.3.8. Гарантии сохранности установленной версии зависят от конкретной поставки. Ни зависимость, ни CAS не доказывают консенсус по данным.
 
 ```text
-leader/config/sync keys Patroni -> PySyncObj journal + dump
-SQL -> штатный PG WAL -> streaming -> optional sync ACK
-HA loop -> DCS lock + candidate policy -> promote/stop/rewind
+Ключи лидера, конфигурации и синхронизации Patroni -> журнал и снимок PySyncObj
+SQL -> штатный WAL PostgreSQL -> потоковая репликация -> необязательное синхронное подтверждение
+Цикл HA -> блокировка DCS и правила допуска -> повышение, остановка, pg_rewind
 ```
 
-Leader acquisition — replicated set-if-absent с TTL, renewal требует предыдущего владельца; `/sync` меняется version-CAS. Expiration — replicated deletion с проверкой прежнего значения, не безусловная локальная мутация follower. [Leader/sync APIs](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/dcs/raft.py#L479-L521), [expiry](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/dcs/raft.py#L293-L313). DCS snapshot содержит ключи, не PGDATA; новому PG нужны clone/backup/WAL. Raft membership не выдаёт автоматически PG failover eligibility.
+Для получения полномочий лидера реплицируется установка ключа с TTL при условии, что ключа ещё нет. Продлить срок может прежний владелец. `/sync` обновляется через CAS по версии. По истечении TTL реплицируется удаление с проверкой точного прежнего значения; ведомый узел не удаляет ключ локально без проверки. [API лидера и синхронизации](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/dcs/raft.py#L479-L521), [истечение TTL](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/dcs/raft.py#L293-L313). Снимок DCS содержит ключи, а не PGDATA. Новому узлу PostgreSQL нужны копирование или восстановление из резервной копии и WAL. Участие в Raft само по себе не даёт права на повышение.
 
-## Data quorum и видимость
-`process_sync_replication` выбирает отдельный quorum state resolver. Заявленный поддерживаемый invariant: `quorum + sync >= |quorum_pool ∪ sync_pool|`; transition code меняет DCS/PG настройки в заданном порядке. Multisync addition сначала настраивает PG, затем публикует DCS; removal делает наоборот. [Переходы](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/ha.py#L1039-L1115). Candidate selection отдельно проверяет sync/quorum policy: failover не сводится к любому владельцу DCS lock. [Eligibility](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/ha.py#L1874-L1886).
+## Кворум данных и видимость
+`process_sync_replication` разделяет кворумный и приоритетный режимы синхронной репликации. В кворумном режиме порядок изменений сохраняет пересечение возможных наборов подтверждений WAL с наборами узлов, опрашиваемых при повышении. Первым может измениться PostgreSQL или `/sync`, в зависимости от [перехода](architecture-analysis.ru.md#допуск-по-данным-не-зависит-от-выборов-dcs). В приоритетном режиме Patroni исключает выбывающих кандидатов из `/sync` до изменения PostgreSQL и публикует новых после подтверждения. [Переход в приоритетном режиме](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/ha.py#L1154-L1184). [Допуск к повышению](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/ha.py#L1874-L1886) проверяется отдельно от блокировки DCS.
 
-Штатные `SyncRepWaitForLSN`, walsender/receiver, MVCC/replay не изменены. Async допускает потерю подтверждённых транзакций, sync зависит от session settings и candidate policy. Data Raft commit-index/apply barrier не добавлен. Штатный синхронный COMMIT обычно ждёт до удаления транзакции из ProcArray primary; этот существующий порядок нельзя смешивать с отменой ожидания, restart и независимым replay standby ([подробнее](../pg-integration-boundaries.ru.md)). Physical follower может replay received WAL без сертификата DCS.
+Штатные `SyncRepWaitForLSN`, walsender, walreceiver, MVCC и воспроизведение WAL не меняются. Асинхронный режим допускает потерю подтверждённых транзакций. Синхронные режимы зависят от настроек сеанса и правил допуска. Raft не добавляет границ фиксации и применения данных. Штатный синхронный `COMMIT` обычно ожидает подтверждения до удаления транзакции из `ProcArray` первичного узла. Отдельно учитываются отмена ожидания, перезапуск и независимое воспроизведение на реплике ([подробнее](../pg-integration-boundaries.ru.md)). Физическая реплика может воспроизводить полученный WAL без подтверждения DCS.
 
 ## Полномочия, восстановление, клиент
-Demotion различает fast/offline/immediate, проверяет divergent history, учитывает незавершённый restart task. Watchdog продлевается при успешном lock renewal; это не безусловная защита от любых пауз. Native `pg_rewind` учитывает восстановление недостающего WAL. [Demotion](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/ha.py#L1904-L1941), [watchdog](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/ha.py#L435-L461), [rewind](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/postgresql/rewind.py#L467-L505). DCS change не переносит PG sockets/транзакции. Routing/reconnect/deduplicated retry требуют client/proxy; metadata FSM не реализует §8 для SQL.
+Понижение роли различает режимы `fast`, `offline` и `immediate`, запускает проверку расхождения истории и учитывает незавершённые задачи перезапуска. Сторожевой таймер продлевается после успешного обновления блокировки и не защищает от любых пауз безусловно. Штатный `pg_rewind` поддерживает восстановление недостающего WAL. [Понижение роли](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/ha.py#L1904-L1941), [сторожевой таймер](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/ha.py#L435-L461), [перемотка](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/postgresql/rewind.py#L467-L505). Изменение DCS не переносит сокеты PostgreSQL и транзакции. Маршрутизация, повторное подключение и повторы с устранением дубликатов требуют клиентского слоя или прокси. Автомат метаданных не реализует §8 для SQL.
 
 ## Доступность и лицензия
 

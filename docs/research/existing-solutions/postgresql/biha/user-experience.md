@@ -1,5 +1,7 @@
 # BiHA user experience
 
+English | [Русский](user-experience.ru.md)
+
 BiHA can hide the primary's address from new connections. It does not preserve a failed PostgreSQL session or resume a transaction. These are documented behaviors and design implications, not measured failover results.
 
 ## 1. Connect and run SQL

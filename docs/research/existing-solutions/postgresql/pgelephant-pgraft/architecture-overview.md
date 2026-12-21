@@ -1,5 +1,7 @@
 # pgElephant/pgraft: Architecture overview
 
+English | [Русский](architecture-overview.ru.md)
+
 [Dossier](README.md) · [Six answers](analysis-brief.md) · [Detailed analysis](architecture-analysis.md#six-question-recheck)
 
 ## 1. Process layout

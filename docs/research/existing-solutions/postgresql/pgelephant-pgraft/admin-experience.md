@@ -1,5 +1,7 @@
 # pgElephant/pgraft: Admin experience
 
+English | [Русский](admin-experience.ru.md)
+
 [Dossier](README.md) · [Components](project-overview.md#1-programs) · [Recovery mechanism](architecture-analysis.md#3-initial-state-and-catch-up)
 
 Each member needs a running PostgreSQL instance, the C extension and its Go library. pgraft does not require an etcd service. Operators still provision PostgreSQL nodes, configure peer identity and durable storage, and own any native SQL HA layer.

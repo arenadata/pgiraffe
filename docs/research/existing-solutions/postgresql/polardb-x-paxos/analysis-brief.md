@@ -1,5 +1,7 @@
 # PolarDB X-Paxos: six brief answers
 
+English | [Русский](analysis-brief.ru.md)
+
 These answers apply the [six common questions](../analysis-questions.md) to a Paxos-derived comparison case. The [detailed analysis](architecture-analysis.md#six-question-analysis) records the source evidence and limits.
 
 ## 1. Consensus and WAL

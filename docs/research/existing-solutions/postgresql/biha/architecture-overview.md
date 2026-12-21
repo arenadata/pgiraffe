@@ -1,5 +1,7 @@
 # BiHA architecture overview
 
+English | [Русский](architecture-overview.ru.md)
+
 Three full data nodes in one segment. The diagram shows one follower; the second has the same direct link. It shows responsibilities, not the vendor's internal process calls.
 
 ```mermaid

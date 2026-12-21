@@ -1,5 +1,7 @@
 # PostgreSQL synchronous physical replication: six answers
 
+English | [Русский](analysis-brief.ru.md)
+
 Stock PostgreSQL is the native physical replication baseline. It has remote progress positions and a commit response wait. Its role changes have no built-in consensus protocol.
 
 1. **Log boundaries.** Standbys report write, flush and replay LSNs. SyncRep uses them to release backend waits. It does not impose a cluster commit bound on WAL delivery, replay or local recovery. [Details](architecture-analysis.md#1-wal-boundaries-commit-and-recovery)

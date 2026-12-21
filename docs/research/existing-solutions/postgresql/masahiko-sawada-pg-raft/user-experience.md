@@ -1,5 +1,7 @@
 # Masahiko Sawada's pg_raft: user experience
 
+English | [Русский](user-experience.ru.md)
+
 [Dossier](README.md) · [Administration](admin-experience.md) · [Client architecture](architecture-analysis.md#2-client-operation-after-a-primary-change)
 
 The prototype does not present one logical PostgreSQL server. Applications connect to a specific PostgreSQL instance and use its [local SQL state](#1-normal-sql-and-worker-elections). The extension does not handle [session recovery or ambiguous outcomes](#2-connection-loss-and-unknown-commit).

@@ -1,5 +1,7 @@
 # Patroni: administrator experience
 
+English | [Русский](admin-experience.ru.md)
+
 Operate PostgreSQL and its Patroni agent on each data node. The deprecated built-in DCS adds [voter configuration](#1-install-and-configure) and [separate diagnosis](#2-operate-and-diagnose). PostgreSQL and DCS state have [different recovery procedures](#3-recover-and-rejoin).
 
 ## 1. Install and configure

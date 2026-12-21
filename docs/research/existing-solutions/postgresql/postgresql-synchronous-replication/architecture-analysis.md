@@ -1,5 +1,7 @@
 # PostgreSQL synchronous physical replication: architecture analysis
 
+English | [Русский](architecture-analysis.ru.md)
+
 Stock PostgreSQL 18.0 streams [WAL bytes](#6-log-unit-production-and-apply) from a primary to physical standbys. [Remote progress](#5-replication-and-wait-modes) can release its [backend wait](#1-wal-boundaries-commit-and-recovery). It has no Raft log or distributed commit barrier. An operator or manager handles [role changes](#4-live-changes-and-promotion); clients [reconnect](#2-client-operation-during-role-change), and new standbys start from [physical backups](#3-initial-state-and-catch-up).
 
 ## 1. WAL boundaries, commit and recovery

@@ -1,5 +1,7 @@
 # PostgreSQL synchronous physical replication: architecture at a glance
 
+English | [Русский](architecture-overview.ru.md)
+
 The primary ships physical WAL bytes to each direct standby. Standbys report write, flush and replay progress. The primary can use those reports to release waits. External control must select and fence the writer.
 
 ```mermaid

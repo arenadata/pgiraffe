@@ -1,5 +1,7 @@
 # pgElephant/pgraft: Six answers
 
+English | [Русский](analysis-brief.ru.md)
+
 [Dossier](README.md) · [Shared questions](../analysis-questions.md) · [Full analysis](architecture-analysis.md#six-question-recheck)
 
 1. **WAL and Raft boundaries.** The log head and commit index count extension entries. Go apply progress can precede C effect completion. No Raft index controls PostgreSQL WAL flush, replay, or SQL COMMIT. [Detail](architecture-analysis.md#1-raft-log-and-postgresql-wal)

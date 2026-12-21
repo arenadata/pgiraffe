@@ -1,5 +1,7 @@
 # Neon Safekeepers: fault experiment plan
 
+English | [Русский](experiments.ru.md)
+
 **Status: unexecuted.** These proposals test [quorum and client outcomes](#3-quorum-durability-and-lost-commit-reply), [ingest and bootstrap](#4-page-server-ingest-and-bootstrap), [read authority](#5-isolated-compute-and-sql-visibility), and [membership recovery](#6-joint-membership-and-controller-restart).
 
 ## 1. Prior results

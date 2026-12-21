@@ -1,10 +1,10 @@
 # polardb/PolarDB-for-PostgreSQL
 
+English | [Русский](README.ru.md)
+
 **Deep recheck, 2026-12-18:** The normal durable-WAL-to-descriptor ACK chain is source traced. Critical correction: term/vote metadata flush has no fsync on the inspected ordinary-filesystem path; detected write errors abort. Alternate modes and full repair/bootstrap still require deeper validation.
 
 **Deep-review correction:** term/vote metadata `flush` writes and closes without fsync; detected I/O errors abort. Durable-before-vote is missing on this ordinary-filesystem path; the source-derived power-loss schedule is not runtime reproduced. [Trace](architecture-analysis.md).
-
-English | [Русский](README.ru.md)
 
 **Basis:** source review, 2026-12-18; [`92b47e57851bb29b58d3b5afb6c44751588122be`](https://github.com/polardb/PolarDB-for-PostgreSQL/tree/92b47e57851bb29b58d3b5afb6c44751588122be). No upstream files changed.
 
@@ -50,4 +50,4 @@ Here the synchronous `XLogFlush` consensus wait precedes CLOG marking in the nor
 
 ## Source/license boundary
 
-- `polardb/PolarDB-for-PostgreSQL`: public source; license evidence: [LICENSE (Apache-2.0)](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/LICENSE).
+- `polardb/PolarDB-for-PostgreSQL`: public source; license evidence: [LICENSE (Apache-2.0)](https://github.com/polardb/PolarDB-for-PostgreSQL/blob/92b47e57851bb29b58d3b5afb6c44751588122be/LICENSE#L1-L5).

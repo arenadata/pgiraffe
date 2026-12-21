@@ -1,5 +1,7 @@
 # PolarDB X-Paxos: project overview
 
+English | [Русский](project-overview.ru.md)
+
 The public PolarDB for PostgreSQL fork combines local PostgreSQL data files with a separate X-Paxos position log. Read the [component map](#1-components) and [evidence limits](#2-scope-and-evidence) before comparing it with Raft implementations.
 
 ## 1. Components

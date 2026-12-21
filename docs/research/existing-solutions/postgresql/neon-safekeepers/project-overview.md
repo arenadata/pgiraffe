@@ -1,5 +1,7 @@
 # Neon Safekeepers: project overview
 
+English | [Русский](project-overview.ru.md)
+
 Neon separates PostgreSQL execution, durable WAL voting, and page storage. This lets a replacement compute start from a selected history without copying the failed compute's data directory. See [the data path](architecture-overview.md) and [initial state](architecture-analysis.md#3-initial-state-and-catch-up).
 
 ## 1. Components

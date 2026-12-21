@@ -1,5 +1,7 @@
 # Masahiko Sawada's pg_raft: proposed experiments
 
+English | [Русский](experiments.ru.md)
+
 [Dossier](README.md) · [Architecture analysis](architecture-analysis.md) · [Administration](admin-experience.md)
 
 **Status: plan only. No build, cluster run, fault injection or performance test was executed for this dossier.**

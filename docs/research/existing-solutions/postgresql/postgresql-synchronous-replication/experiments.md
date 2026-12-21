@@ -1,5 +1,7 @@
 # PostgreSQL synchronous physical replication: experiments
 
+English | [Русский](experiments.ru.md)
+
 Prior runs establish publication boundaries on PostgreSQL 17.6 and 18.0. The proposed runs check acknowledgement cost, mode selection and operator-controlled promotion on the fixed baseline. No proposed run was executed for this dossier.
 
 ## 1. Prior executed checks

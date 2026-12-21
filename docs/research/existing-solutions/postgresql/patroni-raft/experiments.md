@@ -1,5 +1,7 @@
 # Patroni: evidence and planned experiments
 
+English | [Русский](experiments.ru.md)
+
 The [prior tests](#1-prior-executed-results) cover policy logic and one library restart boundary. No new experiments ran. The plans below separate [client-visible commit outcomes](#3-client-and-visibility-test), [sync policy interruption](#4-quorum-policy-transition-test) and [control membership changes](#5-control-membership-and-bootstrap-test).
 
 ## 1. Prior executed results

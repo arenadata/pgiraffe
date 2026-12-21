@@ -1,5 +1,7 @@
 # BiHA experiment plan
 
+English | [Русский](experiments.ru.md)
+
 **Status: unexecuted.** The [original failure traces](../../biha.md#7-failure-traces-and-observations) are also proposals. No executed BiHA results were found in that study. Its upstream source trace and vendor historical release notes are separate evidence and have no BiHA runtime measurements.
 
 ## Baseline and observations

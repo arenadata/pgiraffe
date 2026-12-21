@@ -1,5 +1,7 @@
 # Patroni: six short answers
 
+English | [Русский](analysis-brief.ru.md)
+
 Answers to the [six research questions](../analysis-questions.md) for the [pinned scope](project-overview.md#1-scope-and-source).
 
 ## 1. How do the log boundaries align?
