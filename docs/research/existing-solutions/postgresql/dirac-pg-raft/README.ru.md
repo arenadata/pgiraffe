@@ -1,5 +1,7 @@
 # dirac/pg-raft
 
+[Структура папки и назначение каждого документа](#структура-досье-и-навигация).
+
 [Бриф-досье: краткие технические ответы на все пять ключевых вопросов](analysis-brief.ru.md).
 
 [Начать здесь: что это за проект, его цель, программы и путь данных](project-overview.ru.md).
@@ -21,6 +23,80 @@
 [English](README.md) | Русский
 
 **Основание:** разбор исходников, 2026-12-18; [`c7e4fd01ad32cf56181e77d43352d74adfb33aef`](https://github.com/dirac/pg-raft/tree/c7e4fd01ad32cf56181e77d43352d74adfb33aef). Detached checkout: `~/ARENADATA/research-cache/pgiraffe/dirac--pg-raft`. Исходники проекта не изменялись.
+
+## Структура досье и навигация
+
+В папке 48 файлов: 22 Markdown-документа в корне, 10 файлов в `diagrams/`, 11 в `experiments/commit-barrier/` и 5 в `experiments/lifecycle/`. В дереве показаны английские имена `*.md`; каждому соответствует русская версия `*.ru.md`. Звёздочкой обозначены семейства файлов. Архитектурные SVG/PNG существуют в RU/EN, иллюстрация Figure 8 общая.
+
+```text
+dirac-pg-raft/
+├── README.md
+├── project-overview.md
+├── analysis-brief.md
+├── architecture-overview.md
+├── architecture-analysis.md
+├── user-experience.md
+├── admin-experience.md
+├── design-takeaways.md
+├── experiments.md
+├── commit-barrier-analysis.md
+├── diagram-review.md
+├── diagrams/
+│   ├── build_architecture.py
+│   ├── architecture-fuse*.svg / architecture-fuse*.png
+│   ├── architecture-hook*.svg / architecture-hook*.png
+│   └── raft-figure-8.png
+└── experiments/
+    ├── commit-barrier/
+    │   ├── README.md
+    │   ├── *_probe.cc / *_probe.py
+    │   └── *.json
+    └── lifecycle/
+        ├── README.md
+        ├── client_lifecycle_probe.cc
+        ├── client_lifecycle_probe.py
+        └── results.json
+```
+
+### Назначение документов
+
+«Основа» — документы, назначение и имена которых повторяем для каждого решения. «Тематический» и «проверка» — дополнительные материалы, перечисляемые в README конкретного проекта.
+
+| Документ | На какой вопрос отвечает | Место в структуре |
+| --- | --- | --- |
+| [README](README.ru.md) | Что изучено, где это найти, какая ревизия и каковы границы выводов? | Основа; вход в досье |
+| [project-overview](project-overview.ru.md) | Что это за проект, какие задачи решает, из каких программ состоит и как интегрирован с PG? | Основа; знакомство с решением |
+| [analysis-brief](analysis-brief.ru.md) | Каковы краткие технические ответы на все пять общих вопросов? | Основа; сводка со ссылками на подробности |
+| [architecture-overview](architecture-overview.ru.md) | Как расположены процессы, компоненты и потоки данных в FUSE и hooks? | Основа; визуальная архитектура |
+| [architecture-analysis](architecture-analysis.ru.md) | Как устроены протокол, состояния, bootstrap, смена состава, клиентский failover и переходы ролей PG? | Основа; подробный разбор и открытые проверки |
+| [user-experience](user-experience.ru.md) | Насколько приложение работает с кластером как с одиночным PG; что замечает при отказах? | Основа; пока заготовка |
+| [admin-experience](admin-experience.ru.md) | Как установить, настроить, сопровождать, обновлять и восстанавливать кластер? | Основа; пока заготовка |
+| [design-takeaways](design-takeaways.ru.md) | Какие идеи, риски и ограничения полезны для проектирования PGiraffe? | Основа; гибридная репликация, управление WAL flush и открытый вопрос восстановления PGDATA |
+| [experiments](experiments.ru.md) | Что ещё необходимо проверить, каким сценарием и по каким критериям? | Основа; план Figure 8, ещё не выполнен |
+| [commit-barrier-analysis](commit-barrier-analysis.ru.md) | Где находится Raft commit barrier, как он связан с WAL/redo, четырьмя режимами и восстановлением PGDATA? | Тематический разбор; углубление вопросов №1 и №5 |
+| [diagram-review](diagram-review.ru.md) | Чем подтверждены блоки и стрелки схем; какие упрощения допустимы? | Проверка визуальной архитектуры по коду |
+
+Короткий маршрут чтения: **project-overview → analysis-brief → architecture-overview → architecture-analysis**. За деталями границ WAL и ожиданий — в commit-barrier-analysis; за выводами для нашего проекта — в design-takeaways. Нумерация пяти [Analysis Questions](../analysis-questions.ru.md) отличается от дополнительного списка Q1–Q20 в архитектурном разборе.
+
+### Иллюстрации и выполненные проверки
+
+| Путь | Что хранится |
+| --- | --- |
+| [diagrams/build_architecture.py](diagrams/build_architecture.py) | Общий исходник генерации архитектурных схем FUSE/hooks для RU/EN |
+| `diagrams/architecture-fuse*`, `diagrams/architecture-hook*` | Восемь SVG/PNG: два режима × два языка × два формата; SVG содержит ссылки на код |
+| [diagrams/raft-figure-8.png](diagrams/raft-figure-8.png) | Иллюстрация из Raft paper для плана экспериментов |
+| [experiments/commit-barrier/README](experiments/commit-barrier/README.ru.md) | Выполненные проверки барьера, область доказательства и воспроизведение |
+| `experiments/commit-barrier/*_probe.*` | `tracker_barrier_probe.cc`: ожидания Raft/tracker; `fuse_barrier_probe.cc`: FUSE callbacks; `native_hook_probe.py`: PG callers и hook waits |
+| `experiments/commit-barrier/*.json` | `evidence-summary`: сборка и область проверки; `component-results`: компонентные тесты; `node-smoke-results`: кластер в четырёх режимах; `native-results`: PG probes; `native-source-checks`: сверка PG sources; `fuse-results`: FUSE probe |
+| [experiments/lifecycle/README](experiments/lifecycle/README.ru.md) | Выполненные проверки proxy, `needs_backup`, backup/restore, возврата узла и libpq при handover |
+| [experiments/lifecycle/client_lifecycle_probe.cc](experiments/lifecycle/client_lifecycle_probe.cc), [контроллер Python](experiments/lifecycle/client_lifecycle_probe.py) | Изолированный PG-кластер с proxy и проверка клиентской сессии при управляемом stepdown |
+| [experiments/lifecycle/results.json](experiments/lifecycle/results.json) | Результаты шести upstream cases и libpq-сценария, конфигурация и ограничения |
+
+**`experiments.md` — план; `experiments/<тема>/` — материалы выполненных проверок.** Сохранённые прогоны не являются воспроизведением Figure 8. Полные исходные checkout, сборки и логи находятся во внешнем research-cache; точные пути и версии указаны в README экспериментов.
+
+### Как повторять структуру для других решений
+
+Сохраняем назначение и имена основных документов, пары RU/EN, каталоги `diagrams/` и `experiments/<тема>/`. Ответы на общие вопросы сводим в analysis-brief, подробные механизмы — в architecture-analysis, выводы для PGiraffe — в design-takeaways. Узкие исследования оформляем отдельными `<тема>-analysis.md` и добавляем в карту README. Статусы «заготовка», «план», «проверено по коду», «проверено экспериментом» указываем явно; отсутствие механизма или сведений тоже является ответом.
 
 ## Вывод и границы
 

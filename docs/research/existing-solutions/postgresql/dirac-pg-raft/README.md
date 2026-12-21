@@ -1,5 +1,7 @@
 # dirac/pg-raft
 
+[Directory structure and document purposes](#dossier-structure-and-navigation).
+
 [Brief dossier: short technical answers to all five key questions](analysis-brief.md).
 
 [Start here: project purpose, programs and data path](project-overview.md).
@@ -21,6 +23,80 @@ Usage models: [user experience](user-experience.md) and [deployment and administ
 English | [Русский](README.ru.md)
 
 **Basis:** source review, 2026-12-18; [`c7e4fd01ad32cf56181e77d43352d74adfb33aef`](https://github.com/dirac/pg-raft/tree/c7e4fd01ad32cf56181e77d43352d74adfb33aef). Detached checkout: `~/ARENADATA/research-cache/pgiraffe/dirac--pg-raft`. No upstream files changed.
+
+## Dossier structure and navigation
+
+The directory contains 48 files: 22 root Markdown documents, 10 files in `diagrams/`, 11 in `experiments/commit-barrier/` and 5 in `experiments/lifecycle/`. The tree shows English `*.md` names; each has a Russian `*.ru.md` counterpart. Asterisks denote file families. Architectural SVG/PNG files have RU/EN versions; the Figure 8 illustration is shared.
+
+```text
+dirac-pg-raft/
+├── README.md
+├── project-overview.md
+├── analysis-brief.md
+├── architecture-overview.md
+├── architecture-analysis.md
+├── user-experience.md
+├── admin-experience.md
+├── design-takeaways.md
+├── experiments.md
+├── commit-barrier-analysis.md
+├── diagram-review.md
+├── diagrams/
+│   ├── build_architecture.py
+│   ├── architecture-fuse*.svg / architecture-fuse*.png
+│   ├── architecture-hook*.svg / architecture-hook*.png
+│   └── raft-figure-8.png
+└── experiments/
+    ├── commit-barrier/
+    │   ├── README.md
+    │   ├── *_probe.cc / *_probe.py
+    │   └── *.json
+    └── lifecycle/
+        ├── README.md
+        ├── client_lifecycle_probe.cc
+        ├── client_lifecycle_probe.py
+        └── results.json
+```
+
+### Document purposes
+
+“Core” documents have the same purposes and names across solutions. “Focused” and “review” items are additional materials listed in each project's README.
+
+| Document | Question answered | Place in the structure |
+| --- | --- | --- |
+| [README](README.md) | What was studied, where is it documented, which revision was used and what are the limits? | Core; dossier entry point |
+| [project-overview](project-overview.md) | What is the project, what problems does it solve, which programs compose it and how does it integrate with PG? | Core; introduction to the solution |
+| [analysis-brief](analysis-brief.md) | What are the short technical answers to all five shared questions? | Core; summary linked to details |
+| [architecture-overview](architecture-overview.md) | How are processes, components and data flows arranged in FUSE and hooks? | Core; visual architecture |
+| [architecture-analysis](architecture-analysis.md) | How do protocol, state, bootstrap, membership, client failover and PG role transitions work? | Core; detailed analysis and open checks |
+| [user-experience](user-experience.md) | How closely does application behavior resemble a single PG, including failures? | Core; currently an outline |
+| [admin-experience](admin-experience.md) | How is the cluster installed, configured, operated, upgraded and recovered? | Core; currently an outline |
+| [design-takeaways](design-takeaways.md) | Which ideas, risks and constraints matter for PGiraffe's design? | Core; hybrid replication, WAL flush control and the open PGDATA recovery question |
+| [experiments](experiments.md) | What remains to test, with which scenario and criteria? | Core; unexecuted Figure 8 plan |
+| [commit-barrier-analysis](commit-barrier-analysis.md) | Where is the Raft commit barrier, and how does it relate to WAL/redo, the four modes and PGDATA recovery? | Focused analysis; details for Questions 1 and 5 |
+| [diagram-review](diagram-review.md) | What source evidence supports diagram blocks/arrows, and which simplifications are valid? | Source review of the visual architecture |
+
+Short reading route: **project-overview → analysis-brief → architecture-overview → architecture-analysis**. For WAL boundaries and waits, read commit-barrier-analysis; for implications for our project, read design-takeaways. The five [Analysis Questions](../analysis-questions.md) use different numbering from the additional Q1–Q20 list in the architecture analysis.
+
+### Illustrations and executed checks
+
+| Path | Contents |
+| --- | --- |
+| [diagrams/build_architecture.py](diagrams/build_architecture.py) | Shared generator source for FUSE/hooks architecture diagrams in RU/EN |
+| `diagrams/architecture-fuse*`, `diagrams/architecture-hook*` | Eight SVG/PNG files: two modes × two languages × two formats; SVG includes source links |
+| [diagrams/raft-figure-8.png](diagrams/raft-figure-8.png) | Raft-paper illustration for the experiment plan |
+| [experiments/commit-barrier/README](experiments/commit-barrier/README.md) | Executed barrier checks, evidence limits and reproduction |
+| `experiments/commit-barrier/*_probe.*` | `tracker_barrier_probe.cc`: Raft/tracker waits; `fuse_barrier_probe.cc`: FUSE callbacks; `native_hook_probe.py`: PG callers and hook waits |
+| `experiments/commit-barrier/*.json` | `evidence-summary`: build and scope; `component-results`: component tests; `node-smoke-results`: four-mode cluster runs; `native-results`: PG probes; `native-source-checks`: PG source verification; `fuse-results`: FUSE probe |
+| [experiments/lifecycle/README](experiments/lifecycle/README.md) | Executed proxy, `needs_backup`, backup/restore, member-return and libpq handover checks |
+| [experiments/lifecycle/client_lifecycle_probe.cc](experiments/lifecycle/client_lifecycle_probe.cc), [Python controller](experiments/lifecycle/client_lifecycle_probe.py) | Isolated PG cluster with a proxy, and client-session checks during controlled stepdown |
+| [experiments/lifecycle/results.json](experiments/lifecycle/results.json) | Results of six upstream cases and a libpq scenario, configuration and limitations |
+
+**`experiments.md` is a plan; `experiments/<topic>/` contains executed-check artifacts.** The saved runs do not reproduce Figure 8. Full source checkouts, builds and logs live in the external research cache; experiment READMEs record exact paths and versions.
+
+### Reusing the structure for other solutions
+
+Keep the core document purposes/names, RU/EN pairs, and `diagrams/` and `experiments/<topic>/` directories. Summarize shared questions in analysis-brief, detailed mechanisms in architecture-analysis, and implications for PGiraffe in design-takeaways. Put focused studies in separate `<topic>-analysis.md` files and list them in the README map. State “outline”, “plan”, “source-verified” and “experiment-verified” statuses explicitly; missing mechanisms or information are also answers.
 
 ## Finding and scope
 
