@@ -4,11 +4,23 @@
 
 **Deep-review correction:** term/vote metadata `flush` writes and closes without fsync; detected I/O errors abort. Durable-before-vote is missing on this ordinary-filesystem path; the source-derived power-loss schedule is not runtime reproduced. [Trace](architecture-analysis.md).
 
-[Detailed architecture analysis](architecture-analysis.md): traces, state, crash windows and Q1–Q20 answers.
-
 English | [Русский](README.ru.md)
 
-**Basis:** source review, 2026-12-18; [`92b47e57851bb29b58d3b5afb6c44751588122be`](https://github.com/polardb/PolarDB-for-PostgreSQL/tree/92b47e57851bb29b58d3b5afb6c44751588122be). Detached checkout: `~/ARENADATA/research-cache/pgiraffe/polardb--PolarDB-for-PostgreSQL`. No upstream files changed.
+**Basis:** source review, 2026-12-18; [`92b47e57851bb29b58d3b5afb6c44751588122be`](https://github.com/polardb/PolarDB-for-PostgreSQL/tree/92b47e57851bb29b58d3b5afb6c44751588122be). No upstream files changed.
+
+## Dossier
+
+Open X-Paxos is a Paxos-derived comparison case. PostgreSQL streams physical WAL. X-Paxos commits positions in that WAL and changes to cluster membership. The synchronous DMA barrier runs before local commit-status publication. PostgreSQL recovery applies WAL separately.
+
+- [Project overview](project-overview.md): scope, components and evidence.
+- [Analysis brief](analysis-brief.md): short answers to the six common questions.
+- [Architecture overview](architecture-overview.md): data flow and progress positions.
+- [Architecture analysis](architecture-analysis.md): six detailed answers, with prior traces, crash windows and Q1–Q20 answers.
+- [User experience](user-experience.md): connections, sessions and uncertain COMMIT outcomes.
+- [Administrator experience](admin-experience.md): setup, diagnosis and recovery.
+- [Design takeaways](design-takeaways.md): what to reuse, reject or verify for pgiraffe.
+- [Experiments](experiments.md): proposed checks and limits of prior validation.
+- [Original PolarDB study](../../polardb.md): source evidence and comparison with BiHA and Neon.
 
 ## Scope: public X-Paxos/DMA line
 This public branch includes a vendored X-Paxos engine and deep PostgreSQL DMA hooks. It is not the closed Enterprise shared-storage Parallel Raft product. Preserve that distinction and [the colleague's PolarDB study](../../polardb.md). Focused source review, no patched-PG/libconsensus build, tests or services.

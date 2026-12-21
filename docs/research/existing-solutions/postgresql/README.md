@@ -4,7 +4,26 @@ English | [Русский](README.ru.md)
 
 **Study queue:** [prioritized projects, segments and reading goals](study-priorities.md).
 
-**Questions for each implementation:** [four key architectural analysis questions](analysis-questions.md).
+**Questions for each implementation:** [six architectural questions](analysis-questions.md).
+
+**Nine project dossiers:** Start with the client experience, then trace the mechanism and its limits.
+Each project index also links to the deployment guide, design takeaways and original study.
+The [study queue](study-priorities.md) sets the research priorities. The table groups projects by comparison goal.
+
+| Project | Question for PGiraffe | Short answers | Checks and plans |
+| --- | --- | --- | --- |
+| [dirac/pg-raft](dirac-pg-raft/README.md) | [What happens to open sessions when the proxy switches primary?](dirac-pg-raft/user-experience.md) | [WAL operation ledger](dirac-pg-raft/analysis-brief.md) | [Flush, recovery and failover](dirac-pg-raft/experiments.md) |
+| [Neon](neon-safekeepers/README.md) | [What survives compute replacement?](neon-safekeepers/user-experience.md) | [WAL consensus](neon-safekeepers/analysis-brief.md) | [Safekeepers](neon-safekeepers/experiments.md) |
+| [PolarDB](polardb-x-paxos/README.md) | [When can SQL report success?](polardb-x-paxos/user-experience.md) | [WAL position consensus](polardb-x-paxos/analysis-brief.md) | [X-Paxos](polardb-x-paxos/experiments.md) |
+| [BiHA](biha/README.md) | [How does a client reach a writable leader?](biha/user-experience.md) | [Documented election and replication rules](biha/analysis-brief.md) | [Vendor behavior](biha/experiments.md) |
+| [Patroni](patroni-raft/README.md) | [When can clients reconnect after a leadership change?](patroni-raft/user-experience.md) | [Control state and synchronous replication](patroni-raft/analysis-brief.md) | [HA policy](patroni-raft/experiments.md) |
+| [pg_auto_failover](pg-auto-failover/README.md) | [When can a promoted node accept writes?](pg-auto-failover/user-experience.md) | [Monitor-based HA](pg-auto-failover/analysis-brief.md) | [Monitor and keepers](pg-auto-failover/experiments.md) |
+| [PostgreSQL](postgresql-synchronous-replication/README.md) | [What does a synchronous commit guarantee?](postgresql-synchronous-replication/user-experience.md) | [Native baseline](postgresql-synchronous-replication/analysis-brief.md) | [Synchronous replication](postgresql-synchronous-replication/experiments.md) |
+| [pgElephant/pgraft](pgelephant-pgraft/README.md) | [How does a key/value result differ from an SQL commit?](pgelephant-pgraft/user-experience.md) | [Extension state](pgelephant-pgraft/analysis-brief.md) | [Raft adapter](pgelephant-pgraft/experiments.md) |
+| [MasahikoSawada/pg_raft](masahiko-sawada-pg-raft/README.md) | [Does a worker election change the SQL primary?](masahiko-sawada-pg-raft/user-experience.md) | [Election prototype](masahiko-sawada-pg-raft/analysis-brief.md) | [Worker behavior](masahiko-sawada-pg-raft/experiments.md) |
+
+These nine dossiers extend the [earlier comparison](../consensus-comparison.md).
+The inventory counts below describe the original survey. An experiment plan does not establish a result.
 
 **PostgreSQL integration approaches:** [shared classification for project analyses](integration-classification.md).
 

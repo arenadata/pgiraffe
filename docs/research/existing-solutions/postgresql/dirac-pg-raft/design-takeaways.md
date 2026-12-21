@@ -63,6 +63,16 @@ In PostgreSQL's native synchronous commit path, the order is `XLogFlush → Tran
 
 **Verification status.** The earlier [probe with a held commit hook](experiments/commit-barrier/native-results.json) confirmed a heap-file write through checkpoint during the wait. A controllable endpoint replaced Raft; this checks the PG mechanism, not corruption in a complete cluster. No general repair of already-written discarded-suffix effects was found in the inspected path; correctness of this rejoin in `sync_rep` remains unverified. The full Figure 8 scenario and an audit of all PGDATA write paths have not been completed. [Detailed analysis](commit-barrier-analysis.md), [experiment plan](experiments.md).
 
+## 🚫 Keep routing and retry guarantees separate
+
+**Proposal.** Reuse the distinction between an elected leader and a server ready for SQL. Do not treat TCP rerouting as session recovery or exactly-once execution. A fresh connection cannot answer whether the last COMMIT succeeded. Publish separate guarantees for readiness, session loss and transaction outcome. [Observed session loss and proposed retry contract](user-experience.md), [lost-reply experiment plan](experiments.md#planned-client-check-lost-commit-reply).
+
+**Comparison boundaries.** The [original study's comparison](../../dirac-pg-raft.md#comparison-with-the-three-physical-replication-references) distinguishes Dirac from three physical replication references:
+
+- [BiHA vendor documentation](../../biha.md#3-three-different-thresholds) separates election, write availability and native synchronous replication. Use those distinct checks as a comparison baseline. Dirac agrees on data-bearing ledger entries.
+- [Neon source study](../../neon.md#1-wal-and-durability) describes a Paxos-derived WAL consensus service outside SQL compute. Dirac must also explain [repair of persistent local PostgreSQL pages](../../neon.md#7-what-changes-with-local-postgresql-data-files).
+- [Open PolarDB X-Paxos source study](../../polardb.md#3-sql-visibility-and-page-writes) traces consensus enforcement in server paths. Use it as a Paxos-derived comparison for page writes when Dirac moves the wait to COMMIT.
+
 [repair-fence]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L496-L514
 [repair-rejoin]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L805-L849
 [repair-wal]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/wal_rebuild.cc#L98-L193

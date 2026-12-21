@@ -2,7 +2,7 @@
 
 English | [Русский](project-overview.ru.md)
 
-[Architecture diagrams: separate FUSE and WAL hooks views](architecture-overview.md).
+[Architecture diagrams: separate FUSE and WAL hooks views](architecture-overview.md) · [Brief answers to all six questions](analysis-brief.md).
 
 **dirac/pg-raft is an external PostgreSQL HA system that routes physical WAL through its own Raft implementation.** Its goal is to connect log replication, selection of a new primary and continuation of history after a failure.
 

@@ -1,4 +1,19 @@
-# neondatabase/neon
+# Neon Safekeepers
+
+Neon uses a Paxos-derived protocol to agree on a durable PostgreSQL WAL history outside compute. It is a comparison baseline for WAL consensus.
+
+| Document | Scope |
+| --- | --- |
+| [Project overview](project-overview.md) | Components, scope, and evidence |
+| [Analysis brief](analysis-brief.md) | Short answers to the six shared questions |
+| [Architecture overview](architecture-overview.md) | Data, feedback, and control paths |
+| [Architecture analysis](architecture-analysis.md#six-architecture-questions) | Mechanisms and proof boundaries for all six questions |
+| [User experience](user-experience.md) | Stable endpoint, session loss, and uncertain commits |
+| [Admin experience](admin-experience.md) | Local setup, diagnosis, and recovery |
+| [Design takeaways](design-takeaways.md) | What PGiraffe can reuse and what needs a different design |
+| [Experiments](experiments.md) | Proposed fault checks and separate baseline results |
+
+Original evidence: [Neon WAL consensus study](../../neon.md). Earlier focused findings follow.
 
 **Deep recheck, 2026-12-18:** The acceptor restart path now includes startup syncfs and retry-before-write truncation; pull bootstrap follows synced temporary files, validation and durable directory publication. Quorum feedback reaches native SyncRep, while compute/pageserver publication, retention and full membership lifecycle remain partial.
 
@@ -6,7 +21,7 @@
 
 English | [Русский](README.ru.md)
 
-**Basis:** source review, 2026-12-18; [`fa504217c61bbcaf5c512d75830564541f917f8f`](https://github.com/neondatabase/neon/tree/fa504217c61bbcaf5c512d75830564541f917f8f). Detached checkout: `~/ARENADATA/research-cache/pgiraffe/neondatabase--neon`. No upstream files changed.
+**Basis:** source review, 2026-12-18; [`fa504217c61bbcaf5c512d75830564541f917f8f`](https://github.com/neondatabase/neon/tree/fa504217c61bbcaf5c512d75830564541f917f8f). No upstream files changed.
 
 ## Scope and log topology
 **Paxos-derived WAL consensus analogue, not vanilla Raft.** Compute PostgreSQL runs walproposer; safekeepers retain raw physical WAL plus a durable control file with term/generation/history. Pageserver consumes committed WAL and materializes page history. No second replicated SQL-command payload log: consensus operates on WAL byte history/LSNs and term boundaries. This dossier adds pinned-source evidence to [the colleague's Neon study](../../neon.md).

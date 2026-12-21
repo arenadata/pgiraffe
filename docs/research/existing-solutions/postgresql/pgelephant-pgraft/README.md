@@ -2,11 +2,27 @@
 
 English | [Русский](README.ru.md)
 
+pgraft embeds etcd Raft in a PostgreSQL extension. Its Raft group replicates an extension-owned key/value store and membership changes. It does not replicate application tables or control PostgreSQL WAL recovery.
+
+- [Project overview](project-overview.md): purpose, programs, and source revisions.
+- [Analysis brief](analysis-brief.md): six short answers to the shared questions.
+- [Architecture overview](architecture-overview.md): process layout and data path.
+- [Architecture analysis](architecture-analysis.md#six-question-recheck): detailed answers and revision differences.
+- [User experience](user-experience.md): endpoint selection, sessions, and uncertain write results.
+- [Admin experience](admin-experience.md): installation, diagnosis, and recovery.
+- [Design takeaways](design-takeaways.md): reuse, limits, and open issues.
+- [Experiments](experiments.md): prior library result and proposed cluster tests.
+- [Original study](../../pgelephant-pgraft.md): source review of `835bf392`.
+
+## Prior deep review
+
+The findings below apply to `bc816afe`. The [six-question recheck](architecture-analysis.md#six-question-recheck) identifies differences at `835bf392`, including the append-only Raft store, explicit Ready retry, and snapshots with KV state.
+
 Deep recheck executed the exact etcd Ready lifecycle: withholding Advance does not redeliver Ready. The persistence-failure return has no explicit retry; the documented automatic retry assumption is invalid. See analysis and experiment artifacts.
 
 See the [architecture analysis](architecture-analysis.md) for connected paths, state, failures and evidence limits.
 
-**Basis:** source/deep recheck, 2026-12-18; [`bc816afee21018a6836356fcc8d2cbf44753be54`](https://github.com/pgElephant/pgraft/tree/bc816afee21018a6836356fcc8d2cbf44753be54). Detached checkout: `~/ARENADATA/research-cache/pgiraffe/pgElephant--pgraft`. No upstream files changed.
+**Basis:** source/deep recheck, 2026-12-18; [`bc816afee21018a6836356fcc8d2cbf44753be54`](https://github.com/pgElephant/pgraft/tree/bc816afee21018a6836356fcc8d2cbf44753be54). No upstream files changed.
 
 ## Architecture and actual scope
 

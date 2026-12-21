@@ -1,11 +1,20 @@
-# patroni/patroni
+# Patroni with the built-in Raft DCS
 
-
-[Deep architecture analysis](architecture-analysis.md): transitions, durability, restart and evidence limits.
+Patroni is a control-plane baseline. Its deprecated built-in Raft distributed configuration store (DCS) replicates control commands. PostgreSQL streams WAL separately.
 
 English | [Русский](README.ru.md)
 
-**Basis:** source review, 2026-12-17; [`b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab`](https://github.com/patroni/patroni/tree/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab). Detached checkout: `~/ARENADATA/research-cache/pgiraffe/patroni--patroni`. No upstream files changed.
+- [Project overview](project-overview.md): scope, versions and comparison baselines.
+- [Analysis brief](analysis-brief.md): six short answers.
+- [Architecture overview](architecture-overview.md): control, WAL and client paths.
+- [Architecture analysis](architecture-analysis.md): six detailed answers, transitions and evidence limits.
+- [User experience](user-experience.md): endpoint, session, transaction and retry behavior.
+- [Administrator experience](admin-experience.md): setup, diagnosis and recovery.
+- [Design takeaways](design-takeaways.md): what to reuse, reject and verify for pgiraffe.
+- [Experiments](experiments.md): prior results and planned failure tests.
+- [Original Patroni study](../../patroni.md): general Patroni baseline, including authority and native PostgreSQL behavior.
+
+**Basis:** source review, 2026-12-17; [`b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab`](https://github.com/patroni/patroni/tree/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab). No upstream files changed.
 
 **Update 2026-12-18:** Quorum resolver/catch-up and interrupted transitions traced; 19 pinned author unit tests passed. Exact allowed dependency floor PySyncObj0.3.8 was inspected and a real-journal restart double-vote harness reproduced forgotten vote state. This is not a claim about every current installed dependency or a Patroni cluster split brain.
 
@@ -21,7 +30,7 @@ HA loop -> DCS lock + candidate policy -> promote/stop/rewind
 Leader acquisition is a replicated set-if-absent with TTL, renewal requires the prior owner; `/sync` updates are version-CAS. Expiration is a replicated deletion checked against the exact previous value, not an unconditional local follower mutation. [Leader/sync APIs](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/dcs/raft.py#L479-L521), [expiry](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/dcs/raft.py#L293-L313). DCS snapshots contain keys, not PGDATA; new PG nodes require clone/backup/WAL. Raft membership does not automatically confer PG failover eligibility.
 
 ## Data quorum and visibility
-`process_sync_replication` selects a distinct quorum state resolver. Its stated maintained invariant is `quorum + sync >= |quorum_pool ∪ sync_pool|`; actual transitions update DCS and PG settings in prescribed order. Multisync additions configure PG before DCS publication, removals reverse it. [Transition code](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/ha.py#L1039-L1115). Candidate selection has separate synchronous/quorum policy; quorum failover is not just 'pick any node holding the DCS lock'. [Eligibility](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/ha.py#L1874-L1886).
+`process_sync_replication` separates quorum and priority synchronous policy. Quorum mode orders changes to preserve overlap between possible WAL ACK sets and promotion evidence. Either PostgreSQL or `/sync` can change first, depending on the [quorum transition](architecture-analysis.md#data-eligibility-is-independent-of-dcs-elections). In priority mode, Patroni removes departing candidates from `/sync` before changing PostgreSQL and publishes new candidates after confirmation. [Priority transition code](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/ha.py#L1154-L1184). [Promotion eligibility](https://github.com/patroni/patroni/blob/b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab/patroni/ha.py#L1874-L1886) is separate from the DCS lock.
 
 Native `SyncRepWaitForLSN`, walsender/receiver, MVCC and replay are unchanged. Async mode permits acknowledged transaction loss; sync modes depend on session settings and the correct candidate policy. No data Raft commit-index/apply barrier is added. Native synchronous COMMIT normally waits before primary ProcArray removal; this existing publication ordering must be distinguished from cancellation/restart and independent standby replay ([details](../pg-integration-boundaries.md)). A physical follower can replay received WAL before any DCS record certifies it.
 

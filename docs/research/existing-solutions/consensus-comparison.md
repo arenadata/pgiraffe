@@ -16,6 +16,8 @@ An election alone cannot establish that property.
 
 This study compares designs against the [agreed research scope](../../architecture/replication-reliability.md#7-agreed-research-scope).
 The upstream baseline is PostgreSQL 18.0. The individual studies identify the separate product revisions and documentation limits.
+Use the [nine project dossiers](postgresql/README.md) to compare client behavior, administration and recovery plans.
+The [six questions](postgresql/analysis-questions.md) distinguish the replication transport from the contents of the consensus log.
 This comparison does not rank measured throughput or failover time.
 
 ## 2. PostgreSQL baseline
