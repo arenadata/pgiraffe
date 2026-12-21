@@ -6,6 +6,8 @@ A UML-style deployment and component overview: **node boundary → PostgreSQL �
 
 The project has **two WAL capture modes**. The quorum-wait setting `commit_wait` is independent of them: it does not introduce a third PostgreSQL integration approach.
 
+The diagrams show hybrid replication: **Raft RPCs between machines, the PG physical replication protocol within a node**. The [short answers on log boundaries and built-in replication](commit-barrier-analysis.md#question-1) and [four replication stages](commit-barrier-analysis.md#replication-mechanism) also explain the conditional `SyncAcker` channel collapsed in the diagram.
+
 ## 1. FUSE — unpatched PostgreSQL
 
 ![FUSE architecture](diagrams/architecture-fuse.svg)
@@ -69,6 +71,8 @@ The patched core calls `pg_raft_wal`, loaded through `shared_preload_libraries`.
 Arrows show logical flows, not the initiator of `connect` or execution order. PG walreceiver connects to the local sender; the green arrow shows WAL data flowing in the opposite direction. The proxy initiates HA connections and receives heartbeat/status; orange arrows show status responses. `ledger ACK` refers to AppendEntries rather than PG redo. SQL on the primary can modify pages before WAL agreement; committed in the diagram means Raft commit rather than SQL `COMMIT`.
 
 ### Independent wait setting
+
+[Detailed four-mode explanation](commit-barrier-analysis.md#four-modes): native PG walreceiver is used on standbys in every mode; a PG walsender for quorum waiting is needed only in FUSE + `sync_rep`.
 
 | `wal_capture` | `commit_wait=fsync` | `commit_wait=sync_rep` |
 |---|---|---|

@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-21",
+  "source_revision": "c7e4fd01ad32cf56181e77d43352d74adfb33aef",
+  "native_postgresql": "18.7",
+  "source_implementation_unchanged": true,
+  "build_cache": "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/dirac-commit-barrier-qyuuz2jb",
+  "run_cache": "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/dirac-all-questions-414raxks",
+  "upstream_cases": [
+    {
+      "test": "proxy",
+      "target": "src/proxy//proxy_test",
+      "command": [
+        "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/dirac-commit-barrier-qyuuz2jb/boost_1_90_0/b2",
+        "-j1",
+        "src/proxy//proxy_test",
+        "variant=debug"
+      ],
+      "returncode": 0,
+      "seconds": 46.18,
+      "no_errors_detected": true,
+      "skipped": false,
+      "log": "proxy.log",
+      "cases": 3
+    },
+    {
+      "test": "needs-backup",
+      "target": "src/raft//raft_ensemble_needs_backup_test",
+      "command": [
+        "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/dirac-commit-barrier-qyuuz2jb/boost_1_90_0/b2",
+        "-j1",
+        "src/raft//raft_ensemble_needs_backup_test",
+        "variant=debug"
+      ],
+      "returncode": 0,
+      "seconds": 37.57,
+      "no_errors_detected": true,
+      "skipped": false,
+      "log": "needs-backup.log",
+      "cases": 1
+    },
+    {
+      "test": "backup",
+      "target": "src/node//node_backup_test",
+      "command": [
+        "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/dirac-commit-barrier-qyuuz2jb/boost_1_90_0/b2",
+        "-j1",
+        "src/node//node_backup_test",
+        "variant=debug"
+      ],
+      "returncode": 0,
+      "seconds": 41.61,
+      "no_errors_detected": true,
+      "skipped": false,
+      "log": "backup.log",
+      "cases": 1
+    },
+    {
+      "test": "recovery",
+      "target": "src/node//node_recovery_test",
+      "command": [
+        "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/dirac-commit-barrier-qyuuz2jb/boost_1_90_0/b2",
+        "-j1",
+        "src/node//node_recovery_test",
+        "variant=debug"
+      ],
+      "returncode": 0,
+      "seconds": 43.97,
+      "no_errors_detected": true,
+      "skipped": false,
+      "log": "recovery.log",
+      "cases": 1
+    }
+  ],
+  "upstream_scope": {
+    "proxy": "Three relay engines; real Raft and echo backends, not SQL drivers",
+    "needs-backup": "Raft fixture with no_sync=true; replicas keep voting and replication while forbidden to self-elect",
+    "backup": "Real three-node PG cluster, hook/fsync, default ledger sync flags; standby backup verified and restored with 100000 pgbench_accounts rows",
+    "recovery": "Real three-node PG cluster, hook/fsync, default ledger sync flags; wiped configured member recovered through backup plus observed InstallSnapshot, replay catch-up and 1200 history rows"
+  },
+  "client_probe": {
+    "configuration": {
+      "primary": 0,
+      "port": 27450,
+      "capture": "hook",
+      "wait": "fsync",
+      "leader_sync": true,
+      "follower_sync": true
+    },
+    "before": [
+      [
+        "before",
+        "t",
+        "1"
+      ]
+    ],
+    "handover": {
+      "old_primary": 0,
+      "new_primary": 2
+    },
+    "old_connection": {
+      "status": 7,
+      "sqlstate": null,
+      "connection_status": 1,
+      "rows": [],
+      "error": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n"
+    },
+    "after": [
+      [
+        "1",
+        "0",
+        null,
+        "f",
+        "0",
+        "f"
+      ]
+    ],
+    "passed": true,
+    "cluster_exit": 0,
+    "seconds": 23.76
+  },
+  "client_scope": "Actual libpq18.7 over epoll proxy, real three-node PG cluster, hooks/fsync, leader_sync=follower_sync=true; controlled stepdown with one open transaction. Not lost-COMMIT-response injection or power loss.",
+  "proof_limits": [
+    "Interrupted restore/install not tested",
+    "Power-loss durability not tested",
+    "Other drivers not tested",
+    "No membership reconfiguration test: feature absent from inspected protocol/configuration paths"
+  ],
+  "probe_sha256": {
+    "client_lifecycle_probe.cc": "1da86c41ec05e5456f151c04cd42fa24aa7c6247da86b1928bbe7d25c340b875",
+    "client_lifecycle_probe.py": "402321c8c43a8147b82a61ba66b9429ca129a7010e432a0facf122341fe52703"
+  }
+}

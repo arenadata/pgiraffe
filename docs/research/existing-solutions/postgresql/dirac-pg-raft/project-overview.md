@@ -10,6 +10,12 @@ The main implementation is written in **C++**. PostgreSQL continues to execute S
 
 A public experimental project, licensed under [MIT](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/LICENSE). This description applies to the pinned revision below.
 
+## Questions 1 and 5 — short answers
+
+**Question 1 — log integration:** the external Raft ledger holds its own copy of WAL operations; after commitment, the daemon materializes them and gates delivery to the local standby. On the primary, it holds WAL flush or a separate COMMIT wait depending on the mode; this does not defer SQL execution itself. [Mechanism and limits](commit-barrier-analysis.md#question-1).
+
+**Question 5 — replication:** custom Raft transfers data between machines, but delivery into the local standby uses the native PG physical replication protocol through a Dirac C++ server and the native walreceiver. FUSE + `sync_rep` additionally uses the native PG walsender/SyncRep with `SyncAcker`; hooks + `sync_rep` replaces that wait with a request to the daemon. [Four stages, acknowledgements and modes](commit-barrier-analysis.md#replication-mechanism).
+
 ## Main programs
 
 | Component | Purpose |
@@ -20,7 +26,7 @@ A public experimental project, licensed under [MIT](https://github.com/dirac/pg-
 
 Most internal components—Raft, WAL capture, backup and the local replication server—are part of `pg_raft_node`.
 
-When the primary changes, the proxy closes connections routed to the former primary; clients must reconnect. This mechanism does not migrate an open SQL session.
+When the primary changes, the proxy closes **main-port** connections routed to the former primary; clients must reconnect. A new connection with no ready primary waits up to `failover_window` (30 s by default), but an existing SQL session is not migrated. Separate node ports stay bound to the selected node. [Details and libpq check](architecture-analysis.md#client-failover).
 
 The proxy forwards PG protocol bytes: repeated SQL requests are not deduplicated and no per-read Raft ReadIndex is implemented in the inspected path. A lost `COMMIT` response can leave the client uncertain about the transaction outcome.
 
@@ -41,7 +47,7 @@ The project has two alternative modes. Classification applies to a particular mo
 
 **The hooks mode is not integration solely through stock extension interfaces.** The patch adds `wal_write_hook`, `wal_flush_hook`, `wal_timeline_hook` and `sync_rep_wait_hook`. It allows a handler to replace local WAL fsync and the normal SyncRep wait; this changes critical path behavior rather than merely adding notifications. The C module forwards events to the external daemon over a Unix socket. Elections, Raft log replication and Raft commit calculation remain external.
 
-**Capture and quorum waiting are separate settings.** `wal_capture=fuse|hook` selects how WAL is captured. `commit_wait=fsync|sync_rep` selects where Raft commit is awaited: WAL flush or PG's synchronous replication path. The defaults are `fuse` and `fsync`. In `sync_rep` mode, FUSE uses a synthetic synchronous standby (`SyncAcker`), while hooks use the patch's `sync_rep_wait_hook`.
+**Capture and quorum waiting are separate settings.** `wal_capture=fuse|hook` selects how WAL is captured. `commit_wait=fsync|sync_rep` selects where Raft commit is awaited: WAL flush or PG's synchronous replication path. The defaults are `fuse` and `fsync`. In `sync_rep` mode, FUSE uses a synthetic synchronous standby (`SyncAcker`), while hooks use the patch's `sync_rep_wait_hook`. [All four modes: PG roles, native walsender use and synthetic-standby mechanics](commit-barrier-analysis.md#four-modes).
 
 ## Consensus layer
 
@@ -49,25 +55,45 @@ The project has two alternative modes. Classification applies to a particular mo
 
 Membership and quorum come from `config.servers`: a majority is `floor(N/2)+1`. Online membership changes through joint consensus were not found in the inspected paths. Restoring a node's data should not be interpreted as an implemented voting membership change protocol.
 
-## Data path
+<a id="local-standby-source"></a>
 
-```text
-Client → proxy → PostgreSQL primary
-                       ↓ generates WAL
-                   WAL capture
-                       ↓
-             Raft between pg_raft_node processes
-                       ↓ Raft commit → materialize into raft/wal
-             local replication server
-                       ↓
-           PG standby: walreceiver → pg_wal
-                       ↓
-               startup/recovery → redo
+## Data path: a local standby receives WAL from its own daemon
+
+**PostgreSQL primary and standby roles exist, but the main WAL stream does not run directly from one machine's PG primary to another machine's PG standby. Each local PG standby connects to its own `pg_raft_node`, which acts as its physical replication protocol server.**
+
+```mermaid
+flowchart LR
+    subgraph A["Node A — current primary"]
+        direction TB
+        PGA["PostgreSQL primary<br/>executes SQL, generates WAL"]
+        subgraph DA["pg_raft_node A"]
+            CA["FUSE / WAL hooks capture"]
+            RA["Raft leader<br/>own ledger"]
+            CA --> RA
+        end
+        PGA -->|"WAL writes / flush"| CA
+    end
+    subgraph B["Node B — current standby"]
+        direction TB
+        PGB["PostgreSQL standby<br/>walreceiver → pg_wal → startup / redo"]
+        subgraph DB["pg_raft_node B"]
+            RB["Raft follower<br/>own ledger"]
+            WB["After Raft commit / apply<br/>materialized raft/wal"]
+            SB["Local C++ sender<br/>WalSenderServer / WalSender"]
+            RB --> WB --> SB
+        end
+        SB -->|"PG physical replication protocol<br/>local Unix socket"| PGB
+    end
+    A -->|"Custom Raft RPCs<br/>WAL payload between machines"| B
 ```
 
-The diagram shows transfer from a primary to a standby on another server; each PostgreSQL instance has its own adjacent `pg_raft_node`.
+The inner boxes are `pg_raft_node` processes. Arrows show the WAL path; **PG walreceiver initiates the connection to the local sender**, and data flows back. The two expanded nodes are a cluster fragment, not a two-node quorum. The client proxy, other members, reverse ACKs and the separate `SyncAcker` channel are omitted; the materialization shown requires a Raft commit decision.
 
-**Raft transports WAL between nodes; a local standby receives it through pg-raft's implementation of PostgreSQL's physical replication protocol.** The ordinary PG `walreceiver` receives the stream and writes WAL; a separate `startup/recovery` process performs redo. WAL received by a standby is not published back into Raft: the tracker publishes new entries only in leader mode.
+`Node::write_standby_config` creates `standby.signal` and sets `primary_conninfo` to the local `WalSenderServer` Unix socket. The standby therefore uses the native physical replication client mechanism, while the Dirac daemon implements the compatible server side. This is a WAL provider, not a full SQL primary: the actual PG primary executes SQL on the Raft leader's node after PG promotion. [Local sender creation and standby startup](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L321-L356), [connection configuration](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L430-L456), [daemon Unix listener](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/wal_sender/wal_sender_server.cc#L35-L88).
+
+**Thus, custom Raft transfers data between machines; the daemon serves its local standby using the PG physical replication protocol.** Native PG `walreceiver` receives and writes WAL; a separate `startup/recovery` process performs redo. Received standby WAL is not republished to Raft: the tracker publishes new entries only in leader mode. Applied Raft state determines the serving boundary; `raft/wal` files are not served without a range limit. [Boundary and mode details](commit-barrier-analysis.md#replication-mechanism).
+
+FUSE + `sync_rep` has another local stream: the primary's native PG walsender → `SyncAcker` in its daemon. This releases COMMIT waits; it is neither inter-node WAL delivery nor the WAL source for the PG standby shown. Hooks + `sync_rep` uses a `C` request to the daemon instead.
 
 PostgreSQL itself returns the SQL `COMMIT` response. Waiting for Raft commit is integrated into its flush/SyncRep path; that wait does not require PG redo to finish on other nodes.
 
@@ -87,6 +113,8 @@ Raft term/index and PostgreSQL timeline/LSN are distinct coordinates. The projec
 
 ## From Raft leader to PG primary and back
 
+**Who changes the role:** Raft callbacks wake the local `pg_raft_node` transition thread. Standby → primary uses native promotion: PG itself stops walreceiver and removes `standby.signal`. Primary → standby requires stopping PG, preparing WAL, recreating `standby.signal`, writing local `primary_conninfo` and starting again. [Full sequence, triggers and configuration table](architecture-analysis.md#pg-role-transitions).
+
 1. **Startup:** if usable PGDATA is absent, the node restores a backup; PostgreSQL starts as a standby of the local replication server. It becomes a primary later, after elections and a separate promotion sequence. In the PreVote path, local PG replay lag may temporarily postpone candidacy.
 2. **Promotion:** the code waits for the local standby to receive and flush through the applied Raft state's `wal_end`, installs agreed timeline history, invokes PG promotion and waits for recovery to end. The new timeline must pass Raft commit. It then attempts a `CHECKPOINT`, connects `SyncAcker` if needed and sets `serving=true`. A checkpoint failure is only logged and does not block the transition to serving.
 3. **Routing:** the proxy receives status over HA connections and selects the single node reporting `serving`, which indicates a leader ready to serve PG. Winning an election alone does not make a node accessible through the proxy's main port.
@@ -96,7 +124,9 @@ Raft term/index and PostgreSQL timeline/LSN are distinct coordinates. The projec
 
 `pg_raft_initdb` creates the first backup; subsequent backups are taken from a running standby using `pg_basebackup` and verified. `DirBackupStore` stores them in a configured filesystem directory; recovering nodes need access to these backups. This is a separate state transfer path, rather than the payload of ordinary AppendEntries. Ledger/WAL retention is tied to the latest backup and the local PG redo position.
 
-**Raft InstallSnapshot does not transfer a complete PGDATA:** it transfers a ledger file with boundary state and entries. Installation sets `needs_backup`; the node restores a physical backup and catches up with the log. Until the backup joins up with retained WAL, the flag stays set and the node does not start its own elections. This coordinates two recovery components rather than atomically installing a single database snapshot.
+**Raft InstallSnapshot does not transfer a complete PGDATA:** it transfers a ledger file with boundary state and entries. Installation sets `needs_backup`; the node restores a physical backup and catches up with the log. Until the backup joins up with retained WAL, the flag stays set and the node does not start its own elections. This coordinates two recovery components rather than atomically installing a single database snapshot. The flag does not block voting and replication or make the node a learner. [Recovery coordinates and executed checks](architecture-analysis.md#initial-state).
+
+**Membership is fixed:** `config.servers` sets IDs and quorum; no safe online reconfiguration is implemented. Returning the same ID from backup and leadership transfer do not add or remove members. [Source evidence](architecture-analysis.md#membership).
 
 ## Relevance to PGiraffe
 

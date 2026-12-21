@@ -4,7 +4,74 @@
 
 Исследование 2026-12-18. Исходники Dirac закреплены на `c7e4fd01ad32cf56181e77d43352d74adfb33aef`; native callers проверены по PostgreSQL **18.7**, выбранному [build-скриптом][pg-build]. Основа протокола — [Raft paper](../../../../../raft.pdf), Figure 2, §§5.3–5.4 и §7. Это исследование конкретной ревизии, не сертификат корректности Raft или всех SQL/recovery-путей.
 
-## 1. Прямой ответ
+Перепроверка вопросов №1 и №5: 2026-12-20, та же ревизия. Ниже сначала приведены короткие ответы, затем пути данных и ожиданий и трассировка по коду. Результаты экспериментов в §9 относятся к прежним запускам; эта перепроверка не добавляет новых runtime-проверок.
+
+Дополнение 2026-12-21: клиентские и restore-проверки вынесены в [lifecycle-эксперименты](experiments/lifecycle/README.ru.md), покрытие всех пяти вопросов — в [архитектурный разбор](architecture-analysis.ru.md#покрытие-пяти-analysis-questions). Они не меняют область прежних запусков §9.
+
+## 1. Короткие ответы и архитектурный механизм
+
+<a id="question-1"></a>
+
+### Вопрос №1: как согласованы Raft log и PG WAL?
+
+**Dirac копирует WAL-операции в отдельный журнал внешнего Raft-демона и материализует принятый префикс в WAL, выдачу которого локальной standby ограничивает собственный sender. На primary режим `fsync` удерживает завершение WAL flush до Raft commit/apply, а `sync_rep` переносит ожидание в путь COMMIT; SQL и изменения страниц в памяти происходят раньше.** [Exec][exec], [commit/apply][commit], [Node][node-apply], [tracker][tracker].
+
+> **Ключевой приём: внешний Raft-слой управляет уже существующими точками продвижения PostgreSQL.**
+
+Сам PostgreSQL не начинает понимать кворум: интеграция управляет тем, какие WAL-байты получает standby и когда разрешено закончить перехваченную операцию primary. Raft apply материализует WAL, а PG redo применяет его к страницам — это разные этапы. «Внешний барьер» не означает «PostgreSQL ничего не ждёт» и не исключает несогласованный WAL в рабочих файлах primary. [Commit/apply][commit], [tracker][tracker].
+
+<a id="question-5"></a>
+
+### Вопрос №5: используется ли штатная репликация PG?
+
+**Схема гибридная: между машинами WAL переносится собственным Raft-транспортом, а внутри каждого узла C++-сервер Dirac выдаёт его штатному PG walreceiver по протоколу физической репликации. В FUSE + `sync_rep` дополнительно используется штатный PG walsender и очередь SyncRep с синтетическим получателем `SyncAcker`; hooks + `sync_rep` заменяет это ожидание запросом к демону.** [Raft transport][peer-send], [local server][sender-server], [wiring][node-config], [acker][acker], [patch][patch].
+
+Два вопроса описывают разные стороны решения: **№1 — где принимается решение и что оно удерживает; №5 — кто переносит данные и какие механизмы PG остаются в цепочке.** [Четыре участка репликации](#replication-mechanism) разобраны ниже; таблица четырёх сочетаний перехвата и ожидания остаётся в §6.
+
+### Standby: не давать PostgreSQL несогласованный хвост
+
+У обычной физической standby нет проверки «этот WAL принят Raft-кворумом?». Она воспроизводит доступный ей подходящий WAL. Поэтому **непринятый хвост сначала хранится в отдельном журнале Raft-демона, за пределами входного потока standby**. Получить запись на Raft-узел ещё не означает передать её локальному PostgreSQL. [ACK][follower-ack], [native recovery][native-recovery].
+
+Когда Raft принимает префикс, демон подготавливает из него обычные PG WAL-файлы. Собственный локальный сервер физической репликации выдаёт PostgreSQL только разрешённую часть этого WAL. Standby получает привычный поток и выполняет обычный replay, со своей скоростью. **Барьер поставлен перед входом в PostgreSQL:** проверять кворум внутри redo для этого пути не требуется. Выдача может отставать от решения Raft; согласование не означает немедленную доставку или replay. [Материализация][wal-materialize], [Node][node-apply], [sender][sender].
+
+```text
+Получено в Raft-журнал → принято Raft → подготовлен согласованный WAL
+                                           ↓ разрешённая часть
+                              локальный поставщик WAL → PG standby → replay
+```
+
+Это описание штатного потокового пути. WAL из локальных файлов, backup и архива требует отдельного контроля происхождения; эти пути разобраны в §4 и §8.
+
+### Primary: связать привычный WAL flush с решением Raft
+
+На primary нельзя просто повторить схему standby: **primary сам исполняет SQL, меняет страницы в памяти и порождает WAL ещё до согласования**. В режиме по умолчанию Dirac перехватывает завершение WAL flush — операции, после которой PostgreSQL считает соответствующий WAL сохранённым. Перехваченный flush остаётся незавершённым, пока его запись не принята Raft и не применена внешним демоном к согласованному WAL. Только после этого ожидание PostgreSQL завершается. [Native commit][native-commit], [tracker][tracker], [apply/callback][commit].
+
+```text
+SQL уже исполняется → WAL создан → запрос WAL flush [ожидание]
+                                              ↑
+                  Raft принял и материализовал нужный префикс → завершить flush
+```
+
+**Так используется уже существующая зависимость внутри PG:** обычная запись изменённой постоянной страницы требует сначала завершить flush её WAL; обычный синхронный COMMIT тоже ждёт flush своего commit record. Удерживая этот flush до решения Raft, Dirac удерживает и следующие за ним действия PostgreSQL. Страницы в памяти при этом уже могут быть изменены. Это связь с конкретными штатными путями PG, а не утверждение о защите всех способов изменения PGDATA. [Запись страницы][native-buf], [COMMIT][native-commit].
+
+### Один пример: получено до 130, принято до 120, воспроизведено до 100
+
+Это условные границы WAL, не номера Raft entries. Рассмотрим обычный поток при действующем перехвате flush:
+
+| Участок / действие | Что разрешено |
+| --- | --- |
+| WAL до 100 | Эта standby уже воспроизвела его |
+| WAL от 100 до 120 | Принят Raft; его можно выдавать через описанный механизм по мере подготовки и продвижения разрешённой позиции |
+| WAL от 120 до 130 | Непринятый suffix ledger этой реплики; её sender не выдаёт его локальной standby. Рабочие файлы primary уже могут содержать эти байты |
+| Primary ждёт flush до 130 | В режиме `fsync` ожидание не должно успешно завершиться, пока нужный префикс не принят и не материализован |
+
+**Третья граница остаётся у демона. Для standby она превращается в предел доступного потока, для primary — в условие завершения ожидания.** В native WAL PostgreSQL новое поле «принято кворумом» для этого не добавляется. [State][state], [sender][sender], [tracker][tracker].
+
+### Почему режим `sync_rep` нужно рассматривать отдельно
+
+В альтернативном режиме `sync_rep` flush разрешено закончить уже после локального добавления в Raft-журнал. Ожидание согласования переносится в путь синхронного подтверждения транзакции: на primary остаётся отдельное ожидание COMMIT. **Обычные страницы здесь уже могут уйти на диск до кворума.** Поэтому этот вариант не даёт того же ограничения записи страниц, что перехваченный flush в режиме `fsync`; его поведение при отмене и восстановлении разобрано отдельно. [Tracker][tracker], [native buffer flush][native-buf], [четыре режима](#6-четыре-сочетания-capture--commit-wait).
+
+### От концептуальной модели к коду
 
 **Барьер находится во внешнем `RaftServer`, а PostgreSQL подчиняется ему через два разных интерфейса.**
 
@@ -13,6 +80,33 @@
 - **Primary, `commit_wait=sync_rep`:** flush возвращается после локального append; согласованный WAL progress позже освобождает native SyncRep через `SyncAcker` в FUSE-режиме либо специальный commit hook. В этом режиме WAL-before-data уже не означает consensus-before-data. [Tracker][tracker], [SyncAcker][acker], [patch][patch].
 
 **Raft apply здесь — материализация WAL и продвижение состояния внешнего демона. Это не PostgreSQL redo.** И сетевой барьер sender не ограничивает автоматически WAL, найденный recovery в локальном `pg_wal`, backup или архиве. Эти пути требуют отдельной проверки. [Apply][commit], [native recovery][native-recovery].
+
+<a id="replication-mechanism"></a>
+
+### Репликация: четыре участка и их подтверждения
+
+[Схема машин, процессов и локального подключения standby](project-overview.ru.md#local-standby-source) показывает, почему источником WAL для PG standby является её собственный демон.
+
+```text
+PG primary → FUSE / WAL hooks → ledger лидера
+          → собственные Raft RPC → ledger каждого follower
+          → commit / Raft apply → raft/wal → локальный C++ sender
+          → штатный PG walreceiver → pg_wal → startup / redo
+
+Только FUSE + sync_rep, отдельный локальный канал:
+native PG walsender → SyncAcker → feedback в PG → освобождение SyncRep wait
+```
+
+| Участок | Компоненты и интерфейс | Что подтверждается / чего не ждут |
+| --- | --- | --- |
+| **Получение WAL от primary** | FUSE: файловые write/fsync → `WalFuseOps`. Hooks: патч `XLogWrite` → C-модуль → Unix-запросы `W/F`; WAL-байты демон читает из mmap локального файла | Обычный write/ответ `W` не означает Raft commit. Ожидание flush задаёт `commit_wait`. [Capture][fuse], [module][hook], [hook server][hook-server] |
+| **Передача между машинами** | `RaftPeerConnection`: собственные RPC AppendEntries по TCP с ledger records, содержащими операции и WAL payload; принимающий `RaftServer` записывает ledger | ACK — принятый matching index; disk sync зависит от `follower_sync`. Большинство с условием текущего term определяет commit. Ни native walsender другого PG, ни replay его standby для этого не нужны. [Send][peer-send], [TCP][tcp-server], [ACK][follower-ack], [commit][commit] |
+| **Доставка в локальную standby** | `WalSenderServer/WalSender` внутри демона: Unix socket, PG physical replication protocol, XLogData → штатный walreceiver; startup выполняет redo | Sender выдаёт разрешённый диапазон из `raft/wal`. PG сообщает write/flush/replay; этот feedback не является голосом Raft. Replay догоняет асинхронно относительно Raft commit; promotion отдельно ждёт reported flush. [Server][sender-server], [limit][sender], [config][node-config], [promotion][node-promote], [native receiver][native-receiver] |
+| **Ожидание транзакции на primary** | `fsync`: callback записи Raft завершает FUSE future или ответ `F`. FUSE + `sync_rep`: native PG walsender → `SyncAcker` → штатная очередь SyncRep. Hooks + `sync_rep`: `sync_rep_wait_hook` → `C` → `async_commit` | Отдельный механизм освобождения ожидания; не доставка WAL удалённой PG-реплике. Raft callback выполняется после apply. Native feedback снимает backend с очереди через `SyncRepReleaseWaiters`. [Tracker][tracker], [acker][acker], [patch][patch], [native reply][native-reply], [native wake][native-wake] |
+
+**Ответ «штатная PG-репликация не используется» неверен для всего решения.** Штатная физическая приёмная сторона используется локально во всех четырёх режимах; штатная синхронная репликация дополнительно участвует в FUSE + `sync_rep`. При этом межузловой канал — собственный Raft, логическая репликация в описанном пути отсутствует, а имя `WalSender` у C++-компонента не делает его процессом walsender PostgreSQL.
+
+`SyncAcker` действительно получает дополнительный локальный PG WAL stream, но не переносит его в другие узлы. Он сообщает минимум из полученного по этому stream и Raft-applied `wal_end` как write/flush/apply; реального PG redo он не выполняет. Поэтому даже `remote_apply` здесь не означает replay на другой PG-ноде. В hooks + `sync_rep` native очередь заменена запросом `C`, доступным лишь при `SyncRepRequested()`; `local/off` обходят его. [Acker][acker], [Node callback][node-apply], [patch][patch], [native gate][native-syncrep-macro].
 
 ## 2. Позиции: что именно движется
 
@@ -41,6 +135,11 @@ FUSE разбирает заголовки страниц и длины records,
 `wal_end` может быть впереди опрошенного `flushed_lsn`: primary уже завершил согласованный flush, но SQL poll ещё не перенёс новый PG flush LSN отдельной Raft entry. В `sync_rep` poll, наоборот, видит local flush до согласования; его metadata entry тоже должна пройти Raft commit. `RaftState::apply` берёт максимум, **не проверяет полноту покрытия байтов и не обрезает `flushed_lsn` по `wal_end`**. Корректность соответствия зависит от полного capture и порядка WAL operations; одним значением максимума она не доказана. [Poll][poll], [tracker carry][tracker-carry], [state][state].
 
 ### Три представления журнала
+
+- **До записи в ledger:** tracker хранит pending-диапазоны в памяти, а сами байты уже находятся в mmap/backing-файле primary. Это ещё не отдельная запись Raft и не гарантированно устойчивое хранение. `exec` копирует выбранные байты в ledger record до возврата. [Tracker][tracker], [mapping][mapping], [exec][exec].
+- **После append, до commit:** непринятый suffix уже записан в ledger-файл, но наличие записи в файловом кеше не равно disk sync. По умолчанию оба sync-флага выключены; ожидание завершённого flush в PG нельзя автоматически читать как fsync большинства дисков. Рабочий `pg_wal` primary также может содержать этот хвост. [Ledger write][ledger-write], [settings][durability].
+
+Следовательно, «буфер согласования снаружи» — не только очередь в оперативной памяти и не единственное место существования WAL-байтов. Различаем:
 
 - `raft/ledger`: authoritative Raft records — index/term, операция и собственная копия WAL payload.
 - `raft/wal`: читаемая PG-сегментами проекция применённых records; старый bootstrap/backup prefix также может быть загружен из backup.
@@ -111,9 +210,22 @@ SQL меняет shared pages и генерирует WAL
 
 Heap insert действительно меняет страницу и делает её dirty до записи WAL record; primary не ждёт consensus перед выполнением SQL. При обычном sync commit `RecordTransactionCommit` вызывает flush до `TransactionIdCommitTree`, а SyncRep — после него, но до удаления XID из ProcArray. Поэтому нормальное ожидание SyncRep ещё скрывает строку от **нового обычного snapshot primary**, хотя transaction status уже committed. Это не физический rollback и не защита всех special visibility paths. [Heap insert][native-heap], [commit caller][native-commit], [ProcArray cleanup][native-procarray].
 
+<a id="commit-record-before-quorum"></a>
+
+### COMMIT record может существовать до кворума
+
+**В обоих режимах (`fsync` и `sync_rep`) запись PostgreSQL `COMMIT` может появиться в рабочем WAL primary до принятия этого WAL кворумом Raft.** `RecordTransactionCommit` сначала вызывает `XactLogCommitRecord`, который вставляет запись через `XLogInsert`, и лишь затем вызывает `XLogFlush`. Перехват flush задерживает его завершение, а не создание COMMIT record. [Создание записи][native-commit-insert], [XLogInsert][native-commit-record], [flush и дальнейшие ожидания][native-commit], [перехват][tracker].
+
+Это три разных события: **COMMIT record создан → содержащий его префикс принят Raft → клиент получил успешный ответ COMMIT**. Последний переход предполагает действующие ожидания и подходящие настройки PG; наличие записи само по себе не доказывает ни Raft commit, ни отправку ответа клиенту.
+
+Сначала запись появляется в WAL buffers; при WAL write её байты попадают в рабочий WAL-файл ещё до успешного завершения перехваченного flush. Наличие байтов в файле не означает их устойчивого сохранения. В `fsync`-режиме соответствующее ожидание остаётся незавершённым до Raft commit/apply. В `sync_rep` flush может вернуться и `pg_xact` обновиться до кворума, пока отдельное ожидание COMMIT ещё продолжается. [Native order][native-commit], [tracker][tracker], [ProcArray][native-procarray].
+
+**Следствие для failover:** рабочий `pg_wal` прежнего primary может содержать PG COMMIT record отвергнутой Raft-истории. Поэтому перед возвратом в standby Dirac подготавливает рабочий WAL через rebuild из согласованного `raft/wal`, заменяя/удаляя отвергнутые части; нечистый старт также учитывает marker `running`. Самостоятельный crash restart PG отключён через `restart_after_crash=off`. Это исправление журнала, **не доказательство исправления уже изменённых страниц PGDATA**; последняя обязанность, особенно в `sync_rep`, остаётся открытой. [Config][node-config], [unclean startup][node-start-repair], [rejoin][node-rejoin], [rebuild][rebuild], [границы repair](#8-смена-лидера-restart-и-физическое-состояние).
+
 | Действие PG | `commit_wait=fsync`, когда flush действительно перехвачен | `commit_wait=sync_rep` |
 | --- | --- | --- |
 | Изменение shared pages | До кворума разрешено | До кворума разрешено |
+| Наличие COMMIT record в рабочем WAL | Возможно до кворума; завершение flush ещё удерживается | Возможно до кворума; flush уже может завершиться |
 | Запись ordinary permanent buffer | `FlushBuffer → XLogFlush(pageLSN)` удерживает её за Raft flush-барьером | Local flush уже может завершиться; запись страницы до кворума разрешена |
 | Завершение WAL flush | После commit + apply соответствующей Raft entry | После локального append, до кворума |
 | Обычная MVCC-видимость primary | Нормальный synchronous commit не проходит flush до кворума | Нормальный commit остаётся в ProcArray до освобождения SyncRep/custom hook; есть настройки и native cancel bypass |
@@ -123,7 +235,60 @@ Heap insert действительно меняет страницу и дела
 
 **Смысл адаптации:** Raft state machine здесь поддерживает согласованный WAL, а primary PG выступает его производителем со speculative состоянием. Само изменение страницы в памяти до quorum не доказывает нарушение Raft; требуется доказать, что несогласованный результат нельзя подтвердить/сделать доступным вопреки контракту и что после смены истории PGDATA можно восстановить. В fsync-режиме проект использует native WAL-before-data для ограничения обычных page writes; в sync_rep сохраняется только отдельное ожидание commit, поэтому обязанность repair существенно сильнее.
 
+<a id="four-modes"></a>
+
 ## 6. Четыре сочетания capture / commit wait
+
+**В Dirac это две независимые настройки, а не четыре разных протокола репликации.** `wal_capture=fuse|hook` определяет, как демон получает WAL primary; `commit_wait=fsync|sync_rep` — в какой точке primary ждёт Raft. По умолчанию выбраны `fuse` и `fsync`. Ниже — пояснение ролей и режимов, уточнённое 2026-12-21 по той же ревизии. [Config][capture-config], [tracker][tracker].
+
+### PG standby: штатный получатель, локальный поставщик WAL
+
+Во всех четырёх режимах локальный PostgreSQL на follower — **настоящая физическая standby**: `Node::write_standby_config` создаёт `standby.signal` и задаёт `primary_conninfo` с Unix socket собственного `WalSenderServer`. Штатный walreceiver PG инициирует подключение к демону, получает и сохраняет WAL; процесс startup/recovery выполняет redo. Серверную сторону PG replication protocol реализует C++-демон, а не walsender удалённого PG primary. [Конфигурация][node-config], [server][sender-server], [sender][sender], [native receiver][native-receiver].
+
+```text
+Между машинами:   демон лидера ── собственный Raft ──► демон follower
+                                                           │
+Внутри follower:                 raft/wal → C++ replication server
+                                                           │ PG physical stream
+                                                           ▼
+                                      PG walreceiver → pg_wal → redo
+```
+
+Схема показывает направление данных; walreceiver подключается к локальному server, поток идёт обратно. Это **штатная физическая приёмная сторона PG**, а слово «синтетическая» ниже относится к другому компоненту — `SyncAcker` на primary. Выдача WAL локальной standby ограничена состоянием, применённым внешним Raft; её replay не является условием межузлового Raft ACK. [Node apply][node-apply], [граница sender](#4-standby-где-именно-удерживается-wal).
+
+### PG primary: четыре способа включить ожидание
+
+| Режим | Как primary ждёт Raft | Нужен ли штатный PG walsender для этого ожидания |
+| --- | --- | --- |
+| **FUSE + `fsync`** | Перехваченный файловый fsync не завершается до Raft commit/apply соответствующей операции | Нет; ожидание встроено в FUSE I/O |
+| **FUSE + `sync_rep`** | Flush возвращается после локального append; COMMIT ждёт штатный SyncRep и feedback синтетического `SyncAcker` | **Да; walsender обслуживает локальный `SyncAcker`** |
+| **WAL hooks + `fsync`** | Патченный `wal_flush_hook` отправляет запрос `F`; ответ демона задерживает завершение flush до Raft commit/apply | Нет; ожидание встроено в WAL flush hook |
+| **WAL hooks + `sync_rep`** | Flush подтверждает append; патченный `sync_rep_wait_hook` отправляет запрос `C` и ждёт нужный Raft progress | Нет; custom hook заменяет штатное ожидание SyncRep |
+
+Таблица относится к **ожиданию кворума на primary**: она не утверждает отсутствия PG walsender для иных задач, например `pg_basebackup`. В hooks-режиме нужен патч PG и модуль `pg_raft_wal`; это не штатный extension-only путь. Для `sync_rep` действуют условия `SyncRepRequested()` и ограничения настроек, перечисленные ниже. [Tracker][tracker], [module][hook], [patch][patch], [backup][mode-backup].
+
+<a id="synthetic-standby"></a>
+
+### FUSE + sync_rep: как работает синтетическая standby
+
+1. **Настройка:** только при `sync_rep_ && !hook_mode()` Node задаёт `synchronous_standby_names = 'pg_raft'` и перед открытием клиентского трафика запускает локальный `SyncAcker`. [Config][node-config], [создание][node-promote-end].
+2. **Подключение:** `SyncAcker` входит в PG primary по TCP loopback как physical replication client с `application_name=pg_raft`, выполняет `IDENTIFY_SYSTEM` и `START_REPLICATION PHYSICAL`. На стороне PG это настоящий штатный walsender; его поток идёт в демон той же машины. [Startup][acker].
+3. **Данные:** `SyncAcker` читает и отбрасывает WAL payload. В межузловой Raft эти байты из него не передаются: основной capture по-прежнему выполняет FUSE. `SyncAcker` не хранит вторую PGDATA и не выполняет redo. [Read loop][acker], [capture][fuse].
+4. **Подтверждение:** `Node::on_applied` передаёт `state.wal_end.lsn` в `ack()`. `SyncAcker` сообщает минимум этой границы и своего `received_` как write/flush/**apply** feedback. Native walsender обрабатывает ответ, а SyncRep освобождает подходящие backend waits. Поэтому синтетический `apply` здесь означает Raft progress, не replay другой PG-ноды. [Callback][node-apply], [feedback][acker], [native reply][native-reply], [release][native-release], [wake][native-wake].
+
+```text
+PG primary / native walsender ── WAL ──► локальный SyncAcker
+                                                 │
+                    Raft apply ──► ack(wal_end) ──┤
+                                                 ▼
+PG SyncRep wait ◄── native walsender ◄── feedback min(wal_end, received_)
+```
+
+Таким образом, **доставка данных между машинами и освобождение COMMIT — разные каналы**. Первый использует Raft; второй в этом режиме использует реальное PG replication connection с синтетическим получателем. `WalSenderServer` демона выдаёт WAL своей PG standby, а `SyncAcker` получает WAL от своего PG primary: это разные компоненты и противоположные роли.
+
+**Роль PG primary возникает после promotion и не требует наличия синхронной standby.** `SyncAcker` нужен выбранному способу ожидания. В hooks + `sync_rep` демон ожидается напрямую через запрос `C`: патч вызывает hook до штатной проверки наличия `synchronous_standby_names`, если выполняется `SyncRepRequested()`. Поэтому наличие слова `sync_rep` в настройке проекта не означает обязательного запуска walsender/SyncAcker во всех режимах. [Promotion][node-promote], [acker condition][node-promote-end], [patched wait][patch], [native gate][native-syncrep-macro].
+
+### Трассировка ожиданий и поведение при отказах
 
 | Режим | Точка ожидания и кто завершает | Состояние на успешном освобождении | Отказ / отмена / роль |
 | --- | --- | --- | --- |
@@ -183,6 +348,8 @@ sequenceDiagram
 Это две независимые стороны одного согласования. Успешный ответ primary не требует, чтобы все PG standby уже сделали replay. В диаграмме опущены metadata-only poll entry, backup и локальные источники recovery; они разобраны выше.
 
 ## 8. Смена лидера, restart и физическое состояние
+
+[Смена ролей PG с точки зрения конфигурации](architecture-analysis.ru.md#pg-role-transitions): callbacks/transition thread, штатное отключение walreceiver при promotion, `standby.signal`, локальный `primary_conninfo` и обязательный restart для возврата прежнего primary в standby. Ниже — связанные границы журнала и восстановления.
 
 **Потеря роли:** higher term переводит Raft в follower; pending entry handlers получают not-leader. `Node::on_stepped_down` немедленно ставит tracker fenced, сбрасывает custom commit waits, отключает acker, посылает SIGSTOP postmaster и SIGKILL его детям / postmaster. Это локальное fencing при обработанном событии, не доказательство защиты от всех пауз процесса, daemon abort или прямых чтений старого primary. [Role transition][role], [Node fencing][fencing], [kill][kill].
 
@@ -319,3 +486,10 @@ Upstream тесты выполнены без правок implementation source
 [tracker-carry]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node_wal_tracker.cc#L5-L104
 [wal-file]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L358-L382
 [wal-materialize]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L385-L408
+[peer-send]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_peer_connection.cc#L71-L118
+[sender-server]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/wal_sender/wal_sender_server.cc#L35-L88
+[tcp-server]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/net/server.cc#L6-L12
+[capture-config]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/base/config.h#L49-L81
+[mode-backup]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/process/pg_instance.cc#L343-L385
+[native-commit-insert]: https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/transam/xact.c#L1443-L1453
+[native-commit-record]: https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/transam/xact.c#L5982-L5998

@@ -4,7 +4,74 @@ English | [Русский](commit-barrier-analysis.ru.md)
 
 Reviewed 2026-12-18. Dirac revision: `c7e4fd01ad32cf56181e77d43352d74adfb33aef`. Native callers were checked against PostgreSQL **18.7**, selected by the project's [build script][pg-build]. Protocol baseline: [Raft paper](../../../../../raft.pdf), Figure 2, §§5.3–5.4 and §7. This is a review of one revision, not a correctness certificate for Raft or every SQL/recovery path.
 
-## 1. Direct answer
+Questions 1 and 5 rechecked on 2026-12-20 at the same revision. Short answers come first, followed by data/wait paths and code traces. The experiments in §9 are earlier runs; this recheck adds no new runtime tests.
+
+2026-12-21 addition: client and restore checks are recorded in the [lifecycle experiments](experiments/lifecycle/README.md); the [architecture analysis](architecture-analysis.md#coverage-of-the-five-analysis-questions) covers all five questions. These checks do not change the scope of the earlier §9 runs.
+
+## 1. Short answers and architectural mechanism
+
+<a id="question-1"></a>
+
+### Question 1: how do the Raft log and PG WAL models fit together?
+
+**Dirac copies WAL operations into a separate log in the external Raft daemon and materializes the committed prefix as WAL whose delivery to the local standby is gated by its own sender. On the primary, `fsync` mode holds WAL flush completion until Raft commit/apply, while `sync_rep` moves the wait to the COMMIT path; SQL execution and in-memory page changes happen earlier.** [Exec][exec], [commit/apply][commit], [Node][node-apply], [tracker][tracker].
+
+> **The key technique: the external Raft layer controls PostgreSQL's existing progress points.**
+
+PostgreSQL itself does not learn about quorums: the integration controls which WAL bytes the standby receives and when an intercepted primary operation may finish. Raft apply materializes WAL, whereas PG redo applies it to pages: these are separate stages. An external barrier does not mean PostgreSQL waits for nothing or that the primary's working files cannot contain uncommitted WAL. [Commit/apply][commit], [tracker][tracker].
+
+<a id="question-5"></a>
+
+### Question 5: is built-in PG replication used?
+
+**The design is hybrid: a custom Raft transport moves WAL between machines, while a Dirac C++ server delivers it within each node to the native PG walreceiver using the physical replication protocol. FUSE + `sync_rep` additionally uses the native PG walsender and SyncRep queue with a synthetic receiver, `SyncAcker`; hooks + `sync_rep` replaces that wait with a request to the daemon.** [Raft transport][peer-send], [local server][sender-server], [wiring][node-config], [acker][acker], [patch][patch].
+
+The questions describe different aspects: **Question 1 asks where the decision lives and what it holds back; Question 5 asks who transfers data and which PG mechanisms remain in the path.** The [four replication stages](#replication-mechanism) are detailed below; §6 retains the matrix of capture and wait modes.
+
+### Standby: keep the uncommitted suffix out of PostgreSQL
+
+An ordinary physical standby does not ask whether a Raft quorum has accepted its WAL. It replays suitable WAL available to it. Therefore, **the uncommitted suffix initially stays in the Raft daemon's separate log, outside the standby's input stream**. Receiving an entry on a Raft node does not yet deliver it to the local PostgreSQL instance. [ACK][follower-ack], [native recovery][native-recovery].
+
+Once Raft commits a prefix, the daemon prepares ordinary PG WAL files from it. Its own local physical replication server serves only the permitted part of that WAL to PostgreSQL. The standby receives a familiar stream and performs normal replay at its own pace. **The gate sits before PostgreSQL's input:** this path does not require a quorum check inside redo. Delivery can lag behind the Raft decision; commitment does not imply immediate delivery or replay. [Materialization][wal-materialize], [Node][node-apply], [sender][sender].
+
+```text
+Received in the Raft log → committed by Raft → committed WAL prepared
+                                                     ↓ permitted portion
+                                  local WAL provider → PG standby → replay
+```
+
+This describes the normal streaming path. WAL from local files, backups and archives needs separate provenance controls, covered in §4 and §8.
+
+### Primary: connect an existing WAL flush to the Raft decision
+
+The primary cannot simply use the standby arrangement: **it executes SQL, modifies pages in memory and generates WAL before consensus**. In the default mode, Dirac intercepts WAL flush completion: the operation after which PostgreSQL considers the corresponding WAL saved. The intercepted flush remains pending until Raft commits its entry and the external daemon applies it to the committed WAL. Only then is PostgreSQL's wait completed. [Native commit][native-commit], [tracker][tracker], [apply/callback][commit].
+
+```text
+SQL already executes → WAL generated → WAL flush requested [waiting]
+                                                   ↑
+                 Raft commits and materializes the required prefix → finish flush
+```
+
+**This uses an existing dependency within PG:** writing an ordinary modified permanent page requires first completing its WAL flush; an ordinary synchronous COMMIT also waits for its commit record to be flushed. Holding that flush until Raft decides also holds back the PostgreSQL actions that depend on it. Pages in memory may already have changed. This connects specific native PG paths; it does not establish protection for every way of changing PGDATA. [Page write][native-buf], [COMMIT][native-commit].
+
+### One example: received through 130, committed through 120, replayed through 100
+
+These are illustrative WAL boundaries, not Raft entry indexes. Consider normal streaming with flush interception in effect:
+
+| Range / action | What is permitted |
+| --- | --- |
+| WAL through 100 | This standby has already replayed it |
+| WAL from 100 to 120 | Raft-committed; it can be served through the mechanism above as materialization and the permitted sender position advance |
+| WAL from 120 to 130 | This replica's uncommitted ledger suffix; its sender does not serve it to the local standby. The primary's working files may already contain these bytes |
+| Primary waiting for flush through 130 | In `fsync` mode, the wait must not succeed until the required prefix is committed and materialized |
+
+**The third boundary stays in the daemon. For a standby it becomes an input-stream limit; for the primary it becomes a wait-completion condition.** No new “accepted by a quorum” field is added to native PG WAL for this purpose. [State][state], [sender][sender], [tracker][tracker].
+
+### Why `sync_rep` needs a separate explanation
+
+In the alternative `sync_rep` mode, flush may finish after local append to the Raft log. Consensus waiting moves to the transaction's synchronous acknowledgement path: the primary retains a separate COMMIT wait. **Ordinary pages can now reach disk before quorum.** This does not impose the same page-write constraint as intercepted flush in `fsync` mode; cancellation and recovery behavior are examined separately. [Tracker][tracker], [native buffer flush][native-buf], [four modes](#6-four-capture--commit-wait-combinations).
+
+### From the conceptual model to code
 
 **The barrier resides in the external `RaftServer`; PostgreSQL observes it through two different interfaces.**
 
@@ -13,6 +80,33 @@ Reviewed 2026-12-18. Dirac revision: `c7e4fd01ad32cf56181e77d43352d74adfb33aef`.
 - **Primary, `commit_wait=sync_rep`:** flush returns after local append. Committed WAL progress subsequently releases native SyncRep via `SyncAcker` in FUSE mode, or a custom commit hook. Here, WAL-before-data no longer implies consensus-before-data. [Tracker][tracker], [SyncAcker][acker], [patch][patch].
 
 **Raft apply here materializes WAL and advances the external daemon's state. It is not PostgreSQL redo.** The sender's network barrier does not automatically constrain WAL found by recovery in local `pg_wal`, a backup, or an archive. Those paths require separate checks. [Apply][commit], [native recovery][native-recovery].
+
+<a id="replication-mechanism"></a>
+
+### Replication: four stages and their acknowledgements
+
+[The machine/process and local standby connection diagram](project-overview.md#local-standby-source) shows why the PG standby's WAL source is its own daemon.
+
+```text
+PG primary → FUSE / WAL hooks → leader ledger
+           → custom Raft RPCs → each follower's ledger
+           → commit / Raft apply → raft/wal → local C++ sender
+           → native PG walreceiver → pg_wal → startup / redo
+
+FUSE + sync_rep only, a separate local channel:
+native PG walsender → SyncAcker → feedback to PG → release SyncRep wait
+```
+
+| Stage | Components and interface | What is acknowledged / not awaited |
+| --- | --- | --- |
+| **Capture from the primary** | FUSE: file write/fsync → `WalFuseOps`. Hooks: patched `XLogWrite` → C module → Unix requests `W/F`; the daemon reads WAL bytes from the local file's mmap | An ordinary write or `W` reply does not mean Raft commit. `commit_wait` determines flush waiting. [Capture][fuse], [module][hook], [hook server][hook-server] |
+| **Transfer between machines** | `RaftPeerConnection`: custom AppendEntries RPCs over TCP with ledger records containing operations and WAL payload; the receiving `RaftServer` writes its ledger | ACK is the accepted matching index; disk sync depends on `follower_sync`. A majority and the current-term rule determine commit. Neither another PG's native walsender nor standby replay is required. [Send][peer-send], [TCP][tcp-server], [ACK][follower-ack], [commit][commit] |
+| **Delivery to the local standby** | Daemon `WalSenderServer/WalSender`: Unix socket, PG physical replication protocol, XLogData → native walreceiver; startup performs redo | The sender serves the permitted range from `raft/wal`. PG reports write/flush/replay; this feedback is not a Raft vote. Replay catches up asynchronously relative to Raft commit; promotion separately waits for reported flush. [Server][sender-server], [limit][sender], [config][node-config], [promotion][node-promote], [native receiver][native-receiver] |
+| **Primary transaction waiting** | `fsync`: a Raft entry callback completes the FUSE future or `F` reply. FUSE + `sync_rep`: native PG walsender → `SyncAcker` → native SyncRep queue. Hooks + `sync_rep`: `sync_rep_wait_hook` → `C` → `async_commit` | A separate wait-release mechanism, not WAL delivery to a remote PG replica. The Raft callback runs after apply. Native feedback releases the backend through `SyncRepReleaseWaiters`. [Tracker][tracker], [acker][acker], [patch][patch], [native reply][native-reply], [native wake][native-wake] |
+
+**“Built-in PG replication is not used” is incorrect for the solution as a whole.** The native physical receiver is used locally in all four modes; native synchronous replication additionally participates in FUSE + `sync_rep`. The inter-node channel is custom Raft, logical replication is absent from the described path, and the C++ component's name `WalSender` does not make it a PostgreSQL walsender process.
+
+`SyncAcker` does receive an additional local PG WAL stream, but does not transfer it to other nodes. It reports the minimum of stream receipt and Raft-applied `wal_end` as write/flush/apply; it performs no PG redo. Thus even `remote_apply` here does not establish replay on another PG node. In hooks + `sync_rep`, a `C` request replaces the native queue and is reached only under `SyncRepRequested()`; `local/off` bypass it. [Acker][acker], [Node callback][node-apply], [patch][patch], [native gate][native-syncrep-macro].
 
 ## 2. Positions: what actually advances
 
@@ -41,6 +135,11 @@ FUSE walks page headers and record lengths, permits record fragments, and republ
 `wal_end` can lead the polled `flushed_lsn`: the primary has completed a committed flush, but SQL polling has not yet carried the new PG flush LSN in another Raft entry. In `sync_rep`, polling can instead see a local flush before consensus; that metadata entry must also commit through Raft. `RaftState::apply` takes maxima: **it neither verifies complete byte coverage nor clamps `flushed_lsn` to `wal_end`**. The mapping relies on complete capture and WAL operation ordering; a maximum by itself does not prove coverage. [Poll][poll], [tracker carry][tracker-carry], [state][state].
 
 ### Three representations of the log
+
+- **Before ledger append:** the tracker keeps pending ranges in memory, while the bytes already reside in the primary's mmap/backing file. This is not yet a separate Raft entry or guaranteed stable storage. `exec` copies the selected bytes into a ledger record before returning. [Tracker][tracker], [mapping][mapping], [exec][exec].
+- **After append, before commit:** the uncommitted suffix has been written to a ledger file, but presence in the file cache is not disk sync. Both sync flags default to off; PG flush completion cannot automatically be read as fsync on a majority of disks. The primary's working `pg_wal` can also contain this suffix. [Ledger write][ledger-write], [settings][durability].
+
+Therefore, an external consensus buffer is neither just an in-memory queue nor the only location of the WAL bytes. Distinguish:
 
 - `raft/ledger`: authoritative Raft records containing index/term, operation and an owned WAL payload copy.
 - `raft/wal`: a PG-segment-readable projection of applied records; an older bootstrap/backup prefix can also be seeded from backup.
@@ -111,9 +210,22 @@ SQL changes shared pages and generates WAL
 
 Heap insertion actually changes/marks a page dirty before inserting its WAL record; the primary does not wait for consensus before SQL execution. For an ordinary synchronous commit, `RecordTransactionCommit` flushes before `TransactionIdCommitTree`, then waits for SyncRep after that status update but before XID removal from ProcArray. Thus a normal SyncRep wait still hides the row from a **fresh ordinary primary snapshot**, even though transaction status is committed. This is not physical rollback or protection of every special visibility path. [Heap insert][native-heap], [commit caller][native-commit], [ProcArray cleanup][native-procarray].
 
+<a id="commit-record-before-quorum"></a>
+
+### A COMMIT record can exist before quorum
+
+**In both modes (`fsync` and `sync_rep`), a PostgreSQL `COMMIT` record can appear in the primary's working WAL before Raft quorum commits that WAL.** `RecordTransactionCommit` first calls `XactLogCommitRecord`, which inserts the record through `XLogInsert`, and only then calls `XLogFlush`. Flush interception delays completion, not creation of the COMMIT record. [Record creation][native-commit-insert], [XLogInsert][native-commit-record], [flush and subsequent waits][native-commit], [interception][tracker].
+
+These are three different events: **COMMIT record created → its containing prefix committed by Raft → client receives a successful COMMIT reply**. The last transition assumes active waits and appropriate PG settings; the record's presence alone establishes neither Raft commit nor a reply sent to the client.
+
+The record first enters WAL buffers; WAL write puts its bytes into the working WAL file before the intercepted flush completes successfully. Bytes present in a file do not establish durable storage. In `fsync` mode, the relevant wait remains incomplete until Raft commit/apply. In `sync_rep`, flush can return and `pg_xact` can be updated before quorum while the separate COMMIT wait continues. [Native order][native-commit], [tracker][tracker], [ProcArray][native-procarray].
+
+**Failover consequence:** the former primary's working `pg_wal` can contain a PG COMMIT record from a rejected Raft history. Before returning as a standby, Dirac therefore prepares working WAL by rebuilding from committed `raft/wal`, replacing/removing rejected portions; unclean startup also checks the `running` marker. PG's autonomous crash restart is disabled through `restart_after_crash=off`. This is log reconstruction, **not proof that already changed PGDATA pages are repaired**; that obligation, especially in `sync_rep`, remains open. [Config][node-config], [unclean startup][node-start-repair], [rejoin][node-rejoin], [rebuild][rebuild], [repair limits](#8-leadership-changes-restart-and-physical-state).
+
 | PG action | `commit_wait=fsync`, where flush is actually intercepted | `commit_wait=sync_rep` |
 | --- | --- | --- |
 | Shared-page modification | Allowed before quorum | Allowed before quorum |
+| COMMIT record present in working WAL | Possible before quorum; flush completion still held | Possible before quorum; flush may already have completed |
 | Ordinary permanent-buffer write | `FlushBuffer → XLogFlush(pageLSN)` holds it behind the Raft flush barrier | Local flush may have returned; writing the page before quorum is allowed |
 | WAL flush completion | After commitment and apply of its Raft entry | After local append, before quorum |
 | Ordinary primary MVCC visibility | Normal synchronous commit cannot pass the flush before quorum | Normal commit remains in ProcArray until SyncRep/custom hook releases it; settings/native cancellation can bypass this |
@@ -123,7 +235,60 @@ The page-write dependency is established for [FlushBuffer][native-buf], which ca
 
 **Meaning of the adaptation:** the Raft state machine maintains committed WAL, while the PG primary produces it using speculative state. Modifying a page in memory before quorum does not itself prove a Raft violation. The integration must prove that an uncommitted outcome cannot be acknowledged/exposed contrary to its contract and that PGDATA can recover after a history change. The fsync mode uses native WAL-before-data to constrain ordinary page writes; sync_rep retains a separate commit wait, creating a stronger repair obligation.
 
+<a id="four-modes"></a>
+
 ## 6. Four capture / commit-wait combinations
+
+**Dirac has two independent settings, not four different replication protocols.** `wal_capture=fuse|hook` selects how the daemon obtains the primary's WAL; `commit_wait=fsync|sync_rep` selects where the primary waits for Raft. Defaults are `fuse` and `fsync`. The following explanation of roles and modes was clarified on 2026-12-21 against the same revision. [Config][capture-config], [tracker][tracker].
+
+### PG standby: native receiver, local WAL provider
+
+In all four modes the follower's local PostgreSQL is a **real physical standby**: `Node::write_standby_config` creates `standby.signal` and sets `primary_conninfo` to its own `WalSenderServer` Unix socket. The native PG walreceiver initiates the connection to the daemon, receives and stores WAL; startup/recovery performs redo. The C++ daemon implements the server side of the PG replication protocol, rather than a remote PG primary's walsender. [Configuration][node-config], [server][sender-server], [sender][sender], [native receiver][native-receiver].
+
+```text
+Between machines: leader daemon ── custom Raft ──► follower daemon
+                                                        │
+Inside follower:                 raft/wal → C++ replication server
+                                                        │ PG physical stream
+                                                        ▼
+                                     PG walreceiver → pg_wal → redo
+```
+
+The diagram shows data direction; walreceiver connects to the local server and the stream flows back. This is the **native PG physical receiving side**; “synthetic” below refers to a different component, `SyncAcker` on the primary. WAL delivery to the local standby is gated by externally applied Raft state; its replay is not a condition for an inter-node Raft ACK. [Node apply][node-apply], [sender boundary](#4-standby-where-wal-is-held-back).
+
+### PG primary: four ways to insert the wait
+
+| Mode | How the primary waits for Raft | Native PG walsender required for this wait |
+| --- | --- | --- |
+| **FUSE + `fsync`** | Intercepted filesystem fsync does not complete until the corresponding operation's Raft commit/apply | No; waiting is inside FUSE I/O |
+| **FUSE + `sync_rep`** | Flush returns after local append; COMMIT waits in native SyncRep for synthetic `SyncAcker` feedback | **Yes; walsender serves the local `SyncAcker`** |
+| **WAL hooks + `fsync`** | Patched `wal_flush_hook` sends request `F`; the daemon holds the response until Raft commit/apply | No; waiting is inside the WAL flush hook |
+| **WAL hooks + `sync_rep`** | Flush acknowledges append; patched `sync_rep_wait_hook` sends request `C` and waits for the required Raft progress | No; a custom hook replaces the native SyncRep wait |
+
+The table concerns **quorum waiting on the primary**: it does not assert the absence of PG walsenders for other tasks such as `pg_basebackup`. Hook mode requires a PG patch and the `pg_raft_wal` module; it is not native extension-only integration. `sync_rep` remains subject to `SyncRepRequested()` and the settings limits below. [Tracker][tracker], [module][hook], [patch][patch], [backup][mode-backup].
+
+<a id="synthetic-standby"></a>
+
+### FUSE + sync_rep: how the synthetic standby works
+
+1. **Configuration:** only with `sync_rep_ && !hook_mode()` does Node set `synchronous_standby_names = 'pg_raft'` and start a local `SyncAcker` before enabling client traffic. [Config][node-config], [creation][node-promote-end].
+2. **Connection:** `SyncAcker` connects to PG primary over TCP loopback as a physical replication client with `application_name=pg_raft`, then runs `IDENTIFY_SYSTEM` and `START_REPLICATION PHYSICAL`. PG runs a real native walsender; its stream goes to the same machine's daemon. [Startup][acker].
+3. **Data:** `SyncAcker` reads and discards the WAL payload. It does not forward these bytes into inter-node Raft: FUSE still performs the main capture. `SyncAcker` holds no second PGDATA and performs no redo. [Read loop][acker], [capture][fuse].
+4. **Acknowledgement:** `Node::on_applied` passes `state.wal_end.lsn` to `ack()`. `SyncAcker` reports the minimum of that boundary and its `received_` as write/flush/**apply** feedback. Native walsender processes the reply and SyncRep releases eligible backend waits. Synthetic `apply` therefore denotes Raft progress, not another PG node's replay. [Callback][node-apply], [feedback][acker], [native reply][native-reply], [release][native-release], [wake][native-wake].
+
+```text
+PG primary / native walsender ── WAL ──► local SyncAcker
+                                               │
+                    Raft apply ──► ack(wal_end) ┤
+                                               ▼
+PG SyncRep wait ◄── native walsender ◄── feedback min(wal_end, received_)
+```
+
+Thus **cross-machine data delivery and COMMIT release are separate channels**. The first uses Raft; the second in this mode uses a real PG replication connection with a synthetic receiver. The daemon's `WalSenderServer` supplies WAL to its PG standby, while `SyncAcker` receives WAL from its PG primary: they are different components with opposite roles.
+
+**PG becomes a primary through promotion; that role does not require a synchronous standby.** `SyncAcker` is needed by the selected wait mechanism. In hooks + `sync_rep`, request `C` waits on the daemon directly: the patch calls the hook before the native `synchronous_standby_names` check when `SyncRepRequested()` holds. A setting named `sync_rep` therefore does not imply a walsender/SyncAcker connection in every mode. [Promotion][node-promote], [acker condition][node-promote-end], [patched wait][patch], [native gate][native-syncrep-macro].
+
+### Wait-path traces and failure behavior
 
 | Mode | Wait point and completion source | State when successfully released | Failure / cancellation / role |
 | --- | --- | --- | --- |
@@ -183,6 +348,8 @@ sequenceDiagram
 These are two independent effects of the same consensus decision. A successful primary reply does not require every PG standby to have replayed it. The diagram omits metadata-only polling entries, backups and local recovery sources, discussed above.
 
 ## 8. Leadership changes, restart and physical state
+
+[PG role changes from the configuration perspective](architecture-analysis.md#pg-role-transitions): callbacks/transition thread, native walreceiver shutdown on promotion, `standby.signal`, local `primary_conninfo` and the required restart when the former primary returns as a standby. The log/recovery boundaries follow below.
 
 **Loss of role:** a higher term makes Raft a follower; pending entry handlers receive not-leader. `Node::on_stepped_down` immediately fences the tracker, resets custom commit waits, disables the acker, sends SIGSTOP to the postmaster and SIGKILL to its children/the postmaster. This is local fencing upon a processed event, not proof covering every process pause, daemon abort or direct read from an old primary. [Role transition][role], [Node fencing][fencing], [kill][kill].
 
@@ -319,3 +486,10 @@ For further validation of strict guarantees, the starting configuration is fixed
 [tracker-carry]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node_wal_tracker.cc#L5-L104
 [wal-file]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L358-L382
 [wal-materialize]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L385-L408
+[peer-send]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_peer_connection.cc#L71-L118
+[sender-server]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/wal_sender/wal_sender_server.cc#L35-L88
+[tcp-server]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/net/server.cc#L6-L12
+[capture-config]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/base/config.h#L49-L81
+[mode-backup]: https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/process/pg_instance.cc#L343-L385
+[native-commit-insert]: https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/transam/xact.c#L1443-L1453
+[native-commit-record]: https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/transam/xact.c#L5982-L5998

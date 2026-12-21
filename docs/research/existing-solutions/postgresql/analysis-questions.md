@@ -38,6 +38,16 @@ Does the solution support adding and removing members without stopping the clust
 
 **“The node has received the data” does not yet mean “the node is a quorum member.”** Initial state transfer and changes to voting membership are separate tasks whose relationship must be established.
 
+## 5. Who implements replication, and is built-in PostgreSQL replication used?
+
+How are the log or changes transferred between nodes: built-in PostgreSQL replication, a custom transport implemented by Raft modules, or a combination?
+
+- **Built-in PG replication:** whether it is used; if so, physical or logical, synchronous or asynchronous, on which part of the data path and with which acknowledgement conditions.
+- **Custom replication:** which component transfers data, what it transfers, and how delivery relates to acknowledgements and Raft commitment. Explicitly identify cases where Raft agrees only on control state.
+- **Hybrid design:** describe inter-node transport separately from local delivery into PostgreSQL. Using the PG protocol locally does not imply that inter-node replication is also built-in.
+
+Establish separately whether PG's synchronous replication wait mechanism is reused: log transport and COMMIT waiting are distinct parts of the integration. Answer for each operating mode, identifying the components involved.
+
 For each answer, record the mechanism, native PostgreSQL facilities used, code or documentation evidence, and proof boundaries. Explicitly identify missing implementations or unavailable information.
 
 Related material: [PG integration classification](integration-classification.md), [detailed root problems](integration-problems.md), [solutions inventory](README.md).

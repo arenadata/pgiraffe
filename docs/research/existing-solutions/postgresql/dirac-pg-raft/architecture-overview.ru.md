@@ -6,6 +6,8 @@
 
 У проекта **два способа перехвата WAL**. Настройка ожидания кворума `commit_wait` независима от них: она не создаёт третий способ интеграции с PostgreSQL.
 
+Схемы показывают гибридную репликацию: **Raft RPC между машинами, PG physical replication protocol внутри узла**. [Короткие ответы про границы журналов и штатную репликацию](commit-barrier-analysis.ru.md#question-1), [четыре участка репликации](commit-barrier-analysis.ru.md#replication-mechanism) поясняют также условный канал `SyncAcker`, свёрнутый на рисунке.
+
 ## 1. FUSE — PostgreSQL без патча
 
 ![Архитектура FUSE](diagrams/architecture-fuse.ru.svg)
@@ -69,6 +71,8 @@ PG: write/pwrite(fd, bytes, ...)
 Стрелки показывают логические потоки, а не инициатора `connect` или временной порядок исполнения. PG walreceiver сам подключается к локальному sender; зелёная стрелка показывает обратное направление WAL-данных. Прокси инициирует HA-соединения и получает heartbeat/status; оранжевые стрелки показывают ответы статуса. `ledger ACK` относится к AppendEntries, не к PG redo. На primary SQL может менять страницы до согласования WAL; слово committed на схеме означает Raft commit, не SQL `COMMIT`.
 
 ### Независимая настройка ожидания
+
+[Подробный разбор четырёх режимов](commit-barrier-analysis.ru.md#four-modes): штатный PG walreceiver на standby используется во всех; PG walsender для ожидания кворума нужен только FUSE + `sync_rep`.
 
 | `wal_capture` | `commit_wait=fsync` | `commit_wait=sync_rep` |
 |---|---|---|

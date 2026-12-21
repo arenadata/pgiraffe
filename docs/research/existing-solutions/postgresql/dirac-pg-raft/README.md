@@ -1,12 +1,22 @@
 # dirac/pg-raft
 
+[Brief dossier: short technical answers to all five key questions](analysis-brief.md).
+
 [Start here: project purpose, programs and data path](project-overview.md).
+
+[Architectural takeaways for PGiraffe: useful ideas, limitations and open questions](design-takeaways.md).
+
+Usage models: [user experience](user-experience.md) and [deployment and administration experience](admin-experience.md).
+
+[Experiment plan: Figure 8, fsync / sync_rep and the former primary’s return](experiments.md).
 
 **Deep recheck, 2026-12-18:** The deep trace distinguishes fsync and sync_rep barriers and follows ledger install/restart plus needs_backup admission. Physical restore uses in-place rsync without explicit sync in that copy path; speculative-page repair and interrupted restore remain fault-test obligations.
 
+**Five-question recheck, 2026-12-21:** [coverage and remaining checks](architecture-analysis.md#coverage-of-the-five-analysis-questions). Client failover, physical bootstrap and fixed membership were clarified; [six upstream cases and a libpq scenario](experiments/lifecycle/README.md) were executed.
+
 [Detailed architecture analysis](architecture-analysis.md): traces, state, crash windows and Q1–Q20 answers.
 
-[New commit-barrier analysis](commit-barrier-analysis.md): the quorum → WAL → PG permission chain, native PG18.7 callers and build/runtime evidence.
+[Commit-barrier and replication analysis](commit-barrier-analysis.md): [short answer to Question 1](commit-barrier-analysis.md#question-1), [answer to Question 5](commit-barrier-analysis.md#question-5), the quorum → WAL → PG permission chain, native PG18.7 callers and build/runtime evidence.
 
 English | [Русский](README.ru.md)
 
@@ -29,7 +39,7 @@ PostgreSQL pg_wal -> FUSE or patched WAL hooks -> NodeWalTracker
 - Term/vote use checked replacement files: write temporary file, fsync, rename and sync parent directory. `TermFile::vote` refuses a different vote in the same term and persists before updating memory. This storage is separate from replaceable WAL. [src/raft/ledger.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/ledger.cc#L1842-L1963)
 - RequestVote compares `(lastTerm,lastIndex)` lexicographically. Election adds a current-term empty entry. This addresses §5.4.2 without first requiring PostgreSQL promotion to generate a term marker. [src/raft/raft_server.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L593-L754)
 - Append verifies the predecessor through the ledger adapter; with follower sync enabled it syncs before success. The leader counts its own `durable_idx`, requires the candidate commit entry's term to equal its leadership term, then applies in order. [src/raft/raft_server.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L900-L952) [src/raft/raft_server.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1208-L1274)
-- Peer membership comes from the configured server list. No joint-consensus implementation was located in the inspected Raft/config paths; treat this as a fixed-membership review, not proof of safe online reconfiguration.
+- Membership is fixed by the configured server list. Safe online reconfiguration is absent from the inspected Raft/config paths; `needs_backup` does not exclude a member from voting. [Evidence](architecture-analysis.md#membership).
 
 ## PostgreSQL integration and visibility
 
@@ -47,13 +57,13 @@ Promotion waits for the local standby to receive and flush through the selected 
 
 Snapshot transfer installs ledger state and cooperates with a separate physical backup/restore. Compaction is constrained by applied/checkpoint state; the Raft snapshot is not simply a PostgreSQL checkpoint. Verify interrupted image installation and preservation of local vote separately. [src/raft/raft_server.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L780-L869) [src/raft/raft_server.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1310-L1385)
 
-The proxy cuts existing bridges on primary change. It does not migrate open SQL transactions or deduplicate arbitrary SQL retries. A lost commit reply remains an uncertain outcome. No request-bound SQL ReadIndex barrier was established in the inspected proxy/raft paths. [src/proxy/proxy.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/proxy/proxy.cc#L440-L457)
+The proxy cuts existing main-port bridges on primary change. It does not migrate open SQL transactions or deduplicate arbitrary SQL retries. A lost commit reply remains an uncertain outcome. No request-bound SQL ReadIndex barrier was established in the inspected proxy/raft paths. [src/proxy/proxy.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/proxy/proxy.cc#L440-L457)
 
 ## Validation and relevance
 
 The initial review was static. The subsequent commit-barrier review built PG18.7 and the C++ components: 56 component cases and the upstream three-node test in all four modes passed. Power-loss tests and complete speculative-PGDATA repair remain untested; the new report states the exact validation scope.
 
-For PGiraffe: Q1–Q10 gain a concrete comparison with an operation/payload ledger and independent current-term no-op; Q11/Q14 require page-level rejoin evidence; Q15 gains backup-plus-log installation; Q16/Q17 gain separate receipt, commitment and physical replay. Next discriminating tests: durable flags versus majority power loss; cancellation/settings bypass; checkpoint before quorum in `sync_rep`; repeated promotion without the archive; stale-primary reads; interrupted snapshot install. Protocol correctness and safe dynamic membership remain unverified.
+For PGiraffe: Q1–Q10 gain a concrete comparison with an operation/payload ledger and independent current-term no-op; Q11/Q14 require page-level rejoin evidence; Q15 gains backup-plus-log installation; Q16/Q17 gain separate receipt, commitment and physical replay. Next discriminating tests: durable flags versus majority power loss; cancellation/settings bypass; checkpoint before quorum in `sync_rep`; repeated promotion without the archive; stale-primary reads; interrupted snapshot install. Full protocol correctness remains unproven; dynamic membership is not implemented in this revision.
 
 ## Source/license boundary
 

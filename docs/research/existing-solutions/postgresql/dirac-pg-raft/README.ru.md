@@ -1,12 +1,22 @@
 # dirac/pg-raft
 
+[Бриф-досье: краткие технические ответы на все пять ключевых вопросов](analysis-brief.ru.md).
+
 [Начать здесь: что это за проект, его цель, программы и путь данных](project-overview.ru.md).
+
+[Архитектурные выводы для PGiraffe: полезные идеи, ограничения и открытые вопросы](design-takeaways.ru.md).
+
+Модели использования: [пользовательский опыт](user-experience.ru.md) и [опыт развёртывания и администрирования](admin-experience.ru.md).
+
+[План экспериментов: Figure 8, fsync / sync_rep и возврат старого primary](experiments.ru.md).
 
 **Глубокая перепроверка, 2026-12-18:** Глубокая трасса различает fsync и sync_rep barriers и прослеживает ledger install/restart с needs_backup admission. Physical restore использует in-place rsync без explicit sync в copy path; repair speculative pages и interrupted restore остаются задачами fault tests.
 
+**Перепроверка всех пяти вопросов, 2026-12-21:** [карта покрытия и оставшиеся проверки](architecture-analysis.ru.md#покрытие-пяти-analysis-questions). Уточнены клиентский failover, физический bootstrap и фиксированный состав; выполнены [шесть upstream cases и libpq-сценарий](experiments/lifecycle/README.ru.md).
+
 [Подробный архитектурный разбор](architecture-analysis.ru.md): цепочки, состояние, crash windows и ответы Q1–Q20.
 
-[Новый разбор commit barrier](commit-barrier-analysis.ru.md): полная цепочка quorum → WAL → разрешение PG, native callers PG18.7 и результаты сборки/проверок.
+[Разбор commit barrier и репликации](commit-barrier-analysis.ru.md): [короткий ответ на вопрос №1](commit-barrier-analysis.ru.md#question-1), [ответ на вопрос №5](commit-barrier-analysis.ru.md#question-5), полная цепочка quorum → WAL → разрешение PG, native callers PG18.7 и результаты сборки/проверок.
 
 [English](README.md) | Русский
 
@@ -29,7 +39,7 @@ PostgreSQL pg_wal -> FUSE или патченные WAL hooks -> NodeWalTracker
 - Term/vote записываются через проверяемый файл: временный файл, fsync, rename, sync каталога. `TermFile::vote` не разрешает другой голос в том же term и сохраняет состояние до изменения памяти. Эти данные отделены от заменяемого WAL. [src/raft/ledger.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/ledger.cc#L1842-L1963)
 - RequestVote лексикографически сравнивает `(lastTerm,lastIndex)`. При избрании добавляется пустая запись текущего term. Для §5.4.2 не требуется сначала завершить promotion PostgreSQL ради term marker. [src/raft/raft_server.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L593-L754)
 - Append проверяет предшественника через ledger adapter; при включённом follower sync сохраняет данные перед success. Лидер учитывает собственный `durable_idx`, проверяет term кандидата на commit и применяет записи по порядку. [src/raft/raft_server.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L900-L952) [src/raft/raft_server.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1208-L1274)
-- Состав берётся из настроенного списка серверов. Joint consensus в проверенных Raft/config-путях не найден; исследование относится к фиксированному составу и не удостоверяет онлайн-реконфигурацию.
+- Состав фиксирован настроенным списком серверов. Безопасной онлайн-реконфигурации в проверенных Raft/config-путях нет; `needs_backup` не исключает участника из голосования. [Обоснование](architecture-analysis.ru.md#membership).
 
 ## PostgreSQL и видимость
 
@@ -47,13 +57,13 @@ Promotion ждёт получения и flush выбранного WAL лока
 
 Snapshot transfer устанавливает ledger state совместно с отдельным физическим backup/restore. Compaction ограничен applied/checkpoint state; Raft snapshot не равен PostgreSQL checkpoint. Отдельно проверить прерванную установку и сохранение собственного vote. [src/raft/raft_server.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L780-L869) [src/raft/raft_server.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1310-L1385)
 
-Прокси обрывает существующие bridges при смене primary. Открытая транзакция не мигрирует, произвольные SQL-повторы не дедуплицируются. Потерянный commit reply оставляет неизвестный исход. Барьер SQL ReadIndex, привязанный к запросу, в проверенных proxy/raft-путях не установлен. [src/proxy/proxy.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/proxy/proxy.cc#L440-L457)
+Прокси обрывает существующие bridges основного порта при смене primary. Открытая транзакция не мигрирует, произвольные SQL-повторы не дедуплицируются. Потерянный commit reply оставляет неизвестный исход. Барьер SQL ReadIndex, привязанный к запросу, в проверенных proxy/raft-путях не установлен. [src/proxy/proxy.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/proxy/proxy.cc#L440-L457)
 
 ## Проверки и применимость
 
 Первоначальный обзор был статическим. В последующем разборе commit barrier собраны PG18.7 и C++-компоненты: прошли 56 component cases и штатный трёхузловой тест во всех четырёх режимах. Power-loss tests и полный repair speculative PGDATA не выполнены; точная область проверок указана в новом разборе.
 
-Для PGiraffe: Q1–Q10 получают сравнение с operation/payload ledger и отдельным current-term no-op; Q11/Q14 требуют доказательства repair страниц; Q15 — пример backup-plus-log installation; Q16/Q17 — разделение receipt, commitment и физического replay. Следующие различающие тесты: durable flags и потеря питания большинства; cancellation/settings bypass; checkpoint до quorum в `sync_rep`; повторные promotion без архива; чтения старого primary; прерванный snapshot install. Корректность протокола и безопасный динамический состав не удостоверены.
+Для PGiraffe: Q1–Q10 получают сравнение с operation/payload ledger и отдельным current-term no-op; Q11/Q14 требуют доказательства repair страниц; Q15 — пример backup-plus-log installation; Q16/Q17 — разделение receipt, commitment и физического replay. Следующие различающие тесты: durable flags и потеря питания большинства; cancellation/settings bypass; checkpoint до quorum в `sync_rep`; повторные promotion без архива; чтения старого primary; прерванный snapshot install. Полная корректность протокола не удостоверена; динамическая смена состава в этой ревизии не реализована.
 
 ## Доступность и лицензия
 
