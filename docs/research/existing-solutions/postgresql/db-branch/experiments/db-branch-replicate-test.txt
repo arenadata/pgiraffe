@@ -1,0 +1,1 @@
+ok  	github.com/db-branch/db-branch/internal/usecase/dbbranch	0.013s

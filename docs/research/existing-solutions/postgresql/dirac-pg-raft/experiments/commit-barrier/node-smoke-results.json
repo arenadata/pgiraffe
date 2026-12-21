@@ -1,0 +1,34 @@
+[
+  {
+    "mode": "fuse/fsync",
+    "returncode": 0,
+    "passed": true,
+    "skipped": false,
+    "log": "node-smoke-build-3.log",
+    "note": "b2 built and ran the unmodified upstream steady_state test"
+  },
+  {
+    "mode": "fuse/sync_rep",
+    "returncode": 0,
+    "passed": true,
+    "skipped": false,
+    "seconds": 26.23,
+    "log": "node-smoke-fuse-sync_rep.log"
+  },
+  {
+    "mode": "hook/fsync",
+    "returncode": 0,
+    "passed": true,
+    "skipped": false,
+    "seconds": 27.73,
+    "log": "node-smoke-hook-fsync.log"
+  },
+  {
+    "mode": "hook/sync_rep",
+    "returncode": 0,
+    "passed": true,
+    "skipped": false,
+    "seconds": 14.9,
+    "log": "node-smoke-hook-sync_rep.log"
+  }
+]

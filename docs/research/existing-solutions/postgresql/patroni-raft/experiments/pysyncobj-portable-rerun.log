@@ -1,0 +1,6 @@
+verified source 296a54db38d47d66c1d13527e98be19f291292d5 /home/gremsnoort/ARENADATA/research-cache/pgiraffe/deep-2026-12-17/dependencies/PySyncObj-git-0.3.8
+first vote [('127.0.0.1:19001', {'type': 'response_vote', 'term': 7})]
+same-process second candidate refused True
+reopened term 0
+after restart [('127.0.0.1:19002', {'type': 'response_vote', 'term': 7})]
+PASS: exact-library handler and journal reopen; no sockets, PG or process kill

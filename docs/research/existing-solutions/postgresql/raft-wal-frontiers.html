@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raft и PostgreSQL WAL: три логические модели</title>
+<!-- Adapted from work/raft-wal-frontiers.html; the original is preserved. -->
+<style>
+    #raft-wal-frontiers { color:var(--foreground); font-size:14px; }
+    #raft-wal-frontiers .models { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; }
+    #raft-wal-frontiers .models > section {
+      min-width:0;
+      box-sizing:border-box;
+      padding:20px;
+      border:1px solid color-mix(in srgb,var(--foreground) 30%,var(--background));
+      border-radius:8px;
+      background:var(--background);
+    }
+    #raft-wal-frontiers h3 { font-size:17px; font-weight:500; margin:0 0 6px; }
+    #raft-wal-frontiers .scope { font-size:12px; margin-bottom:12px; }
+    #raft-wal-frontiers svg { display:block; width:100%; overflow:visible; }
+    #raft-wal-frontiers .axis { margin-top:12px; font-size:12px; }
+    #raft-wal-frontiers .rule { margin-top:12px; font-family:ui-monospace,monospace; font-size:12px; overflow-wrap:anywhere; }
+    @media(max-width:400px) { #raft-wal-frontiers .models > section { padding:12px; } }
+
+    :root { --foreground:#172b44; --background:#ffffff; --viz-series-1:#147454; --viz-series-2:#235fba; --muted:#4e6077; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f2f5fa; color:var(--foreground); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height:1.55; }
+    #raft-wal-frontiers { max-width:1100px; margin:auto; padding:24px; }
+    h1 { font-size:clamp(24px,4vw,34px); line-height:1.2; margin:10px 0 16px; }
+    header { margin-bottom:24px; }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .eyebrow { color:var(--muted); font-size:12px; margin:0; }
+    .language { display:flex; gap:6px; }
+    button { font:inherit; border:1px solid #bbc9db; border-radius:6px; background:white; color:var(--foreground); padding:5px 12px; cursor:pointer; }
+    button[aria-pressed="true"] { background:#173d70; color:white; border-color:#173d70; }
+    button:focus-visible, a:focus-visible { outline:3px solid #b27808; outline-offset:3px; }
+    .lead { font-size:18px; font-weight:550; margin:0 0 12px; }
+    .intro, .scope, .axis, .explanation, footer { color:var(--muted); }
+    #raft-wal-frontiers .models h2 { font-size:20px; font-weight:650; line-height:1.3; margin:0 0 6px; }
+    #raft-wal-frontiers .scope { margin:4px 0 12px; font-size:13px; }
+    .plot { overflow-x:auto; padding:2px; }
+    #raft-wal-frontiers svg { min-width:760px; }
+    .explanation { margin:12px 0 0; max-width:92ch; }
+    .notes, .bridge { margin-top:24px; padding:20px; border:1px solid #c8d5e7; border-radius:8px; background:white; }
+    .notes h2, .bridge h2 { font-size:20px; line-height:1.3; margin:0 0 12px; }
+    ol { padding-left:22px; margin-bottom:0; }
+    li + li { margin-top:9px; }
+    .key { padding:14px 16px; border-left:4px solid #235fba; background:#edf3fd; font-size:17px; font-weight:650; }
+    a { color:#174f9d; text-underline-offset:3px; overflow-wrap:anywhere; }
+    .links { display:flex; flex-wrap:wrap; gap:8px 20px; margin:22px 0 12px; }
+    footer { margin-top:20px; font-size:12px; }
+    @media(max-width:600px) { #raft-wal-frontiers { padding:14px; } #raft-wal-frontiers .models > section,.notes,.bridge { padding:16px; } }
+
+    .plot-hint { display:none; color:var(--muted); font-size:12px; margin:4px 0 0; }
+    .plot:focus-visible { outline:2px solid #235fba; outline-offset:2px; }
+    @media(max-width:850px) { .plot-hint { display:block; } }
+</style>
+</head>
+<body>
+<main id="raft-wal-frontiers"><header><div class="toolbar"><p class="eyebrow" data-i18n="eyebrow">Иллюстрация к первому вопросу архитектурного анализа</p><nav class="language" aria-label="Language"><button type="button" data-lang="ru" lang="ru" aria-pressed="true">Русский</button><button type="button" data-lang="en" lang="en" aria-pressed="false">English</button></nav></div><h1 data-i18n="title">Raft и PostgreSQL WAL: три логические модели</h1><p class="lead" data-i18n="lead">Как связать принятие истории кворумом с тем, что PostgreSQL получает, сохраняет и воспроизводит?</p><p class="intro" data-i18n="intro">Схемы показывают три самостоятельные модели. Числа условны: Raft index и WAL LSN — разные координаты, одинаковая длина рисунков не означает соответствия записей один к одному.</p><noscript>Для отрисовки диаграмм и переключения языка нужен JavaScript. Пояснения к трём моделям доступны ниже.</noscript></header>
+<div class="models">
+<section><h2 data-i18n="raftTitle">Raft · последователь</h2><p class="scope" data-i18n="raftScope">Индексы записей · границы включительны</p><div class="plot" tabindex="0"><svg id="raft-frontier-figure" role="img" data-aria="raftAria" aria-label="Raft: записи 1–4 применены, 5–8 приняты и разрешены к применению, 9–12 получены, но не приняты. lastApplied 4, локальный commitIndex 8, голова 12."></svg></div><p class="plot-hint" data-i18n="diagramScroll">Схему можно прокрутить по горизонтали →</p><div class="rule">lastApplied ≤ commitIndex ≤ lastLogIndex</div><p class="explanation" data-i18n="raftNote">commitIndex — локально известная граница принятого префикса. Raft apply выполняет команды своей state machine; что это означает для PostgreSQL, определяет конкретная интеграция.</p></section>
+<section><h2 data-i18n="standbyTitle">PostgreSQL · физическая standby</h2><p class="scope" data-i18n="standbyScope">Условные WAL-записи · позиции в реальности — LSN</p><div class="plot" tabindex="0"><svg id="wal-frontier-figure" role="img" data-aria="standbyAria" aria-label="Физическая standby: первые 4 условные записи воспроизведены, остальные получены и ожидают replay. Получение, запись и flush упрощённо объединены. Raft commit-границы нет."></svg></div><p class="plot-hint" data-i18n="diagramScroll">Схему можно прокрутить по горизонтали →</p><div class="rule">replay LSN ≤ <span data-i18n="availableEnd">конец доступного WAL</span></div><p class="explanation" data-i18n="standbyNote">Получение, запись и flush здесь объединены в одну голову для сравнения моделей. В реальном PG это разные позиции. Отдельной проверки «этот WAL принят Raft-кворумом» у native replay нет.</p></section>
+<section><h2 data-i18n="primaryTitle">PostgreSQL · primary</h2><p class="scope" data-i18n="primaryScope">Исполнение SQL → изменения страниц в памяти + создание WAL</p><div class="plot" tabindex="0"><svg id="primary-frontier-figure" role="img" data-aria="primaryAria" aria-label="Primary: WAL содержит перемешанные записи трёх транзакций. COMMIT T1 на позиции 4, COMMIT T3 на позиции 10, T2 открыта. Голова на позиции 12. Единой apply-позиции нет."></svg></div><p class="plot-hint" data-i18n="diagramScroll">Схему можно прокрутить по горизонтали →</p><p class="scope" data-i18n="transactions">T1, T2, T3 — транзакции; C1, C3 — их записи SQL COMMIT. T2 ещё открыта.</p><div class="rule"><span data-i18n="primaryRule">Изменение страниц ≠ SQL COMMIT ≠ Raft commit</span></div><p class="explanation" data-i18n="primaryNote">Работающий primary исполняет SQL и создаёт WAL; отдельной позиции replay этого WAL у него нет. Write и flush не показаны. Наличие COMMIT record, видимость транзакции и ответ клиенту — разные события.</p></section>
+</div>
+<p class="axis" data-i18n="axis">Старые записи слева → новые справа. Запись страниц данных на диск не показана.</p><section class="notes"><h2 data-i18n="questionTitle">Что должна объяснить конкретная реализация?</h2><ol><li data-i18n="question1">Что именно Raft согласует: WAL-байты, SQL-команды, решения о транзакциях или управляющее состояние? Что делает apply?</li><li data-i18n="question2">Как принятый префикс Raft сопоставляется с диапазоном WAL, LSN и timeline?</li><li data-i18n="question3">Где решение Raft ограничивает действия PG: доступность WAL для standby, завершение flush или подтверждение COMMIT?</li><li data-i18n="question4">Как восстанавливается согласованное состояние, если неподтверждённый хвост уже повлиял на WAL-файлы или страницы PG?</li></ol></section>
+<section class="bridge"><h2 data-i18n="bridgeTitle">Пример связи моделей: dirac/pg-raft, режим fsync</h2><p class="key" data-i18n="bridgeKey">Ключевой приём: внешний Raft-слой управляет уже существующими точками продвижения PostgreSQL.</p><p data-i18n="bridgeStandby">Standby: несогласованный хвост остаётся в журнале демона; локальный поставщик WAL выдаёт PostgreSQL только разрешённую часть согласованной истории.</p><p data-i18n="bridgePrimary">Primary: SQL уже выполняется, но перехваченный WAL flush ждёт принятия и материализации нужного префикса. Обычный синхронный COMMIT и запись постоянного буфера PG зависят от этого flush.</p><p class="explanation" data-i18n="bridgeLimit">Это описание основного перехваченного fsync-пути. Режим sync_rep, локальные и архивные источники recovery, настройки устойчивости и repair страниц требуют отдельного разбора.</p></section>
+<nav class="links" aria-label="Related documents"><a href="analysis-questions.ru.md" data-page="analysis-questions" data-i18n="questionsLink">Четыре вопроса к каждой реализации</a><a href="dirac-pg-raft/commit-barrier-analysis.ru.md" data-page="dirac-pg-raft/commit-barrier-analysis" data-i18n="diracLink">Подробный разбор барьера Dirac</a><a href="pg-integration-boundaries.ru.md" data-page="pg-integration-boundaries" data-i18n="nativeLink">Нативные границы PostgreSQL</a></nav><footer><p data-i18n="footer">Самостоятельный HTML без внешних ресурсов. Схемы служат моделью для анализа, а не утверждением о корректности конкретного продукта.</p></footer></main>
+<script>
+    (() => {
+      const root = document.getElementById('raft-wal-frontiers');
+      let language = location.hash === '#en' ? 'en' : 'ru';
+      const messages = {
+  "ru": {
+    "title": "Raft и PostgreSQL WAL: три логические модели",
+    "eyebrow": "Иллюстрация к первому вопросу архитектурного анализа",
+    "lead": "Как связать принятие истории кворумом с тем, что PostgreSQL получает, сохраняет и воспроизводит?",
+    "intro": "Схемы показывают три самостоятельные модели. Числа условны: Raft index и WAL LSN — разные координаты, одинаковая длина рисунков не означает соответствия записей один к одному.",
+    "raftTitle": "Raft · последователь",
+    "raftScope": "Индексы записей · границы включительны",
+    "raftNote": "commitIndex — локально известная граница принятого префикса. Raft apply выполняет команды своей state machine; что это означает для PostgreSQL, определяет конкретная интеграция.",
+    "standbyTitle": "PostgreSQL · физическая standby",
+    "standbyScope": "Условные WAL-записи · позиции в реальности — LSN",
+    "standbyNote": "Получение, запись и flush здесь объединены в одну голову для сравнения моделей. В реальном PG это разные позиции. Отдельной проверки «этот WAL принят Raft-кворумом» у native replay нет.",
+    "primaryTitle": "PostgreSQL · primary",
+    "primaryScope": "Исполнение SQL → изменения страниц в памяти + создание WAL",
+    "transactions": "T1, T2, T3 — транзакции; C1, C3 — их записи SQL COMMIT. T2 ещё открыта.",
+    "primaryNote": "Работающий primary исполняет SQL и создаёт WAL; отдельной позиции replay этого WAL у него нет. Write и flush не показаны. Наличие COMMIT record, видимость транзакции и ответ клиенту — разные события.",
+    "primaryRule": "Изменение страниц ≠ SQL COMMIT ≠ Raft commit",
+    "axis": "Старые записи слева → новые справа. Запись страниц данных на диск не показана.",
+    "questionTitle": "Что должна объяснить конкретная реализация?",
+    "question1": "Что именно Raft согласует: WAL-байты, SQL-команды, решения о транзакциях или управляющее состояние? Что делает apply?",
+    "question2": "Как принятый префикс Raft сопоставляется с диапазоном WAL, LSN и timeline?",
+    "question3": "Где решение Raft ограничивает действия PG: доступность WAL для standby, завершение flush или подтверждение COMMIT?",
+    "question4": "Как восстанавливается согласованное состояние, если неподтверждённый хвост уже повлиял на WAL-файлы или страницы PG?",
+    "bridgeTitle": "Пример связи моделей: dirac/pg-raft, режим fsync",
+    "bridgeKey": "Ключевой приём: внешний Raft-слой управляет уже существующими точками продвижения PostgreSQL.",
+    "bridgeStandby": "Standby: несогласованный хвост остаётся в журнале демона; локальный поставщик WAL выдаёт PostgreSQL только разрешённую часть согласованной истории.",
+    "bridgePrimary": "Primary: SQL уже выполняется, но перехваченный WAL flush ждёт принятия и материализации нужного префикса. Обычный синхронный COMMIT и запись постоянного буфера PG зависят от этого flush.",
+    "bridgeLimit": "Это описание основного перехваченного fsync-пути. Режим sync_rep, локальные и архивные источники recovery, настройки устойчивости и repair страниц требуют отдельного разбора.",
+    "questionsLink": "Четыре вопроса к каждой реализации",
+    "diracLink": "Подробный разбор барьера Dirac",
+    "nativeLink": "Нативные границы PostgreSQL",
+    "footer": "Самостоятельный HTML без внешних ресурсов. Схемы служат моделью для анализа, а не утверждением о корректности конкретного продукта.",
+    "noscript": "Для отрисовки диаграмм и переключения языка нужен JavaScript. Пояснения к трём моделям доступны ниже.",
+    "raftAria": "Raft: записи 1–4 применены, 5–8 приняты и разрешены к применению, 9–12 получены, но не приняты. lastApplied 4, локальный commitIndex 8, голова 12.",
+    "standbyAria": "Физическая standby: первые 4 условные записи воспроизведены, остальные получены и ожидают replay. Получение, запись и flush упрощённо объединены. Raft commit-границы нет.",
+    "primaryAria": "Primary: WAL содержит перемешанные записи трёх транзакций. COMMIT T1 на позиции 4, COMMIT T3 на позиции 10, T2 открыта. Голова на позиции 12. Единой apply-позиции нет.",
+    "headRaft": "Голова = 12",
+    "headStandby": "Received · голова",
+    "applied": "Применено",
+    "allowed": "Можно apply",
+    "pending": "Ждать commit",
+    "replayPending": "Ожидает replay",
+    "noRaftBarrier": "без барьера Raft commit",
+    "headPrimary": "Insert · голова WAL",
+    "pagesDuringSQL": "Страницы меняются при SQL",
+    "noApplyPoint": "Единой apply-позиции нет",
+    "availableEnd": "конец доступного WAL",
+    "diagramScroll": "Схему можно прокрутить по горизонтали →"
+  },
+  "en": {
+    "title": "Raft and PostgreSQL WAL: three logical models",
+    "eyebrow": "Illustration for the first architectural analysis question",
+    "lead": "How does quorum commitment of history govern what PostgreSQL receives, stores and replays?",
+    "intro": "These are three separate models. Numbers are illustrative: Raft indexes and WAL LSNs are different coordinates. Equal diagram lengths do not imply a one-to-one mapping between entries.",
+    "raftTitle": "Raft · follower",
+    "raftScope": "Entry indexes · inclusive boundaries",
+    "raftNote": "commitIndex is the locally known committed-prefix boundary. Raft apply executes its state machine commands; the integration defines what that means for PostgreSQL.",
+    "standbyTitle": "PostgreSQL · physical standby",
+    "standbyScope": "Illustrative WAL records · actual positions are LSNs",
+    "standbyNote": "Receipt, write and flush are combined into one head to compare the models. They are separate positions in actual PG. Native replay has no separate check that Raft has committed this WAL.",
+    "primaryTitle": "PostgreSQL · primary",
+    "primaryScope": "SQL execution → in-memory page changes + WAL generation",
+    "transactions": "T1, T2, T3 are transactions; C1 and C3 are their SQL COMMIT records. T2 remains open.",
+    "primaryNote": "A running primary executes SQL and generates WAL; it has no separate replay position for that WAL. Write and flush are omitted. A COMMIT record, transaction visibility and client acknowledgement are distinct events.",
+    "primaryRule": "Page modification ≠ SQL COMMIT ≠ Raft commit",
+    "axis": "Older records on the left → newer on the right. Data-page writes to disk are omitted.",
+    "questionTitle": "What must each implementation explain?",
+    "question1": "What does Raft agree on: WAL bytes, SQL commands, transaction decisions or control state? What does apply do?",
+    "question2": "How does the Raft-committed prefix map to WAL ranges, LSNs and timelines?",
+    "question3": "Where does the Raft decision constrain PG: WAL availability to a standby, flush completion or COMMIT acknowledgement?",
+    "question4": "How is consistent state restored when an uncommitted suffix has already affected WAL files or PG pages?",
+    "bridgeTitle": "One integration example: dirac/pg-raft, fsync mode",
+    "bridgeKey": "The key technique: the external Raft layer controls PostgreSQL's existing progress points.",
+    "bridgeStandby": "Standby: the uncommitted suffix stays in the daemon log; a local WAL provider serves PostgreSQL only the permitted part of the committed history.",
+    "bridgePrimary": "Primary: SQL is already executing, but intercepted WAL flush waits for commitment and materialization of the required prefix. Ordinary synchronous COMMIT and permanent-buffer writes in PG depend on that flush.",
+    "bridgeLimit": "This describes the main intercepted fsync path. The sync_rep mode, local/archive recovery sources, durability settings and page repair need separate analysis.",
+    "questionsLink": "Four questions for each implementation",
+    "diracLink": "Detailed Dirac barrier analysis",
+    "nativeLink": "Native PostgreSQL boundaries",
+    "footer": "Standalone HTML with no external resources. These diagrams support analysis; they do not establish product correctness.",
+    "noscript": "JavaScript is required to draw the diagrams and switch language. The explanations of all three models remain available below.",
+    "raftAria": "Raft: entries 1–4 applied, 5–8 committed and permitted to apply, 9–12 received but not committed. lastApplied 4, local commitIndex 8, head 12.",
+    "standbyAria": "Physical standby: the first 4 illustrative records are replayed; the rest have arrived and await replay. Receipt, write and flush are combined. No Raft commit boundary.",
+    "primaryAria": "Primary: WAL interleaves three transactions. COMMIT T1 at 4, COMMIT T3 at 10, T2 open. Head at 12. No single apply position.",
+    "headRaft": "Head = 12",
+    "headStandby": "Received · head",
+    "applied": "Applied",
+    "allowed": "May apply",
+    "pending": "Await commit",
+    "replayPending": "Awaiting replay",
+    "noRaftBarrier": "no Raft commit barrier",
+    "headPrimary": "Insert · WAL head",
+    "pagesDuringSQL": "Pages change during SQL",
+    "noApplyPoint": "No single apply position",
+    "availableEnd": "end of available WAL",
+    "diagramScroll": "Scroll the diagram horizontally →"
+  }
+};
+      const t = key => messages[language][key];
+      const ns = 'http://www.w3.org/2000/svg';
+      function draw(svg, raft) {
+        const w = svg.getBoundingClientRect().width;
+        if (!w) return;
+        svg.replaceChildren();
+        svg.setAttribute('viewBox', `0 0 ${w} 230`);
+        svg.setAttribute('height', '230');
+        const left = 5, right = w - 5, step = (right-left)/12;
+        const x = n => left + n * step;
+        const c1 = 'var(--viz-series-1)', c2 = 'var(--viz-series-2)';
+        const fg = 'var(--foreground)';
+        function el(tag, attrs, value) {
+          const n = document.createElementNS(ns, tag);
+          for (const [k,v] of Object.entries(attrs)) n.setAttribute(k,v);
+          if (value !== undefined) n.textContent = value;
+          svg.appendChild(n);
+          return n;
+        }
+        function text(px, py, value, anchor='middle', size=12) {
+          el('text', {x:px,y:py,'text-anchor':anchor,fill:fg,'font-size':size,'font-family':'system-ui,sans-serif'},value);
+        }
+        function marker(n,y,label,color) {
+          const px=x(n)-1;
+          text(n===4 && w<360 ? left : px,y,label,n===4 && w<360 ? 'start' : 'end',13);
+          el('line',{x1:px,y1:y+6,x2:px,y2:147,stroke:color,'stroke-width':1.4,'stroke-dasharray':'3 3'});
+          el('circle',{cx:px,cy:147,r:3.5,fill:color});
+        }
+        for(let i=1;i<=12;i++) {
+          const color = i<=4 ? c1 : (raft && i>8 ? 'var(--foreground)' : c2);
+          const proportion = raft && i>8 ? '10%' : '27%';
+          el('rect',{x:x(i-1)+1,y:104,width:step-2,height:38,rx:3,
+            fill:`color-mix(in srgb, ${color} ${proportion}, var(--background))`});
+          text(x(i-.5),128,String(i));
+        }
+        marker(4,20,raft?'lastApplied = 4':'Replay',c1);
+        if(raft) marker(8,50,'commitIndex = 8',c2);
+        marker(12,80,raft?t('headRaft'):t('headStandby'),fg);
+        function region(a,b,line1,line2,color) {
+          el('line',{x1:x(a)+2,y1:165,x2:x(b)-2,y2:165,stroke:color,'stroke-width':3});
+          text((x(a)+x(b))/2,187,line1);
+          text((x(a)+x(b))/2,206,line2);
+        }
+        region(0,4,raft?t('applied'):'Replayed','1…4',c1);
+        if(raft) {
+          region(4,8,t('allowed'),'5…8',c2);
+          region(8,12,t('pending'),'9…12',fg);
+        } else {
+          region(4,12,t('replayPending'),t('noRaftBarrier'),c2);
+        }
+      }
+      function drawPrimary(svg) {
+        const w = svg.getBoundingClientRect().width;
+        if (!w) return;
+        svg.replaceChildren();
+        svg.setAttribute('viewBox', `0 0 ${w} 230`);
+        svg.setAttribute('height', '230');
+        const left=5, step=(w-10)/12;
+        const x=n=>left+n*step;
+        const fg='var(--foreground)', c1='var(--viz-series-1)', c2='var(--viz-series-2)';
+        const tx=['T1','T2','T1','C1','T2','T3','T2','T3','T2','C3','T2','T2'];
+        function el(tag, attrs, value) {
+          const n=document.createElementNS(ns,tag);
+          for(const [k,v] of Object.entries(attrs)) n.setAttribute(k,v);
+          if(value!==undefined) n.textContent=value;
+          svg.appendChild(n);
+        }
+        function text(px,py,value,anchor='middle',size=12) {
+          el('text',{x:px,y:py,'text-anchor':anchor,fill:fg,'font-size':size,'font-family':'system-ui,sans-serif'},value);
+        }
+        function marker(n,y,label,color) {
+          const px=x(n)-1;
+          text(n===4 && w<360 ? left : px,y,label,n===4 && w<360 ? 'start' : 'end',13);
+          el('line',{x1:px,y1:y+6,x2:px,y2:147,stroke:color,'stroke-width':1.4,'stroke-dasharray':'3 3'});
+          el('circle',{cx:px,cy:147,r:3.5,fill:color});
+        }
+        for(let i=1;i<=12;i++) {
+          const isCommit=tx[i-1].startsWith('C');
+          el('rect',{x:x(i-1)+1,y:104,width:step-2,height:38,rx:3,
+            fill:`color-mix(in srgb, ${isCommit?c2:c1} 27%, var(--background))`});
+          text(x(i-.5),118,String(i),'middle',11);
+          text(x(i-.5),134,tx[i-1]);
+        }
+        marker(4,20,'SQL COMMIT T1',c2);
+        marker(10,50,'SQL COMMIT T3',c2);
+        marker(12,80,t('headPrimary'),fg);
+        el('line',{x1:x(0)+2,y1:165,x2:x(12)-2,y2:165,stroke:c1,'stroke-width':3});
+        text(w/2,187,t('pagesDuringSQL'));
+        text(w/2,206,t('noApplyPoint'));
+      }
+      const raft = root.querySelector('#raft-frontier-figure');
+      const wal = root.querySelector('#wal-frontier-figure');
+      const primary = root.querySelector('#primary-frontier-figure');
+      const redraw = () => { draw(raft,true); draw(wal,false); drawPrimary(primary); };
+      function setLanguage(next) {
+        language = next;
+        document.documentElement.lang = next;
+        document.title = t('title');
+        root.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
+        root.querySelectorAll('[data-aria]').forEach(n => { n.setAttribute('aria-label', t(n.dataset.aria)); });
+        root.querySelectorAll('[data-page]').forEach(n => { n.href = n.dataset.page + (next === 'ru' ? '.ru' : '') + '.md'; });
+        root.querySelectorAll('[data-lang]').forEach(n => { n.setAttribute('aria-pressed', String(n.dataset.lang === next)); });
+        redraw();
+      }
+      root.querySelectorAll('[data-lang]').forEach(n => n.addEventListener('click', () => { location.hash = n.dataset.lang; }));
+      window.addEventListener('hashchange', () => setLanguage(location.hash === '#en' ? 'en' : 'ru'));
+      new ResizeObserver(redraw).observe(root);
+      setLanguage(language);
+    })();
+
+</script>
+</body>
+</html>

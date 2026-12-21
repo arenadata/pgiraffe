@@ -1,0 +1,4 @@
+PASS: actual spread_update accepts truthy rejecting HTTP response
+PASS control: leader DAO called once; follower advances log without DAO
+PASS: actual commit advances progress before injected DAO failure
+Boundary: AST-extracted upstream methods with fake transport/DAO; no Flask/PG cluster or real network

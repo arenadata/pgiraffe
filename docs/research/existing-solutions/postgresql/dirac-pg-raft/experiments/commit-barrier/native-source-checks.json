@@ -1,0 +1,27 @@
+[
+  {
+    "path": "src/backend/access/transam/xact.c",
+    "sha256": "a7eb54935fd346de3d0f0a3abce7696ae2d822c6863aa134eb784517bfe5dc30",
+    "matches_tarball": true
+  },
+  {
+    "path": "src/backend/access/transam/xlog.c",
+    "sha256": "7e928489c0ef7287f587310726a845cd2f3aa2e303b0fa5ccfce9d1cf63b3719",
+    "matches_tarball": true
+  },
+  {
+    "path": "src/backend/access/transam/xlogrecovery.c",
+    "sha256": "e2c5a3ef3b14247f6b45da87a9ec787a1f4fce6369ab851b61aa9a3c2849883b",
+    "matches_tarball": true
+  },
+  {
+    "path": "src/backend/replication/syncrep.c",
+    "sha256": "ecf3c6bbc44ca69943aad0a16ec9f7eff17b86c8eed635fc5f1bd489e4780493",
+    "matches_tarball": true
+  },
+  {
+    "path": "src/backend/storage/buffer/bufmgr.c",
+    "sha256": "a7550345df5f71929cef547f1d9b9f6eb226cb34677a35140e87c63516d81c4e",
+    "matches_tarball": true
+  }
+]

@@ -1,0 +1,11 @@
+=== RUN   TestPGiraffeVoteForgottenOnReopen
+    pgiraffe_boundary_test.go:21: Observed same storage identity vote A then reopened vote B in term 7; no server or PostgreSQL started
+--- PASS: TestPGiraffeVoteForgottenOnReopen (0.00s)
+=== RUN   TestPGiraffeEmptyAppendCommitsUnmatchedTail
+    pgiraffe_boundary_test.go:30: Empty request matched only index1 but committed/queued local term3 index2
+--- PASS: TestPGiraffeEmptyAppendCommitsUnmatchedTail (0.00s)
+=== RUN   TestPGiraffeConflictSuffixReturnsAfterReopen
+    pgiraffe_boundary_test.go:39: Live log replaces term1/index2, but restart loads duplicate old/new index2 from append-only WAL
+--- PASS: TestPGiraffeConflictSuffixReturnsAfterReopen (0.01s)
+PASS
+ok  	github.com/GeryonProxy/geryon/internal/raft	0.014s

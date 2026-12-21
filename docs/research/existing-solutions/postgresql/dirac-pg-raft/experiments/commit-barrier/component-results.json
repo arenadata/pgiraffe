@@ -1,0 +1,42 @@
+[
+  {
+    "test": "ledger_test",
+    "returncode": 0,
+    "cases": 23,
+    "seconds": 1.32,
+    "success_marker": true,
+    "log": "ledger_test.log"
+  },
+  {
+    "test": "raft_ensemble_rematerialize_test",
+    "returncode": 0,
+    "cases": 1,
+    "seconds": 24.32,
+    "success_marker": true,
+    "log": "raft_ensemble_rematerialize_test.log"
+  },
+  {
+    "test": "node_wal_tracker_test",
+    "returncode": 0,
+    "cases": 7,
+    "seconds": 68.47,
+    "success_marker": true,
+    "log": "node_wal_tracker_test.log"
+  },
+  {
+    "test": "wal_rebuild_test",
+    "returncode": 0,
+    "cases": 5,
+    "seconds": 0.62,
+    "success_marker": true,
+    "log": "wal_rebuild_test.log"
+  },
+  {
+    "test": "wal_fuse_ops_test",
+    "returncode": 0,
+    "cases": 20,
+    "seconds": 0.06,
+    "success_marker": true,
+    "log": "wal_fuse_ops_test.log"
+  }
+]

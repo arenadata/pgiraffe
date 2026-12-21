@@ -1,0 +1,4 @@
+=== RUN   TestAppendReopenServesFrame
+--- PASS: TestAppendReopenServesFrame (0.01s)
+PASS
+ok  safekeeper/src/wal 0.014s

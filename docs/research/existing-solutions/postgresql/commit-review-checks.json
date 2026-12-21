@@ -1,0 +1,754 @@
+{
+  "checked_at_utc": "2026-12-18T06:35:54.444743+00:00",
+  "scope": "Pre-commit corpus consistency, pinned source identity/path/range and bilingual citation checks; targeted Dirac correction and isolated harness reruns; not a full semantic source audit or distributed safety proof",
+  "status": "passed_with_explicit_historical_reference_limits",
+  "delta_file_count": 276,
+  "delta_size_bytes_without_this_report": 4448196,
+  "counts": {
+    "deep_pairs": 39,
+    "deep_markdown_files": 78,
+    "extra_markdown_files": 6,
+    "all_markdown_files": 232,
+    "all_bilingual_pairs": 116,
+    "checkout_records": 59,
+    "clean_checkouts": 59,
+    "source_link_occurrences": 2178,
+    "unique_source_links": 790,
+    "local_targets": 1566,
+    "errors": 0,
+    "reference_style_candidates": 0,
+    "resolved_reference_style_links": 0,
+    "local_anchor_checks": 82,
+    "anchor_candidates": 0,
+    "deep_q_files_checked": 78,
+    "deep_q_files_complete": 78,
+    "unique_unverified_remote_source_links": 12,
+    "unique_verified_source_links": 778,
+    "external_parity_pairs": 116,
+    "external_parity_failures": 0,
+    "dossiers": 58,
+    "boundary_dossiers": 19,
+    "repository_local_file_links_checked": 1947,
+    "json_files_parsed": 12,
+    "unique_json_source_links": 782,
+    "json_source_link_errors": 0,
+    "python_scripts_parsed": 4
+  },
+  "pdf": {
+    "path": "raft.pdf",
+    "sha256": "5a5c679b6a7c88007faeff8c3eef19a77e9e5caa8bd7390922584fe8ecf0ce1f",
+    "matches_expected": true
+  },
+  "checkouts": [
+    {
+      "repo": "dirac/pg-raft",
+      "sha": "c7e4fd01ad32cf56181e77d43352d74adfb33aef",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "xinrongpeng14-web/shardpg",
+      "sha": "4f4e5453497d6eed1a7fa5944cda488f1e6429fa",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "jianshangquan/quan-postgres-db",
+      "sha": "f407e6d251485ec7462f9e3d471e1ff4a4301ac4",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "ssudarshaniitb/protectdb",
+      "sha": "ab4f19d541955bc98aa0a7e36d20948d4ea32bc7",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "MasahikoSawada/pg_raft",
+      "sha": "320d2cb89a5a971ed2b3f9430b16a5ed20344da1",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "pgElephant/pgraft",
+      "sha": "bc816afee21018a6836356fcc8d2cbf44753be54",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "justusepostgres/pg_broker",
+      "sha": "ea01126292720fd5376f5f1e67f2547c74613f37",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "ArturMarekNowak/RaftWithPostgresAsStore",
+      "sha": "15c76f2c51959d05bceaa641acccdbff7d26c2b2",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "aravindgopall/libraft",
+      "sha": "ac6776a17aa87c7f7f2701af99972ff08cc28dea",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "tarunannapareddy/raft-postgres-wrapper",
+      "sha": "3977d25f93559bf5e33a0ff994dfed72670bda93",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "hyperiondb/hyperiondb",
+      "sha": "e19a55a1a0aa52dbe52fcc5c6bf8438403403f77",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "dreamoutbox/postgresql-raft-extension",
+      "sha": "0e0731eabe2f772bdf086367491f5bf04bccf6d2",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "electricapp/pgbattery",
+      "sha": "d1b5e629ffa6bd7f9dbbaf99f39589116f4d62b4",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "seraphico/pg-ha",
+      "sha": "368404b7d5996dff08e3557ea38365f214c86d17",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "dreamoutbox/pgvisor",
+      "sha": "7e335d2629ff40e967c26350bab9c906e88c2ac5",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "ophymx/pg-agent-rs",
+      "sha": "5e5a1d1c9bea187f91e8522b228997b95d6b4ea2",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "patroni/patroni",
+      "sha": "b6d00ee4d6740bdb89f6dfd96b0d70a5268b6cab",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "sorintlab/stolon",
+      "sha": "bcea7a7548d5e2af95025cefbfd526f98c15b5e6",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "vontikov/pgcluster",
+      "sha": "86e4b03ab94c66b3d8e9a1d31d7f6ff8a4d3f6c5",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "pgdogdev/pgdog",
+      "sha": "0c361f79a14f68550fd644341da18c0fd7af7827",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "pgdogdev/helm-ee",
+      "sha": "75bf119b05bef5407abf866faacc634ec22cb50a",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "db-branch/db-branch",
+      "sha": "227b2b86c4fc4cd9f28e847ee77679545afd8fe5",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "extio1/pg_leader",
+      "sha": "14a3e656552ec48bc07114a9d5280ba22d8e4756",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "rs-alireza/shahrah",
+      "sha": "ac057a6c7bf45395f33e74ff47d61486bd03ddfb",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "VALKV-LABS/pgcluster",
+      "sha": "6941cb7045f6b723d7f8a2e9a4d80bb5df13c798",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "3ilib0ba/PgFacade",
+      "sha": "e1d2e7da1e37531943eef26e310211985c7bd03d",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "euforia/sql-raft",
+      "sha": "bb4ab091b98eaccbfa1677107f1822a6062183ae",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "GeryonProxy/geryon",
+      "sha": "b789fa81a9f316b2398701a32925ed1ea27e0356",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "dgudgh/ClusterGuard-HA",
+      "sha": "0151614b86c69ba4af2605a7ebb3fb25d121251c",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "howlerops/orochi-db",
+      "sha": "38f0228648b344829ce62b0a27286fe1067d66f2",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "pgElephant/ram",
+      "sha": "be10315f3dd94f5492a26c596787b36d1410c2f6",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "antioff/pgraft",
+      "sha": "5f0f24a59399d815e137793f6a1b27564d1d22d2",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "sealdb/metatroni",
+      "sha": "46b39a64a23dff843337632d52b87d3cbc078d88",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "jcfdeb/negroni",
+      "sha": "24bbeee7a2fa5b99cc44dafcb6b3065f2d4946dc",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "pgElephant/pgControlPlane",
+      "sha": "d2fa9e549c26bffffd86b66b9dc6fa3aa56a53d7",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "pgElephant/rale",
+      "sha": "ca08d06723dd29614f4cf589641339dc35f7af32",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "orioledb/orioledb",
+      "sha": "a9c794eb2e9a9dad11af52807b7fead8d3dea14e",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "omnigres/omnigres",
+      "sha": "4f03ed48fdee1f4c7b9bccccf20a643cdae1f371",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "szuwgh/pgex",
+      "sha": "c9c82776194da0b2db028e448f48c1c91734fd0f",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "Vern-AllWorks-LLC/alohadb",
+      "sha": "8d19750889d8269bbeefa65627479d676b5ff115",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "evansuslovich/pg-ha-orchestrator",
+      "sha": "dd8e34518f24e116d291629c0c5443262bb8a4c0",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "multigres/multigres",
+      "sha": "9d4119805b83ca98ad7128441293a1366c312ce9",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "gengruizhang/cabinet",
+      "sha": "adc4bfea9b120b11f787dd05ae6fe7c35de0113e",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "CyanPandas/ShardPG",
+      "sha": "5cfe861ea7a751d7dad9a84ca1031fbe5c7e71a3",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "decodeRing-core/dcdr",
+      "sha": "381087fb1a07cf86877056cd586409d8e79d5c8e",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "JarvusInnovations/lapidus",
+      "sha": "8140a6ca7d2ab46b97523726425093165a9f9435",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "psqlmaster/gorgona",
+      "sha": "2f7b6d5815b0afbf075ebdaff62d43d3df6cb7bd",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "hanzoai/sql",
+      "sha": "ad40d55ca2242662b5806707aa8ba19845da210c",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "WeAreFarmGeek/diplomat",
+      "sha": "313f94ff2582c7eb161e2aa775182db10ad14285",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "qigao/turbodb",
+      "sha": "7b9e747b04c52f54c7305245b47a891a2909be07",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "X3no21/SRAFT",
+      "sha": "b06f74bdab0a3a9d6616e1bd26a020a5113490a0",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "mageirakos/vec-h",
+      "sha": "a6b62a0e502d11301634ae4b22788db75057a442",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "wienerlabs/cauchy",
+      "sha": "31fea86987c43d23066e3828a7e1dae9f18509a7",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "neondatabase/neon",
+      "sha": "fa504217c61bbcaf5c512d75830564541f917f8f",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "polardb/PolarDB-for-PostgreSQL",
+      "sha": "92b47e57851bb29b58d3b5afb6c44751588122be",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "armantarkhanian/pg-raft",
+      "sha": "270dcdbe8700f88c6fe090575a91e227b8ceb56d",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "canonical/postgresql-watcher-operator",
+      "sha": "8f8ae2dcaa91e8769b8c8b06ff6b0754110067b6",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "Rishabhdewang/raftlab-nestjs-sequelize-pg",
+      "sha": "4ea829e9b1bdf2e0efaee0bdb07f0f1bbcef9919",
+      "matches_manifest": true,
+      "clean": true
+    },
+    {
+      "repo": "turtacn/mha4rdb",
+      "sha": "db44683bb6e940b1b6733c92151480d00c4c743c",
+      "matches_manifest": true,
+      "clean": true
+    }
+  ],
+  "registry_agreement": {
+    "manifest_projects": 58,
+    "coverage": true,
+    "architecture_recheck": true,
+    "quality_review": true
+  },
+  "runtime_reruns": [
+    {
+      "name": "wrapper",
+      "correct_source": true,
+      "returncode": 0,
+      "passed": true,
+      "stdout": "PASS: actual spread_update accepts truthy rejecting HTTP response\nPASS control: leader DAO called once; follower advances log without DAO\nPASS: actual commit advances progress before injected DAO failure\nBoundary: AST-extracted upstream methods with fake transport/DAO; no Flask/PG cluster or real network\n",
+      "stderr": ""
+    },
+    {
+      "name": "wrapper",
+      "correct_source": false,
+      "returncode": 2,
+      "passed": true,
+      "stdout": "",
+      "stderr": "usage: wrapper_harness.py [-h] --source SOURCE\nwrapper_harness.py: error: node.py is missing or does not match the pinned source hash\n"
+    },
+    {
+      "name": "gfm",
+      "correct_source": true,
+      "returncode": 0,
+      "passed": true,
+      "stdout": "mock systemctl returncode=1: role=STANDBY fenced=True; no real service invoked\n",
+      "stderr": ""
+    },
+    {
+      "name": "gfm",
+      "correct_source": false,
+      "returncode": 2,
+      "passed": true,
+      "stdout": "",
+      "stderr": "usage: gfm_stop_failure.py [-h] --source SOURCE\ngfm_stop_failure.py: error: gfm.py is missing or does not match the pinned source hash\n"
+    },
+    {
+      "name": "etcd Ready/Advance",
+      "toolchain": "go1.26.2",
+      "returncode": 0,
+      "stdout": "captured Ready entries=1; deliberately skip Advance as adapter persistence-failure path\nPASS: no Ready redelivery before Advance\nPASS control: subsequent Ready after Advance\n",
+      "stderr": "raft2026/12/18 09:31:45 INFO: 1 switched to configuration voters=()\nraft2026/12/18 09:31:45 INFO: 1 became follower at term 0\nraft2026/12/18 09:31:45 INFO: newRaft 1 [peers: [], term: 0, commit: 0, applied: 0, lastindex: 0, lastterm: 0]\nraft2026/12/18 09:31:45 INFO: 1 became follower at term 1\nraft2026/12/18 09:31:45 INFO: 1 switched to configuration voters=(1)\nraft2026/12/18 09:31:45 WARN: 1 cannot campaign at term 1 since there are still pending configuration changes to apply\nraft2026/12/18 09:31:45 WARN: 1 cannot campaign at term 1 since there are still pending configuration changes to apply\nraft2026/12/18 09:31:45 INFO: 1 is starting a new election at term 1\nraft2026/12/18 09:31:45 INFO: 1 became candidate at term 2\n",
+      "passed": true
+    }
+  ],
+  "explicit_packaging_fix": "Include pgelephant-pgraft/experiments/go.mod explicitly: broad *.mod* ignore rule hid it.",
+  "historical_reference_limits": {
+    "unverified_pinned_readme_urls": [
+      "https://github.com/Pranav2612000/distributed-postgres-POC/blob/e8c3029b7387df6afde474937d0b780c1fd66761/README.md",
+      "https://github.com/alex-dukhno/isomorphicdb/blob/32e657a9f6ebc8551f7fbaca83292c4b92f44a96/README.md",
+      "https://github.com/angarabase/angarabase/blob/68ba0cd5fad5a6d4ca87ec1c4ad87d106d26f1c0/README.md",
+      "https://github.com/falcondb-lab/falcondb/blob/f4ebe8091ec83f6d705083b675dcafa1eb8f0827/README.md",
+      "https://github.com/gentialiaj411/trans-db/blob/52ad9237396ec22d3e491f0a70738ec2de2a045c/README.md",
+      "https://github.com/jeckscolari/elefantdb/blob/3981249a8cf866eb0eeab4a3829f4e10eed74e02/README.md",
+      "https://github.com/mirkobrombin/go-elephant/blob/5fecee63ebbe3343dd52d1235dc4757f8c1135aa/README.md",
+      "https://github.com/poyrazK/cloudSQL/blob/d9dc734a663cca3a925470269f46d164c8a5f006/README.md",
+      "https://github.com/tamnd/rupg/blob/2d7f17d20309c16a14340d2dcf87d12a92d2f6be/README.md",
+      "https://github.com/vijyant145/avgres/blob/13e640a3b73154ed8ac9e8bae151f02f28bc740e/README.md",
+      "https://github.com/vul-os/basin/blob/1d5fa7e68a8a817ee1e87ef0385a55c1c4018bdf/README.md",
+      "https://github.com/zoid-archive/fakegres/blob/03f49b25e87e530e040247c241419ec3b7e19099/README.md"
+    ],
+    "mutable_raw_urls": [
+      "https://raw.githubusercontent.com/csudata/PolarDB-for-PostgreSQL.old/master/doc/polardb/ha_paxos.md"
+    ]
+  },
+  "earlier_reports": "Earlier audit counts, source checks and after_sha256 values describe their own timestamped snapshots, not the current corpus after subsequent edits.",
+  "parser_limits": [
+    "Inline Markdown targets without nested literal parentheses; percent-encoded paths supported.",
+    "Reference-style full/collapsed links resolved; shortcut references checked only for defined identifiers.",
+    "Code fences excluded for heading/reference/anchor checks; raw source URL scan intentionally also records citations in code.",
+    "Local Markdown anchors approximated using Unicode GitHub heading slugs plus explicit HTML id/name; candidate failures need manual check.",
+    "No remote URL fetch; 12 unique pinned README discovery references outside registry remain unverified, not asserted broken.",
+    "Unresolved adjacent numeric evidence markers are literal prose under CommonMark, not hyperlinks; direct links live in their numbered evidence lists.",
+    "External URL reachability, URL fragments on remote web pages and semantic citation support are outside this formal pass."
+  ],
+  "errors": [],
+  "reviewed_file_sha256": {
+    "docs/research/README.md": "5d263a55dc52fbfcc5aa3d31b95070aa7998c099b59be8d41ec8f79f5d4b48e6",
+    "docs/research/README.ru.md": "392ffd4f914054b2c8318431aea9056faeb67463f34d0fbf2c04e242ca9550ee",
+    "docs/research/existing-solutions/postgresql/README.md": "73c2b048758aefd20dcb98d9f8315f60b08ecd7aad33e9133595eb7302e45aa1",
+    "docs/research/existing-solutions/postgresql/README.ru.md": "2ecd9e4af4594913274d823c580af494096cdb55fdf8c51f6581a00d1e128c15",
+    "docs/research/existing-solutions/postgresql/alohadb/README.md": "500fa5d7d54095e1dfcb7b489c5e7e46e5a4b6260e582d11ab68c8c66cf817e3",
+    "docs/research/existing-solutions/postgresql/alohadb/README.ru.md": "d43a52030f3875c83ad600b2e5cdd0e17789fb31fe3df6877726497ab3b95b3b",
+    "docs/research/existing-solutions/postgresql/alohadb/architecture-analysis.md": "813f2278f7354ee23db09a7e3cf8faadee08a4870ca3d6e27c556896a780ec5b",
+    "docs/research/existing-solutions/postgresql/alohadb/architecture-analysis.ru.md": "960ac3f8ad686be9ec46c591e3148d3925f7d4a1bf079a0efc5bc14d6cb1d1a1",
+    "docs/research/existing-solutions/postgresql/antioff-pgraft/README.md": "c2aa2a0801c6b76ba3c43724ee68449f5e3d5aba1a0a5c365f796df32f1b8f79",
+    "docs/research/existing-solutions/postgresql/antioff-pgraft/README.ru.md": "3ff4663337c5d2eee818345e3a3582240a5212800d8f1070e1b5fe33e6539990",
+    "docs/research/existing-solutions/postgresql/antioff-pgraft/architecture-analysis.md": "e7f91a01436db7382b5aab470b9eeff81621fd596012cd8ed760db0b27d7c65f",
+    "docs/research/existing-solutions/postgresql/antioff-pgraft/architecture-analysis.ru.md": "db61f78d851e379be8bba90f22ccf4f3af947bdf8a4a10e1bd3a976e57f0dfe4",
+    "docs/research/existing-solutions/postgresql/architecture-comparison.md": "ae90cb6a1bdac8c9a1743c756c155a9c847e1ac718a4b37f116b3df467282587",
+    "docs/research/existing-solutions/postgresql/architecture-comparison.ru.md": "6a3e016ab58d1977ae9bce4da725d79297b601284958d49c4b27600521a3914e",
+    "docs/research/existing-solutions/postgresql/architecture-recheck-checks.json": "bd097197d31e04e06ed4093bece5850e6d0baaf5fb650c3a59ab4cc1a297b611",
+    "docs/research/existing-solutions/postgresql/architecture-recheck-matrix.md": "2f3be0604b7a7093465384831cd323944c9e39271fb6fec09f457dc80cf3773b",
+    "docs/research/existing-solutions/postgresql/architecture-recheck-matrix.ru.md": "6ed90f32ed844775c2e3b559fc33a486210d257fea3ac304d2c2905147989914",
+    "docs/research/existing-solutions/postgresql/architecture-recheck.json": "21cea8b7a40187c4fa0a52b710057111a3476bae6a2c6ad9b1e30987aa0af943",
+    "docs/research/existing-solutions/postgresql/architecture-recheck.md": "a9e8f73001a2cf4dc7a7714138e9c3ea181fd024e2e4eb8d84fa5132e50fe011",
+    "docs/research/existing-solutions/postgresql/architecture-recheck.ru.md": "8ad87bcaeedb9f3d11ac9e8a5411c123a11711a42b6bf8d847f6a0a053c80390",
+    "docs/research/existing-solutions/postgresql/cabinet/README.md": "e26367e34df9c78183826fd2c0e2d8721b2af53a529ce3ea490c7801fa551320",
+    "docs/research/existing-solutions/postgresql/cabinet/README.ru.md": "3911f662e665639b601d1a445b4882f164ec2061f128865f33d7a60aa6ea656e",
+    "docs/research/existing-solutions/postgresql/canonical-watcher/README.md": "8c25e4f36d2a9c6bdab93c93f8b28f9024d841d37f735510cc26278bf9741be3",
+    "docs/research/existing-solutions/postgresql/canonical-watcher/README.ru.md": "d012e40dc2fdf352a302618a698930ebccc0a35b46f8e2a689faf3661b7192a8",
+    "docs/research/existing-solutions/postgresql/cauchy/README.md": "ea10096714ec4ac356183e42b5084485e67664a83a8ca2a895c5e1ef9d110a4d",
+    "docs/research/existing-solutions/postgresql/cauchy/README.ru.md": "b08cd24e67d3c8f48671af8e2d86ad1913273059153d78538d0f24411fcf4dcf",
+    "docs/research/existing-solutions/postgresql/closed-implementation-boundaries.md": "e87f3acc53b158fde7747cb69329651dea738dc805cd7007ce4c9b70137c49d0",
+    "docs/research/existing-solutions/postgresql/closed-implementation-boundaries.ru.md": "bc65027faa3ab0ff28b2b3f954573d77466ad670e2721172f1ee9d8b0e88601b",
+    "docs/research/existing-solutions/postgresql/clusterguard-ha/README.md": "15608af34235a12153e6d2f03a080877f58c95266d6f1368dc380b86e9519281",
+    "docs/research/existing-solutions/postgresql/clusterguard-ha/README.ru.md": "ba086160d83e691241519e8a842d07213b1ca078bc3b3f339abe548a23d498b0",
+    "docs/research/existing-solutions/postgresql/clusterguard-ha/architecture-analysis.md": "ea3b821cc62b08f01677c26e1b51f932568b1b137859ddbf4e50cae19f790f94",
+    "docs/research/existing-solutions/postgresql/clusterguard-ha/architecture-analysis.ru.md": "a137db0142c53a0bbbb8be369f0a2a6c24b583ec0d21dd67fa437ca5e0fdc00d",
+    "docs/research/existing-solutions/postgresql/clusterguard-ha/clusterguard-auth-test.log": "1897579125c7c40830d34f9c26a25d13603894a8f9aa71d0406a67a38b6ac4d9",
+    "docs/research/existing-solutions/postgresql/clusterguard-ha/clusterguard-pg-orchestration.log": "53b6c7e4d8a64502bf3d62b5c262cd56293232034581feabb795801324221d13",
+    "docs/research/existing-solutions/postgresql/clusterguard-ha/clusterguard-recovery-membership.log": "4bdb644e528cf0e64f38f9226fd808b4ba6c5dc1229a8995411aa6763e4ebbbb",
+    "docs/research/existing-solutions/postgresql/commit-review.md": "5b55ca8db976643e97de12d43a96b8fc9617947b3ff568d870e8df90ceedd3b7",
+    "docs/research/existing-solutions/postgresql/commit-review.ru.md": "33062823bb15236bae8898e45e3128062f79d3c1a94a5644e7488726d1b0d8d9",
+    "docs/research/existing-solutions/postgresql/cyanpandas-shardpg/README.md": "c60a9a023768dc3d10d90fdd94054baa368d0ec27c45cf1230b7932cc5733f48",
+    "docs/research/existing-solutions/postgresql/cyanpandas-shardpg/README.ru.md": "dfbc99d9a38da785b00fcfda791b74c559c20a407fe5ec0d7d2af18590fbd63d",
+    "docs/research/existing-solutions/postgresql/db-branch/README.md": "c8ccfa1ed82772354e8f2a713dfc82054831e8527d0711483f2b3f197fdb274a",
+    "docs/research/existing-solutions/postgresql/db-branch/README.ru.md": "a45e5f426a7f83c5e892c1b9320c1647afb948d76ac7a2ae3d2151a49693fff2",
+    "docs/research/existing-solutions/postgresql/db-branch/architecture-analysis.md": "941a14a35c0da823de7daa4ccbcd3289982bb10813875475f848d3761feb67bf",
+    "docs/research/existing-solutions/postgresql/db-branch/architecture-analysis.ru.md": "dab886d8f671c6f35e5e338f0c37d2acefb83c03999ef41d31d8ed43c902a306",
+    "docs/research/existing-solutions/postgresql/db-branch/experiments/commands.txt": "eb46c8fa0e1a4d774fc79c1cbe0ccea83e96b80f90dbcf79eb38506e8eeb755e",
+    "docs/research/existing-solutions/postgresql/db-branch/experiments/db-branch-replicate-test.txt": "ec39283a35cee946ef8b5ee951c851972a6d949c93d06810de5ac9de80fdddd4",
+    "docs/research/existing-solutions/postgresql/db-branch/experiments/db-branch-test.txt": "002d7646e1adf8e28670ed92391aea76608296a263abf8499f2d138b9dea3dd3",
+    "docs/research/existing-solutions/postgresql/dcdr/README.md": "81e022118b9a9a91a9b352255773560c21a370345aab06a636ba704ca113ca5e",
+    "docs/research/existing-solutions/postgresql/dcdr/README.ru.md": "b7bee7cf736a99e7d6148a22ec479a50f2ef322f048e29556ead681ea6073735",
+    "docs/research/existing-solutions/postgresql/deep-boundary-checks.json": "7df0d3b4aa1faf5332653e655f429e6915fabda60fe59e4557cbe8e7df0c5180",
+    "docs/research/existing-solutions/postgresql/deep-coverage.json": "dc2c40072e90894074ae85a678fc8d1519211d5532a18ae5b739405b7dd96037",
+    "docs/research/existing-solutions/postgresql/deep-coverage.md": "9523360064cfbdb903f966af679ad58198bf69a77cf4eee9e695a5bb1f9634a0",
+    "docs/research/existing-solutions/postgresql/deep-coverage.ru.md": "4fe41384f98ee958fda48ec7b49ec86abcd2e604ce831132676883efccc54c00",
+    "docs/research/existing-solutions/postgresql/deep-tests.md": "396d502af4aa51b9170e94f01f1a62fe9c484ad452c39f4d924fd1937bf6470e",
+    "docs/research/existing-solutions/postgresql/deep-tests.ru.md": "8c5b2b9068e389b823975f51ce87909c0d6ec22277c0a2d379b3c2e9f63c6fb7",
+    "docs/research/existing-solutions/postgresql/deep-verification.json": "4139aebe1d3e93b189f6a9b01e3ab54d7d4bd5c67ef28debcc15db052fd9ba73",
+    "docs/research/existing-solutions/postgresql/diplomat/README.md": "fb23df3c82486a5f7afa3b809adbdee8814b5d49082a24e0bf8be72d71dd537e",
+    "docs/research/existing-solutions/postgresql/diplomat/README.ru.md": "22e15fee32b2443f644188055f33a2f2583d2b8dc2e4a01fe7a50aef8079a334",
+    "docs/research/existing-solutions/postgresql/dirac-pg-raft/README.md": "ed7c020bcfe03e5682ac381bbf46fa373ad2f4bb89c2d6182377a5a62aa5ad5f",
+    "docs/research/existing-solutions/postgresql/dirac-pg-raft/README.ru.md": "b64ab6dfc44d24a4ee05a9bb46d3f796fbeaab555a5c47b02835377701d2e473",
+    "docs/research/existing-solutions/postgresql/dirac-pg-raft/architecture-analysis.md": "3051c8107997388e522539a855c8ce888eb10cf5f10287f08b1c6dfe23bee15d",
+    "docs/research/existing-solutions/postgresql/dirac-pg-raft/architecture-analysis.ru.md": "38c3e6e5110e8b7b943cd137b2931d5576a3ef95e8f67b370170bc51db19c339",
+    "docs/research/existing-solutions/postgresql/dirac-pg-raft/project-overview.md": "de54fb132e5ed55ec1983c3a25413f916300018372f06ab9fbb9096a1f31c87a",
+    "docs/research/existing-solutions/postgresql/dirac-pg-raft/project-overview.ru.md": "21660e128e5a679037d9179166460a03e31c7aab9370738a46e077f35f7ab5b8",
+    "docs/research/existing-solutions/postgresql/dreamoutbox-pg-raft/README.md": "0fa5fa12d608bb1d5443c41177692af57cb07a24f9db02e3085aa7dca6211d5f",
+    "docs/research/existing-solutions/postgresql/dreamoutbox-pg-raft/README.ru.md": "4b22a5ae27785cfc8750e339a7c3c259feff557309249e8ecace20fa22d73b11",
+    "docs/research/existing-solutions/postgresql/dreamoutbox-pg-raft/architecture-analysis.md": "03badb0d63658056f58aaaa9a192bf1096117641b38566589b7c85cd8739d566",
+    "docs/research/existing-solutions/postgresql/dreamoutbox-pg-raft/architecture-analysis.ru.md": "cd5d6d5ebde82b0a50954d5e94fb1ad8b1ada76a5c1d51d84bf07747fc0f678a",
+    "docs/research/existing-solutions/postgresql/dreamoutbox-pg-raft/boundary-test.c": "8bb16c3c490b105c273a0154984018152961696876ded2adc6fbaf0171a7d162",
+    "docs/research/existing-solutions/postgresql/dreamoutbox-pg-raft/boundary-test.log": "556adce81361360563f5f6da42f25519daf54372920c8d9b198cf58986250b24",
+    "docs/research/existing-solutions/postgresql/dreamoutbox-pg-raft/dream-core-test.log": "633786be62b3f6b44fc23e1c67b91136295ede23e2578e9b54d8ae1d9056fa9c",
+    "docs/research/existing-solutions/postgresql/experiments/native-syncrep-boundaries.md": "6eaef43f51179d8e407f6a4499b6e1760ba134f99285d3af704e834e30cba7f9",
+    "docs/research/existing-solutions/postgresql/experiments/native-syncrep-boundaries.ru.md": "de2b9f2f5307089a1c0958708031e296913e61b6bb5bf978f329081905b0bc47",
+    "docs/research/existing-solutions/postgresql/experiments/native-syncrep-first-attempt.log": "d74c8f2c13616db67dbf84560e56dbc0c3e0e0575ab0a379a89ef7e6a5681cb6",
+    "docs/research/existing-solutions/postgresql/experiments/native-syncrep-second-attempt.log": "52b9a99eb37937fc6104976f74c05048c70fb24009999f8923ea0323e38ac1f8",
+    "docs/research/existing-solutions/postgresql/experiments/native-syncrep-third-attempt.log": "d74c8f2c13616db67dbf84560e56dbc0c3e0e0575ab0a379a89ef7e6a5681cb6",
+    "docs/research/existing-solutions/postgresql/experiments/native-syncrep.json": "61a7aa7a377a5bb8d0c417abc56ac07bff6b210cd04a95ba5a6106439743b67e",
+    "docs/research/existing-solutions/postgresql/experiments/native-syncrep.log": "61a7aa7a377a5bb8d0c417abc56ac07bff6b210cd04a95ba5a6106439743b67e",
+    "docs/research/existing-solutions/postgresql/experiments/native_syncrep_probe.py": "3dfcc48d167c030dad1b6379a9f6a3a1653d5c896924e492b436d77c2d0ef6e6",
+    "docs/research/existing-solutions/postgresql/geryon/README.md": "a5e7fc41b7d104975205eddce8dd61dc590feec794e8b9fcd5b9b2ac677c5648",
+    "docs/research/existing-solutions/postgresql/geryon/README.ru.md": "d82526e7a0f23c3b66af5825e65ed4c2f77d2768150df6f410da5182358d9eb5",
+    "docs/research/existing-solutions/postgresql/geryon/architecture-analysis.md": "28d23e5cf8a1f0353b5b2baae26221b217a7759bb706aef87b3307154a639d9a",
+    "docs/research/existing-solutions/postgresql/geryon/architecture-analysis.ru.md": "77d339fa57927264ff9d060588629be89ecae24fd8153ce220fcd18fdbf9c1c2",
+    "docs/research/existing-solutions/postgresql/geryon/geryon-boundary.log": "d4ef5c1e32a173886f6e3c420fe7f0264fa62e638edc76799a8eb805bdb1f184",
+    "docs/research/existing-solutions/postgresql/geryon/geryon_boundary_test.go": "be1c7bd7afb7c7dacef7df3329bbeccf42d4fcc37fc212e4827a43cafa710e4c",
+    "docs/research/existing-solutions/postgresql/gorgona/README.md": "20dffe887b094b8f12d0b4be0c6244a163b81d2627cf8b78b3ea5ff0d3bcc38b",
+    "docs/research/existing-solutions/postgresql/gorgona/README.ru.md": "e0b2569092450128bbcfeccf78ecb3db3dadf95c1fb25a1403f45c9d9a0c494a",
+    "docs/research/existing-solutions/postgresql/gorgona/architecture-analysis.md": "5cbbeb7049bb9cf2575f76aeaa0bb9d16c8ab10586d389f67342074996e635f8",
+    "docs/research/existing-solutions/postgresql/gorgona/architecture-analysis.ru.md": "3ecabe648d5401027a5c58c14f612a8647c260f034982b6eab335196c55277c5",
+    "docs/research/existing-solutions/postgresql/gorgona/experiments/extra-results.txt": "04e8f405964ab0beceb6ea52a1105dd980ea56c89228bbca0a43cf1c7fdda942",
+    "docs/research/existing-solutions/postgresql/gorgona/experiments/gfm_stop_failure.py": "c692c2d35d3dbe288803fdc09fb22949100605308902b4a4204aa87464779ae5",
+    "docs/research/existing-solutions/postgresql/hanzo-sqlha/README.md": "3bc4b24a5d5657c69f3cb44a0feed29c5f87d03c3f971c99c56161bc7a7cb07e",
+    "docs/research/existing-solutions/postgresql/hanzo-sqlha/README.ru.md": "52c50ae2ee37c792a8d2d76f65f34f1abc0eae618d544366f99ba485b58d95ce",
+    "docs/research/existing-solutions/postgresql/hanzo-sqlha/architecture-analysis.md": "ba61b464506029c9edf76c18a8c93d5099c8af7e1225ad06a73af55e9f44b283",
+    "docs/research/existing-solutions/postgresql/hanzo-sqlha/architecture-analysis.ru.md": "a7014f2c4f3540777575844b8c026d1578416d855cd00ee400244a502ecbaaf1",
+    "docs/research/existing-solutions/postgresql/hyperiondb-fork/README.md": "132da4e9b157e0a993e72a9438e115a5de0a72bce7a0547621a577a61500eb01",
+    "docs/research/existing-solutions/postgresql/hyperiondb-fork/README.ru.md": "7577ac23b821b217fc18abc65432b7092213647c541100f09b38a2db6d376661",
+    "docs/research/existing-solutions/postgresql/hyperiondb-fork/architecture-analysis.md": "b18d12e15c04dee4f5fa5c878a9bc14f40ceb533a7005635ec92bc26383f9f46",
+    "docs/research/existing-solutions/postgresql/hyperiondb-fork/architecture-analysis.ru.md": "2340e2e8713fa328abad9f13cee6e11711b7a66c7b5f2bcd166d418611a7009b",
+    "docs/research/existing-solutions/postgresql/hyperiondb/README.md": "a49aa346a057513c9ffb0232e46b6d97d6054c3c15e4f541295b94c52d868a19",
+    "docs/research/existing-solutions/postgresql/hyperiondb/README.ru.md": "cce0b96c98f547fdb85bee56345daf0ef800e5d8eb2bf661f568617c82a01927",
+    "docs/research/existing-solutions/postgresql/hyperiondb/architecture-analysis.md": "52e9220e9f9ee61bbb1cdda9ddaaf1832fd2fca56854a5e0ae7f2fe0da56b2c5",
+    "docs/research/existing-solutions/postgresql/hyperiondb/architecture-analysis.ru.md": "2e09eba2ef6e3a4d3b0613d12ebaef4ffdc0428b2e55ea1ec47d5fabd82025fd",
+    "docs/research/existing-solutions/postgresql/independent-review.md": "799b289c4e5c9a7b22e87d78f987277638341ebfe76353e83c353a2182b1e001",
+    "docs/research/existing-solutions/postgresql/independent-review.ru.md": "c2d66ce7a128528422e9fb91185d5f243499d00381de11929ef6ad60387daea5",
+    "docs/research/existing-solutions/postgresql/integration-problems.md": "5f2881d7da844ec6fbb87fe55edf7152099984d26f9fc1781de970bc8ff9e1d1",
+    "docs/research/existing-solutions/postgresql/integration-problems.ru.md": "627b4e0d1e660d22a7a9936e27ff95f4b9095909faff67a4fc58fc556123da70",
+    "docs/research/existing-solutions/postgresql/lapidus/README.md": "e5cc681dd82dfcb4a9d8248b9b5c77a7c98ce0ccecbab12babb6df3292eaa5eb",
+    "docs/research/existing-solutions/postgresql/lapidus/README.ru.md": "e7d727d541fc15f1215aafea5c163cf15d4de0aaa5d6e297745dd434f722e851",
+    "docs/research/existing-solutions/postgresql/libraft-postgresql/README.md": "bb800e4354be8a8051cbdc1ac8443cedada6bb3fe2c23c9ea6d5d031dde2c23b",
+    "docs/research/existing-solutions/postgresql/libraft-postgresql/README.ru.md": "5e32b96a704c64dc9ad1c8025f1b101bb32d918fea64b88c5f58f2d98c2d9ba9",
+    "docs/research/existing-solutions/postgresql/libraft-postgresql/architecture-analysis.md": "91f335c965db3e5dc10704a8bdac64c7b72e9777053ee1e87b90c4723b3c3468",
+    "docs/research/existing-solutions/postgresql/libraft-postgresql/architecture-analysis.ru.md": "3fd396a4c3c452937f15645e5c2340cd661e3c6fef656091ab948df6bb4a1060",
+    "docs/research/existing-solutions/postgresql/masahiko-sawada-pg-raft/README.md": "6945bf99154981ac9ba1d4528c297737eb8734c68d464a40b9d47b64c430569e",
+    "docs/research/existing-solutions/postgresql/masahiko-sawada-pg-raft/README.ru.md": "d50435f4b2fc420009c9c65d42b1e9a8dee5adb2c66b9f15ade853af01f604aa",
+    "docs/research/existing-solutions/postgresql/masahiko-sawada-pg-raft/architecture-analysis.md": "1cd06ef4d75ecab789a5b4fee515902f54e09c1d852b302be3515fee0d54ce00",
+    "docs/research/existing-solutions/postgresql/masahiko-sawada-pg-raft/architecture-analysis.ru.md": "70b58b42a706cba7d88498217e6bf3cc7e7112f031af2a2fcc30d30474a7c9d4",
+    "docs/research/existing-solutions/postgresql/metatroni/README.md": "5d809f590aa25b46a99e9e0f90bc9fb6ef567144236dc8ab1ed93b5b9afcf242",
+    "docs/research/existing-solutions/postgresql/metatroni/README.ru.md": "d8d5cd502105b0e8c9a7d30defb7ccb1813e3f46cebbde16f5ed3c7fc44c6487",
+    "docs/research/existing-solutions/postgresql/metatroni/architecture-analysis.md": "00dc7a32a30225a1deb83ca55e9c9a99d10e7727d59c122363542660e9403a5d",
+    "docs/research/existing-solutions/postgresql/metatroni/architecture-analysis.ru.md": "b5a73808f34b97f21f7c98d666e9c902bd619816ae63ace91d08b19077c334c6",
+    "docs/research/existing-solutions/postgresql/mha4rdb/README.md": "78a62fa157d3d1b5d07cb5331040f3ef47c981e45f93d50964465b375acad360",
+    "docs/research/existing-solutions/postgresql/mha4rdb/README.ru.md": "33a13935b5ea91820ecb2930d69343f8a7159af5118764e7a7e5c14093a9485e",
+    "docs/research/existing-solutions/postgresql/multigres/README.md": "6c2f754a0fb89606c5a814652f8de251a656876403203b0db4f77c44ba9b053d",
+    "docs/research/existing-solutions/postgresql/multigres/README.ru.md": "80fc0e481dd2bbff4ec6dac104d1a150c86f97c68bc93e3fb6cefb46b987ae48",
+    "docs/research/existing-solutions/postgresql/multigres/architecture-analysis.md": "c7be8e4eeb1cf21ee6556e8677bc42ffebfd5f904a45e8a5c286cf6232b6c12e",
+    "docs/research/existing-solutions/postgresql/multigres/architecture-analysis.ru.md": "a35fb57fb789220ce009760b2f5754a293efe0767aa62828c0ff2598d0704178",
+    "docs/research/existing-solutions/postgresql/negroni/README.md": "ff577a5c333df987ef9eee58b06b57a7edd4ac191947f6dc2a66fbc92ca62928",
+    "docs/research/existing-solutions/postgresql/negroni/README.ru.md": "de5d17be6268aab3ac7865ef8daa060864f919ed5e9bfecb7012c8c44886458e",
+    "docs/research/existing-solutions/postgresql/neon-safekeepers/README.md": "fcc4433104a2c4b046181360c859060a63315f2f350355d6e6c2385ec4c43878",
+    "docs/research/existing-solutions/postgresql/neon-safekeepers/README.ru.md": "2fd8ade5a48293cd0b758cc4dce5f987554ebba4316055b83c1f8f793a0a3a1a",
+    "docs/research/existing-solutions/postgresql/neon-safekeepers/architecture-analysis.md": "d807b88199cbedd50f47a5259b09dbbccbeb1e68fdd06eb04b85284e07ddded1",
+    "docs/research/existing-solutions/postgresql/neon-safekeepers/architecture-analysis.ru.md": "7f42233c0e8e8d23d465e16c82e7ef64c2e046e80db652a575c15cd77774cf49",
+    "docs/research/existing-solutions/postgresql/omnigres/README.md": "92d98e683463a0d125b6f5dd42c7f9f72421283eca79abd0fbbcec3c213b45d3",
+    "docs/research/existing-solutions/postgresql/omnigres/README.ru.md": "6a21be2491a8561319291ed74dbfdc76de57cd5bc668c6f6734f5fe37a20f5c6",
+    "docs/research/existing-solutions/postgresql/orioledb/README.md": "d03ec32384015f20a258a52b524d75d28f7b052a26803c5b2831ffae37a1728a",
+    "docs/research/existing-solutions/postgresql/orioledb/README.ru.md": "ebc389dd046e34678dc1bf1bb7856c06e8edc1693138e654ede076c9b74eaa8d",
+    "docs/research/existing-solutions/postgresql/orochi-db/README.md": "80b11b4690ea72da6a8e394d273143e19e7c67fcde5aaca6d34292951ab9692a",
+    "docs/research/existing-solutions/postgresql/orochi-db/README.ru.md": "b6af59e3a083dff7b743b7c0f974b7f3e947e290481622cd8accf2f52d57a4df",
+    "docs/research/existing-solutions/postgresql/orochi-db/architecture-analysis.md": "243eec01729e4d7d1b8580caf86a93416cba4fe461e56d10c57e660f7b132282",
+    "docs/research/existing-solutions/postgresql/orochi-db/architecture-analysis.ru.md": "1fde9eaf4045667bdec8552a1682787dc9e00b268d6d21cffceb53ae34e209f9",
+    "docs/research/existing-solutions/postgresql/patroni-raft/README.md": "ff17255b94fec8ee8e91d0284559f79e70454cf54714c76bdb9bda15d1e43534",
+    "docs/research/existing-solutions/postgresql/patroni-raft/README.ru.md": "a92c3c78cb16fa5bc27786a8d33bce6ea71c54b539eb34e7f02cc878e9ba6c50",
+    "docs/research/existing-solutions/postgresql/patroni-raft/architecture-analysis.md": "de342c4615150e6b2db34a1b79a96249e8f7a13fd1ee4be51e63befd0cc58291",
+    "docs/research/existing-solutions/postgresql/patroni-raft/architecture-analysis.ru.md": "d01a1139fc3db97cf1408c70bf3e2ff7f45cf8fd452f182b7ac012fdc89daba0",
+    "docs/research/existing-solutions/postgresql/patroni-raft/experiments/README.md": "d6c2e4495419ac9f7df4cb1118b754e1e67778e1c363dd29c901f714bf1fd4f8",
+    "docs/research/existing-solutions/postgresql/patroni-raft/experiments/README.ru.md": "7b7f64dd0248e132cc35b64be92429662416a9e41a395f66b7b5da2bfa81c1e6",
+    "docs/research/existing-solutions/postgresql/patroni-raft/experiments/pysyncobj-portable-rerun.log": "52446bbacaac84e1e8fae14ca57326d332328f72bba9f7c66c1467f752cc5f9b",
+    "docs/research/existing-solutions/postgresql/patroni-raft/experiments/pysyncobj-source-hashes.json": "d89ccddc4a7a73be0edc09cf8dd0a8b812b045aff053470f12b7c96b606d1c56",
+    "docs/research/existing-solutions/postgresql/patroni-raft/experiments/pysyncobj_restart_vote.py": "aede3446c36de38e544beeaf48b0b994897abfcc42a07fef183f4b1bf16aab42",
+    "docs/research/existing-solutions/postgresql/patroni-raft/experiments/results.txt": "918a47b6fffa848429897ccf13bed1c44cea7baf11ef169690fa0c6272e0ff4d",
+    "docs/research/existing-solutions/postgresql/pg-agent-rs/README.md": "33ddab5c98271f14e95707d6380a34bd1d0068767f982c8b604b5388d6193cee",
+    "docs/research/existing-solutions/postgresql/pg-agent-rs/README.ru.md": "5c7f805f9da6f43e03b55c459a67f5e8495b5367d059fb923cd7e7211d1e9b12",
+    "docs/research/existing-solutions/postgresql/pg-agent-rs/architecture-analysis.md": "96788cd700d49d9692381e24dd32da5960e5e46346b15017413ce830d31a1a6e",
+    "docs/research/existing-solutions/postgresql/pg-agent-rs/architecture-analysis.ru.md": "16a3b3eab92719e177eb56a4e933655f70ea4f8c39fdf669a74988a2045528c1",
+    "docs/research/existing-solutions/postgresql/pg-broker/README.md": "5c26537134f733b1473194cce263a36f5f19980e53b5019343346a435eb9e254",
+    "docs/research/existing-solutions/postgresql/pg-broker/README.ru.md": "c58a20b838652d0005ced5270cf23ec2715c69489c4331b9dd2c6b92f17d56e9",
+    "docs/research/existing-solutions/postgresql/pg-broker/architecture-analysis.md": "73f805d0e0a84aef2004b9e8541c6cf5264d7e8b8d6eb3eadaddffa59cba597d",
+    "docs/research/existing-solutions/postgresql/pg-broker/architecture-analysis.ru.md": "d3b57fcf459fea3324145d27cd7e684c7f07a53be470e820d0624db8d7c49138",
+    "docs/research/existing-solutions/postgresql/pg-control-plane/README.md": "43ec7752c78385c24f752822a6a81a7e626ddecdc916330035e25fa62a90dca9",
+    "docs/research/existing-solutions/postgresql/pg-control-plane/README.ru.md": "4c9587005f1e875770eaec9a6f01f9b88ed8b961469233ef05314be507ce3982",
+    "docs/research/existing-solutions/postgresql/pg-control-plane/architecture-analysis.md": "e4cb7983e5456865e7a48e2fdf1961f8ac80a0d25aa360b74ac27a0487eba9b7",
+    "docs/research/existing-solutions/postgresql/pg-control-plane/architecture-analysis.ru.md": "42693ccf3d79286fcc85b77551b31883a1919d5a83dd9b9ef3f316de7bc560aa",
+    "docs/research/existing-solutions/postgresql/pg-ha-orchestrator/README.md": "a2195652ad1ade5b3b267931e3b72caebb33553f9b5fad0dcb466aef6a746f0d",
+    "docs/research/existing-solutions/postgresql/pg-ha-orchestrator/README.ru.md": "27110f9a16f30ce4902b31d6a68a2b4f52bd659ef18f3ae2d3b8118534336c50",
+    "docs/research/existing-solutions/postgresql/pg-integration-boundaries.md": "9d082c8290af51c5a25daf8548407a85bf2bad37c5e1b878651a93566f4976b7",
+    "docs/research/existing-solutions/postgresql/pg-integration-boundaries.ru.md": "503a1f3f8d26e0dc6ae6370ff06a60ae7158f6ae574c9f484bd39788ef519e97",
+    "docs/research/existing-solutions/postgresql/pg-leader/README.md": "20d0392772afa947c3f7dbc2675d221dd78a6ad1fd9be5ecc2514bfd1697d2f1",
+    "docs/research/existing-solutions/postgresql/pg-leader/README.ru.md": "394bf137b4db0a0838f886e2747b31260c41cdee8b4141734a8a54eab590ea96",
+    "docs/research/existing-solutions/postgresql/pg-leader/architecture-analysis.md": "2eac37a2220dac121119f1224e752fd17f1f32a3ffb4bd33b79d6090cdfd77c2",
+    "docs/research/existing-solutions/postgresql/pg-leader/architecture-analysis.ru.md": "fa2489a0f580da0c9b6b34671e36d0d4b340443f81e6adb52019e580dd72073b",
+    "docs/research/existing-solutions/postgresql/pgbattery/README.md": "d48f0833354ac1a557966a1f36ad96794b47376340bc7b91430ea151d6e4e4c8",
+    "docs/research/existing-solutions/postgresql/pgbattery/README.ru.md": "33d56fb0c88917c55e5d9cf1833e7ae9b4ca28db119b76b33de5f6ca7f1469fb",
+    "docs/research/existing-solutions/postgresql/pgbattery/architecture-analysis.md": "63e54a3c489a9efd7d0b07d6b2e97926aa02e123147883877cf3d247438b5bff",
+    "docs/research/existing-solutions/postgresql/pgbattery/architecture-analysis.ru.md": "b5f5bd53b9e55ae49bde3ac6dbb6f37bc815cbaaf54f7bf83545d83d03e06a96",
+    "docs/research/existing-solutions/postgresql/pgdog/README.md": "8f60eb907475c91228512f5527ee1a916db830a6615400a00878ff0d7e1f6637",
+    "docs/research/existing-solutions/postgresql/pgdog/README.ru.md": "2e7761eb3ea8aac1ecbe6cb3fedcc0f6921d79c321a37c9436da7a764e6b4d83",
+    "docs/research/existing-solutions/postgresql/pgelephant-pgraft/README.md": "48e655cc8dddf18701be94c2e428122eb996f335d1f8d41a2c126857350f2335",
+    "docs/research/existing-solutions/postgresql/pgelephant-pgraft/README.ru.md": "d21da9141453d131507971537dfbff5041d0d9d8a4f3da7c46dee6621c368f0d",
+    "docs/research/existing-solutions/postgresql/pgelephant-pgraft/architecture-analysis.md": "a9192f6a00e42d2b29f88b274f49e0d28b3225675f8ed644461c64a41bcb632d",
+    "docs/research/existing-solutions/postgresql/pgelephant-pgraft/architecture-analysis.ru.md": "dabb159a02c7571afbabf766f58bf6063f84cad5cba8a7f6f2ee75a42643db55",
+    "docs/research/existing-solutions/postgresql/pgelephant-pgraft/experiments/go.mod": "3dca2a7aa6c516f7945028c6f93eef879741fb7cf9a018d3368af9fa5cae285e",
+    "docs/research/existing-solutions/postgresql/pgelephant-pgraft/experiments/go.sum": "a690f77244284e9d477637ce4523afeaaa36edcc63d865cf0f9e542739ab6542",
+    "docs/research/existing-solutions/postgresql/pgelephant-pgraft/experiments/ready-contract-result.txt": "6eb379f75d71f8fc50bf6745ebc99876773c3b9092aaf3cfea4466914bbcdd21",
+    "docs/research/existing-solutions/postgresql/pgelephant-pgraft/experiments/ready-contract.go": "70cf539d39895292e0c42c3bc0fd93ab00ce3177bf83186dffdc4cf84c7b2c84",
+    "docs/research/existing-solutions/postgresql/pgelephant-ram/README.md": "a9c45d91e0f5b7373619df1a70194de582a24ed250b0c885a6d6d42d5e640353",
+    "docs/research/existing-solutions/postgresql/pgelephant-ram/README.ru.md": "774ed97a13d35ebfc58a79c482414b16ff8d3cdd6fd39c1ff26548a8f0244fb4",
+    "docs/research/existing-solutions/postgresql/pgelephant-ram/architecture-analysis.md": "629eadc67a5d31a906f80c4504a730fa8087da2e99758a53761c7a5cb7286d33",
+    "docs/research/existing-solutions/postgresql/pgelephant-ram/architecture-analysis.ru.md": "5e9f88722f4ec91ed988ccb0bf4f1693522609f0f9a0555d4a89dd435eb8c67b",
+    "docs/research/existing-solutions/postgresql/pgex/README.md": "08517ee8168693d19423022d08336bccac0de4abee24061e9b67e960cc0faaba",
+    "docs/research/existing-solutions/postgresql/pgex/README.ru.md": "3aac60045367f26e0407fe6598f4d53de32b1575c06435251139b67ca749e7fa",
+    "docs/research/existing-solutions/postgresql/pgfacade/README.md": "75e7546c7621e35385b54bb42ef2fcc0bcf02000d628c078f3ecb0a526065f7e",
+    "docs/research/existing-solutions/postgresql/pgfacade/README.ru.md": "0e89836a2d1db02a446cdf4a5feca569e6ca29325ac2bbd8a3a435d236444d32",
+    "docs/research/existing-solutions/postgresql/pgfacade/architecture-analysis.md": "b950575b1b678393d619ef72abf2b76463ed89c2a7163a3a883e83a03894e250",
+    "docs/research/existing-solutions/postgresql/pgfacade/architecture-analysis.ru.md": "2905bc265576aafb7cdc2e66f604b92adc1aee57f7b2668b0c26d2567a2e71cb",
+    "docs/research/existing-solutions/postgresql/pgvisor/README.md": "ff9cd4343fbd00b7be4ff6b6f42400cc2cf2dbfd08027c0044d4f5be11600496",
+    "docs/research/existing-solutions/postgresql/pgvisor/README.ru.md": "83a8f44ba13aafdd7f8ba39a081e509345c546a9bae45cf117b26d7b4ea53ad8",
+    "docs/research/existing-solutions/postgresql/pgvisor/architecture-analysis.md": "f1be563b7ec0b06d11c4dafbe307a71a67eaf96ab69cd917ad55474cc242ef12",
+    "docs/research/existing-solutions/postgresql/pgvisor/architecture-analysis.ru.md": "ba95d800b04583cb3f56b4f2a4cb8025a9add13b2c2492fd8c5a1bb6406d8ba6",
+    "docs/research/existing-solutions/postgresql/polardb-x-paxos/README.md": "cd87585c56aebfda92587687082f51290339f25e64a141e0ae0d8679a40cc315",
+    "docs/research/existing-solutions/postgresql/polardb-x-paxos/README.ru.md": "22b524c6ef3d03e941038d7f2f903917e7b462640615f7eac52e6a595af05fe2",
+    "docs/research/existing-solutions/postgresql/polardb-x-paxos/architecture-analysis.md": "b14c0f6e858963094ac7903e1b6ec72e32af6289455c24a1bd475cfc39d6110d",
+    "docs/research/existing-solutions/postgresql/polardb-x-paxos/architecture-analysis.ru.md": "501b91cf89ed404b5278ccf00f4abc1b0fdc16d53c394ac8703df3874a0db80e",
+    "docs/research/existing-solutions/postgresql/protectdb/README.md": "ccdf79de6827cc49b157bfd6b1891da1bbfdad74b5bc91bfd332ef69b7dce624",
+    "docs/research/existing-solutions/postgresql/protectdb/README.ru.md": "7542f404d1cf5d00fb0f30fba1bb502f3560a547fd258b8662a0bbd5b42525f8",
+    "docs/research/existing-solutions/postgresql/protectdb/architecture-analysis.md": "310ea65834196ade50d98177f3e823e61766c1458e365061dd19f5e364991385",
+    "docs/research/existing-solutions/postgresql/protectdb/architecture-analysis.ru.md": "593b3677e2dcced48a2432cd8171481a24f29248a0cb667e715775e23b757371",
+    "docs/research/existing-solutions/postgresql/quality-review-checks.json": "4587ce2ef0664fa4bd1159cb7c9c08167b5e156f255399c1ac5495bd489e1b73",
+    "docs/research/existing-solutions/postgresql/quality-review.json": "27acfd0111ed417e0b1877607152d12aa0bc9c4c47661631a24c9d2c750ae985",
+    "docs/research/existing-solutions/postgresql/quality-review.md": "aa4fc1fbc0e92cad7f3b3683c2354bd653ed56badde6761b079af007b6889dab",
+    "docs/research/existing-solutions/postgresql/quality-review.ru.md": "0bae81ae66ccb0c272697a8b55b732e7825cf573d2b344e5bc4434cd87d0cc02",
+    "docs/research/existing-solutions/postgresql/quan-postgres-db/README.md": "0fb0c007f88a17e52bc07e4ae31e7e17d2051a5a3f37ea6beb3294deda649b75",
+    "docs/research/existing-solutions/postgresql/quan-postgres-db/README.ru.md": "b27a481e21305678660f5e08d99971d752faf50c60322cb90812cbafdea8b39e",
+    "docs/research/existing-solutions/postgresql/quan-postgres-db/architecture-analysis.md": "76b1f4ec3c83cbb36b5eb51e47fa06f1513731859bc2a0d38fbdd173b0bd5cda",
+    "docs/research/existing-solutions/postgresql/quan-postgres-db/architecture-analysis.ru.md": "a78c34e05eae4bd72ac74a4225876368be51c1428b082d1cee337e8ded3f71da",
+    "docs/research/existing-solutions/postgresql/quan-postgres-db/quan-go-reopen.log": "9b5d1f020f40fa27ebd4014963b1b1b1d4520e4d4d15ee9b831b500d746a2ba2",
+    "docs/research/existing-solutions/postgresql/raft-postgres-wrapper/README.md": "77655e59a9883f30a62b30c3c90fe236ad1d42e5fe67d493e8889c74a0dfbe77",
+    "docs/research/existing-solutions/postgresql/raft-postgres-wrapper/README.ru.md": "00745715ee757fe5879aef90753f2b0b7af1bad2738538466674e3d387bd4dfb",
+    "docs/research/existing-solutions/postgresql/raft-postgres-wrapper/architecture-analysis.md": "2ce5a6672dd1fc5cb80f18a835a2e00ecdfa211b9f9a553af8b9674358a3b930",
+    "docs/research/existing-solutions/postgresql/raft-postgres-wrapper/architecture-analysis.ru.md": "2750c1a66aef0764f589bf3b3da96c06e5d13565edbef49378c7581a73451b1c",
+    "docs/research/existing-solutions/postgresql/raft-postgres-wrapper/experiments/wrapper-result.txt": "55c33ae2579f8b5fe9dcacb96f6bad4a7b03f65ea30806908c74b42cf931e1a1",
+    "docs/research/existing-solutions/postgresql/raft-postgres-wrapper/experiments/wrapper_harness.py": "9cd5858281f3bd6eddc3b9f2dd30e1c093fdf8185a8f88cef215668b5673cb42",
+    "docs/research/existing-solutions/postgresql/raft-with-postgres-as-store/README.md": "bdf8e3f48f9a4cbc5f466daf730047f46ad1d1fd1931f3e29dc01a659f4a263d",
+    "docs/research/existing-solutions/postgresql/raft-with-postgres-as-store/README.ru.md": "c74ac4c1060fe742352a7eaad58e73335d95d8767781e45a9496712ae67340d2",
+    "docs/research/existing-solutions/postgresql/raft-with-postgres-as-store/architecture-analysis.md": "1ebfa86eec8c9b339ea87421a3498d51d0ae45eedd9c19b51eab0bf9f0dcc250",
+    "docs/research/existing-solutions/postgresql/raft-with-postgres-as-store/architecture-analysis.ru.md": "ad6e6fc2da7c3138d46460187251949d723cd9a3a4c7ea2ef5ed85c8af42fec1",
+    "docs/research/existing-solutions/postgresql/raftlab-nestjs/README.md": "cca8cdd4af3db5f9bf5444e4d18d57e24f0d5a0208c970a2c8664eeb575c3654",
+    "docs/research/existing-solutions/postgresql/raftlab-nestjs/README.ru.md": "cb9b619aaac6157280e889b4d80974fba178db43544d7f19481eaaa59b7786e5",
+    "docs/research/existing-solutions/postgresql/rale/README.md": "f549c3350ae718b3fb263a7c0b356548ae4ae5a798f6fcaa6d026e1815f0f854",
+    "docs/research/existing-solutions/postgresql/rale/README.ru.md": "b79e43ada106af9a125cad86a2b874c8034ecc5473019498cc67033d6988ac86",
+    "docs/research/existing-solutions/postgresql/research-progress.md": "d88c770233b301b75ee53a88f54f9cc1da877e6f17136a6ac1a078c29ad7c2c2",
+    "docs/research/existing-solutions/postgresql/research-progress.ru.md": "1d0f1d1ac3187d8cb80fe594dd6687b778954f39d7606c94bc14e1193be51aad",
+    "docs/research/existing-solutions/postgresql/review-dependency-sources.json": "3139ff823f2c1ce5151cc7d7d097d854e77198326e35e33d41d79762f366661e",
+    "docs/research/existing-solutions/postgresql/search-log.md": "731b3c0f1270970c83eeaa3584a3eb8c2b6862e7d5bda75e6f299f74fb79237a",
+    "docs/research/existing-solutions/postgresql/search-log.ru.md": "235fd8802567522893e997e645b3e05df3c52935be15acb4aef6cd44b1dbbdcc",
+    "docs/research/existing-solutions/postgresql/seraphico-pg-ha/README.md": "86ae1f853a6f0489a35c6a9779a3eb54c3c1d53dde1cf3a67167cf4456a37492",
+    "docs/research/existing-solutions/postgresql/seraphico-pg-ha/README.ru.md": "89c43bd9535f49ea967c4acfd030ab60127912c9db4d48d030d96678d2dab243",
+    "docs/research/existing-solutions/postgresql/seraphico-pg-ha/architecture-analysis.md": "4a18cf4acb9fc7d078b1568b9e32d9d47a575f2be30aff6412aed481c1cce542",
+    "docs/research/existing-solutions/postgresql/seraphico-pg-ha/architecture-analysis.ru.md": "503d292e8b2db529ceecea9a86ee7452f6de0daca1eba2e0913502c2edc5d02d",
+    "docs/research/existing-solutions/postgresql/shahrah/README.md": "0d593c10c0fb3e7d81531c070c5b85036bfa2781f85343ab9758e7752a273949",
+    "docs/research/existing-solutions/postgresql/shahrah/README.ru.md": "04dfdc9493744c8dfca679a6b2885a24cb0e710fc310b007e0cc1139bfb6c8e1",
+    "docs/research/existing-solutions/postgresql/shahrah/architecture-analysis.md": "d14029ea5e3f80ee6434e12220709fe51f2d3dbada5c44986e2044b16da82f39",
+    "docs/research/existing-solutions/postgresql/shahrah/architecture-analysis.ru.md": "18ca297038238dabae90299a46d5343e81310b06cd871bd22b9d0f6463a240a2",
+    "docs/research/existing-solutions/postgresql/shardpg/README.md": "0339287f5380d14ee4385e162637edebc4411f46057ab426bf11a62a4542e3c5",
+    "docs/research/existing-solutions/postgresql/shardpg/README.ru.md": "67629713fae6c598ccafc0de8b9fac4e56f15d73e05f39926626af3f79c75f35",
+    "docs/research/existing-solutions/postgresql/shardpg/architecture-analysis.md": "8542b86bff4e7f24d8aa18207b2926b3ab9c2bb75ea8bbf0b9222d70dea54255",
+    "docs/research/existing-solutions/postgresql/shardpg/architecture-analysis.ru.md": "7c0cea7e3bc44d85a84db650cdff7bc11f92a4af9952af96c1f7a6e9523f72a3",
+    "docs/research/existing-solutions/postgresql/shardpg/shardpg-membership-test.log": "d289a4a3d096d111b1e6c83accb5ac1c1ad96b1aa193c628718191f5f320e95c",
+    "docs/research/existing-solutions/postgresql/shardpg/shardpg-rdl-deep.log": "086880d62e676b28356c4e3fae549758d01f4a310e51494655eeb03e5c910419",
+    "docs/research/existing-solutions/postgresql/shardpg/shardpg-rdl-test.log": "c47608c713c1777fd2c56bf904cd475bbf5bd90bc08b26118762501ecd724ab4",
+    "docs/research/existing-solutions/postgresql/source-manifest.json": "8ed64fdc307a2f0206aa9ce166f0a79713b97262d658a49cd30aaf24a587d747",
+    "docs/research/existing-solutions/postgresql/sql-raft/README.md": "ad2696991e542c72fda625223143e2404dfb10879b2a0ed6ca1f74788c63efd5",
+    "docs/research/existing-solutions/postgresql/sql-raft/README.ru.md": "f5c70cfe55025d1dc00d4a5b11d47425682908863f0efa77b27352bea7989f67",
+    "docs/research/existing-solutions/postgresql/sql-raft/architecture-analysis.md": "6d96c7389aa669d034044d2ea037735aaa0ce8eb911395db453596b50563d4e5",
+    "docs/research/existing-solutions/postgresql/sql-raft/architecture-analysis.ru.md": "e7e068a163a375152a1f31deed0ce84eae4f07d1fa74802baae167fac27da605",
+    "docs/research/existing-solutions/postgresql/sraft/README.md": "0865b3b1a0c1e9d3a68631ea5152e0050a3302ab66ed5e93853835f4bc778ae9",
+    "docs/research/existing-solutions/postgresql/sraft/README.ru.md": "e796efae4e2ee99a91fa41818d6474d64a68ac45a004dd227168efba3752861e",
+    "docs/research/existing-solutions/postgresql/stolon/README.md": "c2d9620c8db89ef610c6c1fd70ddcf7dec4bc7b99980ea0e7eb3590c4ee67f57",
+    "docs/research/existing-solutions/postgresql/stolon/README.ru.md": "8c151228a0e8ae9289500ee4ce9b1ef8e6fcedb0404aacef879a6d07afe6a0a6",
+    "docs/research/existing-solutions/postgresql/stolon/architecture-analysis.md": "c51c1581833f92e1046ed02442793082b0e9d7bd065fa9b3877135ce3f88df9a",
+    "docs/research/existing-solutions/postgresql/stolon/architecture-analysis.ru.md": "aa298add922d0a7391cc9e15d0b785041ff6a8b3485da49346e4d75ea553a4fc",
+    "docs/research/existing-solutions/postgresql/study-priorities.md": "deba8444f39a7de036dc68bc3d0e071cef4ed1ecad973c74ce63037e81fa7d06",
+    "docs/research/existing-solutions/postgresql/study-priorities.ru.md": "7d59a5abd65546995d871d05b1d69e3fafcc9cf15c652c836992c255b271a1ea",
+    "docs/research/existing-solutions/postgresql/turbodb/README.md": "ad95cd6173c5a03c0ad8f71168683cae56bcff94cbb6aef28303a6b2536d210a",
+    "docs/research/existing-solutions/postgresql/turbodb/README.ru.md": "e528aeb69af24e950cabb3c112bc8b8b4be5a5ec137d570dc9b88bf068801682",
+    "docs/research/existing-solutions/postgresql/valkv-pgcluster/README.md": "a0be86e4bf09d6d2d77551b9957ab7d53e08725bb6f90946678f89be921742e5",
+    "docs/research/existing-solutions/postgresql/valkv-pgcluster/README.ru.md": "4b25537b91bcd2fb23a6f0f83855bd88783dfd5d4b41392d59146e2ef7269763",
+    "docs/research/existing-solutions/postgresql/valkv-pgcluster/architecture-analysis.md": "285e740a1cc02c49673c4555b2fbd664690224dadc93a2af73d8a80305069b40",
+    "docs/research/existing-solutions/postgresql/valkv-pgcluster/architecture-analysis.ru.md": "8f36695beae4601b4863d97abaf112352f9895afd3113f6b410040bb30eed832",
+    "docs/research/existing-solutions/postgresql/vec-h/README.md": "e429955ad42179ef891d4db0d0786882e19742d356260aee8a2c44de332a3b89",
+    "docs/research/existing-solutions/postgresql/vec-h/README.ru.md": "3a220a9dc7d09df9009a9ee8d5b59bcf15f7ef5599aa436011581683eeaa0b09",
+    "docs/research/existing-solutions/postgresql/vontikov-pgcluster/README.md": "b4986face9f56c4f3e559b8067d962e4cd58bc00409e18d46a84ecc95aee7b24",
+    "docs/research/existing-solutions/postgresql/vontikov-pgcluster/README.ru.md": "0ca7fc389286d492f73ec867ef731d18ca63211f21d395d57b38b5db290631ec",
+    "docs/research/existing-solutions/postgresql/vontikov-pgcluster/architecture-analysis.md": "4d91fba4ce390351000cfefbd0d932469c1f5a5cb326bc5d704a23a8a052d7bb",
+    "docs/research/existing-solutions/postgresql/vontikov-pgcluster/architecture-analysis.ru.md": "3ae27637ae733f4e4aacf3596a3ee9373399e2f78de0586beac365149b81d414",
+    "raft.pdf": "5a5c679b6a7c88007faeff8c3eef19a77e9e5caa8bd7390922584fe8ecf0ce1f"
+  }
+}

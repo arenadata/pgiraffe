@@ -1,0 +1,27 @@
+# 3ilib0ba/PgFacade
+
+English | [Русский](README.ru.md)
+
+See the [architecture analysis](architecture-analysis.md) for connected paths, state, failures and evidence limits.
+
+**Basis:** source/deep recheck, 2026-12-18; [`e1d2e7da1e37531943eef26e310211985c7bd03d`](https://github.com/3ilib0ba/PgFacade/tree/e1d2e7da1e37531943eef26e310211985c7bd03d). Detached checkout: `~/ARENADATA/research-cache/pgiraffe/3ilib0ba--PgFacade`. No upstream files changed.
+
+## Architecture
+Java/Quarkus proxy and PG orchestrator with a custom Netty Raft implementation (`pgfacade-protocol`). Raft replicates PG instance metadata, settings notifications, switchover and archiver/load-balancer metadata, **not user SQL/WAL**. The orchestrator actually constructs `RaftServerImpl` with its state-machine callback. [Construction](https://github.com/3ilib0ba/PgFacade/blob/e1d2e7da1e37531943eef26e310211985c7bd03d/orchestration/src/main/java/com/lantromipis/orchestration/service/impl/PgFacadeRaftServiceImpl.java#L76-L98), [FSM commands](https://github.com/3ilib0ba/PgFacade/blob/e1d2e7da1e37531943eef26e310211985c7bd03d/orchestration/src/main/java/com/lantromipis/orchestration/service/impl/raft/PgFacadeRaftStateMachineImpl.java#L50-L82).
+
+## Protocol/persistence boundaries found in source
+Operations log is a `ConcurrentHashMap`; term/vote/progress live in `RaftServerContext` and initialize at 0/-1. The reviewed election path changes term/votedFor in memory with no durable hard-state callback. Persisted **application metadata** in `RaftFileBasedStorage` is not a replacement for durable Raft vote/log state. [Log](https://github.com/3ilib0ba/PgFacade/blob/e1d2e7da1e37531943eef26e310211985c7bd03d/pgfacade-protocol/src/main/java/com/lantromipis/pgfacadeprotocol/server/internal/RaftServerOperationsLog.java#L14-L49), [context](https://github.com/3ilib0ba/PgFacade/blob/e1d2e7da1e37531943eef26e310211985c7bd03d/pgfacade-protocol/src/main/java/com/lantromipis/pgfacadeprotocol/model/internal/RaftServerContext.java#L35-L65), [vote](https://github.com/3ilib0ba/PgFacade/blob/e1d2e7da1e37531943eef26e310211985c7bd03d/pgfacade-protocol/src/main/java/com/lantromipis/pgfacadeprotocol/server/internal/RaftElectionProcessor.java#L43-L82). This cannot claim Figure 2 crash/restart safety from that path.
+
+Leader commit checks `term(n)==currentTerm`, but skips older entries and calls FSM only for each selected current-term index. Follower commit jumps to `min(leaderCommit,lastIndex)` and invokes only that one entry; `callStateMachine` does not iterate missing indices. [Commit](https://github.com/3ilib0ba/PgFacade/blob/e1d2e7da1e37531943eef26e310211985c7bd03d/pgfacade-protocol/src/main/java/com/lantromipis/pgfacadeprotocol/server/internal/RaftCommitProcessor.java#L43-L93), [single-entry apply](https://github.com/3ilib0ba/PgFacade/blob/e1d2e7da1e37531943eef26e310211985c7bd03d/pgfacade-protocol/src/main/java/com/lantromipis/pgfacadeprotocol/server/internal/RaftCommitProcessor.java#L100-L146). Concrete source-derived scenario: follower commit index advances across a batch; intermediate metadata commands are skipped, violating ordered FSM application. Older-term entries also need indirect prefix application per §5.4.2, not just numerical commit advancement. No experiment was run. Deep recheck also confirms a separate suffix-replacement gap: deletion leaves effectiveLastIndex unchanged, so replacement append is skipped and success can advertise the old tail.
+
+The application catches apply errors but advances `lastCommitIdx` and releases waiters anyway. [Error path](https://github.com/3ilib0ba/PgFacade/blob/e1d2e7da1e37531943eef26e310211985c7bd03d/orchestration/src/main/java/com/lantromipis/orchestration/service/impl/raft/PgFacadeRaftStateMachineImpl.java#L101-L109). Metadata snapshots are application-file chunks, not PG page snapshots; membership replaces peer sets in the commit processor, without an established joint-quorum proof in this focused review.
+
+## Native PG and failover
+SQL executes through native PostgreSQL WAL/MVCC/replication; optional synchronous strategy sets PG synchronous names, not Raft data entries. Switchover calls `pg_promote()` then deletes former standbys due to new timeline; old-primary instance deletion is asynchronous. Rewind is explicitly TODO. [Order/repair](https://github.com/3ilib0ba/PgFacade/blob/e1d2e7da1e37531943eef26e310211985c7bd03d/orchestration/src/main/java/com/lantromipis/orchestration/orchestrator/impl/PostgresOrchestratorImpl.java#L594-L630). A new primary may be promoted before old-instance deletion completes: zero overlap requires an additional access/fencing proof. No SQL visibility barrier, ReadIndex or client serial deduplication is established by these control commands.
+
+## Evidence and PGiraffe
+Read construction, own election/log/commit/FSM and promotion paths; no Java build, deployment or author tests. Q4/Q8–Q10/Q13–Q17: useful example of **durable control protocol versus persisted final metadata**, prefix application and non-atomic orchestration effects. Q1–Q3/Q19 remain external. Before reuse: stable log/term/vote, ordered complete-prefix apply, apply-error policy, joint-membership, crash recovery and stop-before-open need explicit resolution. Not a certified Raft implementation.
+
+## Source/license boundary
+
+- `3ilib0ba/PgFacade`: public source; license evidence: no root license file identified; permission/terms not established.

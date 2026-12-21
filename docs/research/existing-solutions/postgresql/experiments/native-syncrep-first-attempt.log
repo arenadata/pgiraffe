@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/deep-2026-12-17/native_syncrep_probe.py", line 33, in <module>
+    wait(lambda:sql(b,'SELECT pg_is_in_recovery()')=='t','standby startup')
+  File "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/deep-2026-12-17/native_syncrep_probe.py", line 20, in wait
+    raise RuntimeError('timeout '+desc)
+RuntimeError: timeout standby startup

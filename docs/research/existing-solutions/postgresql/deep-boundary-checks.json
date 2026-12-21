@@ -1,0 +1,667 @@
+{
+  "scope": "Targeted recheck of all 19 existing B boundary dossiers, not full source or availability audit",
+  "reviewer": "physical family agent",
+  "date": "2026-12-18",
+  "dossiers": [
+    {
+      "dossier": "pgdog",
+      "sha": "0c361f79a14f68550fd644341da18c0fd7af7827",
+      "targeted_refs": [
+        {
+          "path": "README.md",
+          "start": 17,
+          "end": 21,
+          "url": "https://github.com/pgdogdev/pgdog/blob/0c361f79a14f68550fd644341da18c0fd7af7827/README.md#L17-L21"
+        },
+        {
+          "path": "pgdog/src/api/ee/mod.rs",
+          "start": 1,
+          "end": 6,
+          "url": "https://github.com/pgdogdev/pgdog/blob/0c361f79a14f68550fd644341da18c0fd7af7827/pgdog/src/api/ee/mod.rs#L1-L6"
+        }
+      ],
+      "tracked_code_samples": [
+        "benches/compare.py",
+        "examples/demo/src/main.rs",
+        "examples/mastodon/fk.py",
+        "examples/mastodon/probe.py",
+        "examples/mastodon/query_cache.py",
+        "examples/routing-plugin-c/plugin.c",
+        "integration/complex/cancel_query/run.py",
+        "integration/complex/rds_iam/test_rds_iam.py"
+      ],
+      "status": "public/private boundary supported",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "Public README EE link and public api/ee export surface support boundary only; no private engine or full public proxy audit. Helm companion not reread in this subpass.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "negroni",
+      "sha": "24bbeee7a2fa5b99cc44dafcb6b3065f2d4946dc",
+      "targeted_refs": [
+        {
+          "path": "crates/negroni-dcs/Cargo.toml",
+          "start": 11,
+          "end": 29,
+          "url": "https://github.com/jcfdeb/negroni/blob/24bbeee7a2fa5b99cc44dafcb6b3065f2d4946dc/crates/negroni-dcs/Cargo.toml#L11-L29"
+        },
+        {
+          "path": "crates/negroni-dcs/src/lib.rs",
+          "start": 217,
+          "end": 248,
+          "url": "https://github.com/jcfdeb/negroni/blob/24bbeee7a2fa5b99cc44dafcb6b3065f2d4946dc/crates/negroni-dcs/src/lib.rs#L217-L248"
+        }
+      ],
+      "tracked_code_samples": [
+        "bin/negroni/src/lib.rs",
+        "bin/negroni/src/main.rs",
+        "crates/negroni-api/src/auth.rs",
+        "crates/negroni-api/src/control.rs",
+        "crates/negroni-api/src/lib.rs",
+        "crates/negroni-api/src/metrics.rs",
+        "crates/negroni-api/src/probes.rs",
+        "crates/negroni-cli/src/edit_config.rs"
+      ],
+      "status": "empty Raft feature/factory boundary supported",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/jcfdeb--negroni/crates/negroni-dcs/Cargo.toml:27:raft = []",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/jcfdeb--negroni/bin/negroni/Cargo.toml:27:dcs-raft = [\"negroni-dcs/raft\"]"
+        ],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "Manifest empty raft feature and actual backend factory rejects unsupported schemes; not a non-Raft HA audit.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "rale",
+      "sha": "ca08d06723dd29614f4cf589641339dc35f7af32",
+      "targeted_refs": [
+        {
+          "path": "librale/src/dlog.c",
+          "start": 124,
+          "end": 157,
+          "url": "https://github.com/pgElephant/rale/blob/ca08d06723dd29614f4cf589641339dc35f7af32/librale/src/dlog.c#L124-L157"
+        }
+      ],
+      "tracked_code_samples": [
+        "librale/include/assert.h",
+        "librale/include/cluster.h",
+        "librale/include/config.h",
+        "librale/include/constants.h",
+        "librale/include/db.h",
+        "librale/include/dlog.h",
+        "librale/include/dstore.h",
+        "librale/include/hash.h"
+      ],
+      "status": "standalone-log boundary supported",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "dlog_append_entry updates bounded in-memory entries under mutex; no PG caller established by targeted search; full library source absence not proved.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "orioledb",
+      "sha": "a9c794eb2e9a9dad11af52807b7fead8d3dea14e",
+      "targeted_refs": [
+        {
+          "path": "README.md",
+          "start": 32,
+          "end": 35,
+          "url": "https://github.com/orioledb/orioledb/blob/a9c794eb2e9a9dad11af52807b7fead8d3dea14e/README.md#L32-L35"
+        },
+        {
+          "path": "src/recovery/wal.c",
+          "start": 14,
+          "end": 64,
+          "url": "https://github.com/orioledb/orioledb/blob/a9c794eb2e9a9dad11af52807b7fead8d3dea14e/src/recovery/wal.c#L14-L64"
+        }
+      ],
+      "tracked_code_samples": [
+        "ci/dump_stuck_pages.py",
+        "ci/filter_isolation_diff.py",
+        "ci/filter_regression_diff.py",
+        "ci/filter_stream_regress_diff.py",
+        "ci/sort_dump.py",
+        "include/btree/btree.h",
+        "include/btree/build.h",
+        "include/btree/check.h"
+      ],
+      "status": "storage-versus-consensus boundary supported",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "README future optimization and wal.c native PG logging context support distinction; no audit of full engine or unprovided branches.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "omnigres",
+      "sha": "4f03ed48fdee1f4c7b9bccccf20a643cdae1f371",
+      "targeted_refs": [
+        {
+          "path": "CMakeLists.txt",
+          "start": 1,
+          "end": 18,
+          "url": "https://github.com/omnigres/omnigres/blob/4f03ed48fdee1f4c7b9bccccf20a643cdae1f371/CMakeLists.txt#L1-L18"
+        }
+      ],
+      "tracked_code_samples": [
+        "apex/apex.h",
+        "apex/main.py",
+        "cmake/check_symbol_conflict.py",
+        "deps/Format.cmake/git-clang-format.py",
+        "deps/Format.cmake/test/test.cpp",
+        "deps/STC/include/c11/print.h",
+        "deps/STC/include/stc/algo/coroutine.h",
+        "deps/STC/include/stc/algo/crange.h"
+      ],
+      "status": "limited build boundary retained",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "Root CMake selects infrastructure/extensions; targeted protocol-symbol search finds no runtime. All extension build registrations not individually traced, so negative scope remains limited.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "pgex",
+      "sha": "c9c82776194da0b2db028e448f48c1c91734fd0f",
+      "targeted_refs": [
+        {
+          "path": "README.md",
+          "start": 1,
+          "end": 2,
+          "url": "https://github.com/szuwgh/pgex/blob/c9c82776194da0b2db028e448f48c1c91734fd0f/README.md#L1-L2"
+        }
+      ],
+      "tracked_code_samples": [],
+      "status": "placeholder confirmed",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "Tracked tree has no code samples; README one-sentence intention. No implementation to audit.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification.",
+      "tree_code_presence": "no tracked code files found in selected language extensions"
+    },
+    {
+      "dossier": "pg-ha-orchestrator",
+      "sha": "dd8e34518f24e116d291629c0c5443262bb8a4c0",
+      "targeted_refs": [
+        {
+          "path": "README.md",
+          "start": 1,
+          "end": 7,
+          "url": "https://github.com/evansuslovich/pg-ha-orchestrator/blob/dd8e34518f24e116d291629c0c5443262bb8a4c0/README.md#L1-L7"
+        },
+        {
+          "path": "raft/log_replication.go",
+          "start": 199,
+          "end": 220,
+          "url": "https://github.com/evansuslovich/pg-ha-orchestrator/blob/dd8e34518f24e116d291629c0c5443262bb8a4c0/raft/log_replication.go#L199-L220"
+        }
+      ],
+      "tracked_code_samples": [
+        "client/main.go",
+        "raft/debug.go",
+        "raft/leader_election.go",
+        "raft/log_replication.go",
+        "raft/log_replication_test.go",
+        "raft/main.go",
+        "raft/node_test.go",
+        "raft/server.go"
+      ],
+      "status": "simulation-versus-PG boundary supported",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/evansuslovich--pg-ha-orchestrator/raft/leader_election.go:11:type RequestVoteArgs struct {",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/evansuslovich--pg-ha-orchestrator/raft/leader_election.go:18:type RequestVoteResponse struct {",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/evansuslovich--pg-ha-orchestrator/raft/leader_election.go:23:func (node *Node) RequestVote(candidate *RequestVoteArgs, response *RequestVoteResponse) error {",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/evansuslovich--pg-ha-orchestrator/raft/log_replication.go:14:type AppendEntriesArgs struct {",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/evansuslovich--pg-ha-orchestrator/raft/log_replication.go:23:type AppendEntriesResponse struct {",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/evansuslovich--pg-ha-orchestrator/raft/log_replication.go:28:type appendEntriesResult struct {",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/evansuslovich--pg-ha-orchestrator/raft/node_test.go:69:func TestRequestVote_GrantsVoteForUpToDateCandidate(t *testing.T) {",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/evansuslovich--pg-ha-orchestrator/raft/node_test.go:74:\targs := &RequestVoteArgs{Term: 2, CandidateId: 2, LastLogIndex: 0, LastLogTerm: 0}"
+        ],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "README explicitly says PG side planned; applyCommitted mutates integer FSM; real RequestVote/AppendEntries exist, no PG integration inferred.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "cabinet",
+      "sha": "adc4bfea9b120b11f787dd05ae6fe7c35de0113e",
+      "targeted_refs": [
+        {
+          "path": "consensus.go",
+          "start": 49,
+          "end": 142,
+          "url": "https://github.com/gengruizhang/cabinet/blob/adc4bfea9b120b11f787dd05ae6fe7c35de0113e/consensus.go#L49-L142"
+        },
+        {
+          "path": "service.go",
+          "start": 44,
+          "end": 68,
+          "url": "https://github.com/gengruizhang/cabinet/blob/adc4bfea9b120b11f787dd05ae6fe7c35de0113e/service.go#L44-L68"
+        }
+      ],
+      "tracked_code_samples": [
+        "cabservice/sum.py",
+        "config/config.go",
+        "config/config_test.go",
+        "conns.go",
+        "consensus.go",
+        "eval/meters.go",
+        "eval/meters_test.go",
+        "main.go"
+      ],
+      "status": "benchmark execution boundary supported",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "service dispatch executes plain/TPCC/Mongo jobs; consensus loop runs evaluation and replies. Weighted protocol not proved or reclassified as Raft.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "cyanpandas-shardpg",
+      "sha": "5cfe861ea7a751d7dad9a84ca1031fbe5c7e71a3",
+      "targeted_refs": [
+        {
+          "path": "pg-partdist-src/include/partition_wal_header.h",
+          "start": 1,
+          "end": 45,
+          "url": "https://github.com/CyanPandas/ShardPG/blob/5cfe861ea7a751d7dad9a84ca1031fbe5c7e71a3/pg-partdist-src/include/partition_wal_header.h#L1-L45"
+        },
+        {
+          "path": "pg-partdist-src/src/pg_partdist.c",
+          "start": 1,
+          "end": 65,
+          "url": "https://github.com/CyanPandas/ShardPG/blob/5cfe861ea7a751d7dad9a84ca1031fbe5c7e71a3/pg-partdist-src/src/pg_partdist.c#L1-L65"
+        }
+      ],
+      "tracked_code_samples": [
+        "pg-install/include/ecpg_config.h",
+        "pg-install/include/ecpg_informix.h",
+        "pg-install/include/ecpgerrno.h",
+        "pg-install/include/ecpglib.h",
+        "pg-install/include/ecpgtype.h",
+        "pg-install/include/libpq-events.h",
+        "pg-install/include/libpq-fe.h",
+        "pg-install/include/libpq/libpq-fs.h"
+      ],
+      "status": "historical PartWAL boundary supported; dependencies unresolved",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "Header and hooks inspected; no pg-raft-src in tracked paths; exact PG/Citus gitlinks still need authenticated remote mapping; do not infer missing dependency content.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "dcdr",
+      "sha": "381087fb1a07cf86877056cd586409d8e79d5c8e",
+      "targeted_refs": [
+        {
+          "path": "decodering-raft/src/lib.rs",
+          "start": 24,
+          "end": 78,
+          "url": "https://github.com/decodeRing-core/dcdr/blob/381087fb1a07cf86877056cd586409d8e79d5c8e/decodering-raft/src/lib.rs#L24-L78"
+        }
+      ],
+      "tracked_code_samples": [
+        "decodering-auth/src/api_key.rs",
+        "decodering-auth/src/aws/auth.rs",
+        "decodering-auth/src/aws/error.rs",
+        "decodering-auth/src/aws/mod.rs",
+        "decodering-auth/src/aws/utils.rs",
+        "decodering-auth/src/lib.rs",
+        "decodering-auth/src/tpm/auth.rs",
+        "decodering-auth/src/tpm/cert.rs"
+      ],
+      "status": "SQLite FSM boundary confirmed",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/decodeRing-core--dcdr/decodering-raft/Cargo.toml:12:openraft.workspace = true",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/decodeRing-core--dcdr/decodering-raft/src/raft_types.rs:5:pub type Vote = <TypeConfig as openraft::RaftTypeConfig>::Vote;",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/decodeRing-core--dcdr/decodering-raft/src/raft_types.rs:6:pub type LogId = openraft::alias::LogIdOf<TypeConfig>;",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/decodeRing-core--dcdr/decodering-raft/src/raft_types.rs:7:pub type StoredMembership = openraft::alias::StoredMembershipOf<TypeConfig>;",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/decodeRing-core--dcdr/decodering-raft/src/store/state_machine.rs:21:use decodering_db::sqlite::SqliteDatabase;",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/decodeRing-core--dcdr/decodering-raft/src/store/state_machine.rs:24:use openraft::OptionalSend;",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/decodeRing-core--dcdr/decodering-raft/src/store/state_machine.rs:25:use openraft::storage::{EntryResponder, RaftSnapshotBuilder, RaftStateMachine};",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/decodeRing-core--dcdr/decodering-raft/src/app.rs:4:use openraft::alias::JoinErrorOf;"
+        ],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "Concrete StateMachineStore<SqliteDatabase>, setup_raft_node and SQLite database construction; optional SQLx/PG does not change selected path.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "lapidus",
+      "sha": "8140a6ca7d2ab46b97523726425093165a9f9435",
+      "targeted_refs": [
+        {
+          "path": "src/postgresql-worker.js",
+          "start": 1,
+          "end": 44,
+          "url": "https://github.com/JarvusInnovations/lapidus/blob/8140a6ca7d2ab46b97523726425093165a9f9435/src/postgresql-worker.js#L1-L44"
+        }
+      ],
+      "tracked_code_samples": [
+        "index.js",
+        "src/lapidus.js",
+        "src/mongo-worker.js",
+        "src/mongo.js",
+        "src/mysql-worker.js",
+        "src/mysql.js",
+        "src/plugins/debug.js",
+        "src/plugins/nats.js"
+      ],
+      "status": "logical CDC consumer boundary confirmed",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "PostgresLogicalReceiver constructed and decoded changes forwarded to plugins; not consensus implementation.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "diplomat",
+      "sha": "313f94ff2582c7eb161e2aa775182db10ad14285",
+      "targeted_refs": [
+        {
+          "path": "lib/diplomat/raft.rb",
+          "start": 1,
+          "end": 25,
+          "url": "https://github.com/WeAreFarmGeek/diplomat/blob/313f94ff2582c7eb161e2aa775182db10ad14285/lib/diplomat/raft.rb#L1-L25"
+        }
+      ],
+      "tracked_code_samples": [
+        "features/step_definitions/setup_diplomat.rb",
+        "features/step_definitions/test_key_value.rb",
+        "lib/diplomat.rb",
+        "lib/diplomat/acl.rb",
+        "lib/diplomat/agent.rb",
+        "lib/diplomat/autopilot.rb",
+        "lib/diplomat/check.rb",
+        "lib/diplomat/configuration.rb"
+      ],
+      "status": "external Consul API boundary confirmed",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "RaftOperator issues HTTP GET configuration and POST transfer-leader; no PG adapter inferred.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "turbodb",
+      "sha": "7b9e747b04c52f54c7305245b47a891a2909be07",
+      "targeted_refs": [
+        {
+          "path": "orm/backends/postgresql/orm_postgres_libpq.c",
+          "start": 1,
+          "end": 35,
+          "url": "https://github.com/qigao/turbodb/blob/7b9e747b04c52f54c7305245b47a891a2909be07/orm/backends/postgresql/orm_postgres_libpq.c#L1-L35"
+        }
+      ],
+      "tracked_code_samples": [
+        ".github/ci/test_report.py",
+        "app/build_editors.py",
+        "app/resource_revision.py",
+        "app/src/clipboard.h",
+        "app/src/command_ids.h",
+        "app/src/command_toolbar.cpp",
+        "app/src/command_toolbar.h",
+        "app/src/connection/connection_config.cpp"
+      ],
+      "status": "libpq client adapter boundary supported",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "PQsendQueryParams/PQgetResult; targeted searches did not identify consensus; broad storage-code audit not performed.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "sraft",
+      "sha": "b06f74bdab0a3a9d6616e1bd26a020a5113490a0",
+      "targeted_refs": [
+        {
+          "path": "scripts/server/monitoring_server.py",
+          "start": 28,
+          "end": 40,
+          "url": "https://github.com/X3no21/SRAFT/blob/b06f74bdab0a3a9d6616e1bd26a020a5113490a0/scripts/server/monitoring_server.py#L28-L40"
+        }
+      ],
+      "tracked_code_samples": [
+        "main/attack/attacker.c",
+        "main/attack/attacker.h",
+        "main/auth/auth_db.c",
+        "main/auth/auth_db.h",
+        "main/auth/auth_join.c",
+        "main/auth/auth_join.h",
+        "main/auth/auth_puf.c",
+        "main/auth/auth_puf.h"
+      ],
+      "status": "firmware-versus-telemetry boundary supported",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/X3no21--SRAFT/scripts/tests/attack_campaign.py:253:    # E2 outsider injection: a non-member forges a RequestVote from the server; the target drops it.",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/X3no21--SRAFT/scripts/tests/aggregate_campaign.py:191:    sraft = os.path.join(out, \"experimental_results\", \"sraft\")",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/X3no21--SRAFT/scripts/tests/statistics_report.py:107:    sraft = raws.get(\"authentication_sraft\")",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/X3no21--SRAFT/main/raft/raft.c:199: * and sends RequestVote RPCs to all peers via the connection pool. The RPC includes",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/X3no21--SRAFT/main/raft/raft.c:337: * from the main message handler, we ensure that Heartbeats and RequestVotes are",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/X3no21--SRAFT/main/raft/raft_state.h:27:#define MSG_REQUEST_VOTE \"RV\"       // RequestVote: RV <term> <candidate_ip> <candidate_mac> <last_log_idx> <last_log_term>",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/X3no21--SRAFT/main/raft/raft_state.h:206: * @brief Atomically handles a RequestVote RPC.",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/X3no21--SRAFT/main/raft/raft_state.c:479: * @brief Atomically handles a RequestVote RPC."
+        ],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "Real firmware Raft symbols found; PostgreSQL URL belongs to monitoring server logger. Firmware correctness not reviewed.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "vec-h",
+      "sha": "a6b62a0e502d11301634ae4b22788db75057a442",
+      "targeted_refs": [
+        {
+          "path": "maxvec/src/maximus/indexes/faiss/faiss_index.cpp",
+          "start": 13,
+          "end": 24,
+          "url": "https://github.com/mageirakos/vec-h/blob/a6b62a0e502d11301634ae4b22788db75057a442/maxvec/src/maximus/indexes/faiss/faiss_index.cpp#L13-L24"
+        }
+      ],
+      "tracked_code_samples": [
+        "maxvec/benchmarks/big-vector-bench/big_vector_bench.cpp",
+        "maxvec/benchmarks/big-vector-bench/queries.cpp",
+        "maxvec/benchmarks/big-vector-bench/utils.cpp",
+        "maxvec/benchmarks/maxbench.cpp",
+        "maxvec/results/check_parquet_file.py",
+        "maxvec/results/parse_caliper.py",
+        "maxvec/results/parse_varbatch.py",
+        "maxvec/results/plot_caliper.py"
+      ],
+      "status": "GPU RAFT namespace boundary confirmed",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "Faiss/CUDA includes and raft::neighbors::detail declare ANN runtime flag, not consensus; no cluster-protocol implication.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "cauchy",
+      "sha": "31fea86987c43d23066e3828a7e1dae9f18509a7",
+      "targeted_refs": [
+        {
+          "path": "src/crdt/lww_register.c",
+          "start": 26,
+          "end": 43,
+          "url": "https://github.com/wienerlabs/cauchy/blob/31fea86987c43d23066e3828a7e1dae9f18509a7/src/crdt/lww_register.c#L26-L43"
+        }
+      ],
+      "tracked_code_samples": [
+        "include/cauchy/atomic.h",
+        "include/cauchy/cauchy.h",
+        "include/cauchy/crdt/2p_set.h",
+        "include/cauchy/crdt/g_counter.h",
+        "include/cauchy/crdt/g_set.h",
+        "include/cauchy/crdt/lww_register.h",
+        "include/cauchy/crdt/or_set.h",
+        "include/cauchy/crdt/pn_counter.h"
+      ],
+      "status": "CRDT semantic boundary confirmed",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "LWW picks timestamp then node_id and returns local result; no PG consensus implementation inferred; wider system unreviewed.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "canonical-watcher",
+      "sha": "8f8ae2dcaa91e8769b8c8b06ff6b0754110067b6",
+      "targeted_refs": [
+        {
+          "path": "src/raft_controller.py",
+          "start": 83,
+          "end": 126,
+          "url": "https://github.com/canonical/postgresql-watcher-operator/blob/8f8ae2dcaa91e8769b8c8b06ff6b0754110067b6/src/raft_controller.py#L83-L126"
+        },
+        {
+          "path": "templates/watcher.service.j2",
+          "start": 6,
+          "end": 16,
+          "url": "https://github.com/canonical/postgresql-watcher-operator/blob/8f8ae2dcaa91e8769b8c8b06ff6b0754110067b6/templates/watcher.service.j2#L6-L16"
+        }
+      ],
+      "tracked_code_samples": [
+        "lib/charms/data_platform_libs/v1/data_models.py",
+        "src/charm.py",
+        "src/config.py",
+        "src/constants.py",
+        "src/raft_controller.py",
+        "src/relations/watcher_requirer.py",
+        "tests/integration/__init__.py",
+        "tests/integration/architecture.py"
+      ],
+      "status": "external packaged Patroni witness boundary confirmed",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/canonical--postgresql-watcher-operator/src/raft_controller.py:56:# charmed-postgresql.patroni-raft-controller can access it.",
+          "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/canonical--postgresql-watcher-operator/tests/unit/test_watcher_requirer.py:278:            mock_raft = MagicMock()"
+        ],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "Python systemd management plus ExecStart patroni-raft-controller; package pin addendum by root not independently expanded to snap engine.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "raftlab-nestjs",
+      "sha": "4ea829e9b1bdf2e0efaee0bdb07f0f1bbcef9919",
+      "targeted_refs": [
+        {
+          "path": "src/app.module.ts",
+          "start": 1,
+          "end": 11,
+          "url": "https://github.com/Rishabhdewang/raftlab-nestjs-sequelize-pg/blob/4ea829e9b1bdf2e0efaee0bdb07f0f1bbcef9919/src/app.module.ts#L1-L11"
+        },
+        {
+          "path": "src/core/database/database.provider.ts",
+          "start": 1,
+          "end": 28,
+          "url": "https://github.com/Rishabhdewang/raftlab-nestjs-sequelize-pg/blob/4ea829e9b1bdf2e0efaee0bdb07f0f1bbcef9919/src/core/database/database.provider.ts#L1-L28"
+        }
+      ],
+      "tracked_code_samples": [
+        ".eslintrc.js",
+        "src/app.module.ts",
+        "src/core/constants/index.ts",
+        "src/core/database/database.config.ts",
+        "src/core/database/database.module.ts",
+        "src/core/database/database.provider.ts",
+        "src/core/database/interfaces/database.interface.ts",
+        "src/main.ts"
+      ],
+      "status": "ordinary Sequelize application boundary confirmed",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "AppModule registers CRUD/auth/database modules; database provider directly constructs Sequelize. Name not protocol evidence.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification."
+    },
+    {
+      "dossier": "mha4rdb",
+      "sha": "db44683bb6e940b1b6733c92151480d00c4c743c",
+      "targeted_refs": [
+        {
+          "path": "README.md",
+          "start": 8,
+          "end": 27,
+          "url": "https://github.com/turtacn/mha4rdb/blob/db44683bb6e940b1b6733c92151480d00c4c743c/README.md#L8-L27"
+        },
+        {
+          "path": "README.md",
+          "start": 44,
+          "end": 52,
+          "url": "https://github.com/turtacn/mha4rdb/blob/db44683bb6e940b1b6733c92151480d00c4c743c/README.md#L44-L52"
+        }
+      ],
+      "tracked_code_samples": [],
+      "status": "design-only delegated-engine boundary confirmed",
+      "search": {
+        "command": "rg selected protocol symbols in local working tree, selected source extensions",
+        "sample": [],
+        "scope_note": "local tree only; sparse/vendor exclusions and alternative names remain outside negative conclusion"
+      },
+      "conclusion": "README explicitly requires Vastbase Raft/API support; tracked code samples empty. No private Vastbase engine reconstruction.",
+      "review_date": "2026-12-18",
+      "coverage_limit": "Targeted immutable source excerpts + tracked-tree/source-symbol check only; no full source reread, internet census, build, daemon or product certification.",
+      "tree_code_presence": "no tracked code files found in selected language extensions"
+    }
+  ]
+}
