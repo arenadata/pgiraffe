@@ -27,6 +27,8 @@ Current materials: [PostgreSQL inventory](existing-solutions/postgresql/README.m
 
 **Task:** build an architectural model and a map of user scenarios for PostgreSQL managed by Patroni with etcd and client access through Odyssey or PgBouncer. Compare this cluster's behavior with a direct connection to a single PostgreSQL server and identify the difficulties pgiraffe should eliminate.
 
+**Materials:** [components and architecture variants](postgresql-ha/architecture-overview.md) — the five products' roles, dependencies, possible compositions, connection diagrams and current research boundaries.
+
 ### Model clarification
 
 This is an HA stack with Raft in the etcd coordination store. Using etcd does not mean PostgreSQL WAL is replicated through Raft: Patroni uses built-in PostgreSQL streaming replication. [Patroni replication modes](https://patroni.github.io/latest/replication_modes.html), [etcd purpose and Raft](https://github.com/etcd-io/etcd).

@@ -9,6 +9,7 @@ English notes use filenames without a language suffix; Russian versions use `.ru
 ## Research
 
 - [Research tasks](tasks.md), linked to the [agreed product principles, priorities and architectural choices](../project-principles.md).
+- [PostgreSQL high-availability cluster: components and architecture variants](postgresql-ha/architecture-overview.md) — introductory survey for task 2.
 - [Existing solutions: research approach](existing-solutions/README.md).
 - [Raft for PostgreSQL](existing-solutions/postgresql/README.md).
 - [Raft for other databases and systems with WAL-like logs](existing-solutions/other-databases/README.md).

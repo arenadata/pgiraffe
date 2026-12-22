@@ -9,6 +9,7 @@
 ## Исследования
 
 - [Задачи на исследование](tasks.ru.md), связанные с [согласованными продуктовыми принципами, приоритетами и архитектурными выборами](../project-principles.ru.md).
+- [Отказоустойчивый кластер PostgreSQL: компоненты и варианты архитектуры](postgresql-ha/architecture-overview.ru.md) — вводный обзор по задаче №2.
 - [Существующие решения: подход к исследованию](existing-solutions/README.ru.md).
 - [Raft для PostgreSQL](existing-solutions/postgresql/README.ru.md).
 - [Raft для других СУБД и систем с WAL-подобным журналом](existing-solutions/other-databases/README.ru.md).
