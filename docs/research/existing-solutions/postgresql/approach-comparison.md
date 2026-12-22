@@ -1,6 +1,6 @@
 # PostgreSQL replication: nine approaches
 
-English | [Русский](approach-comparison.ru.md) | [Method](comparison-methodology.md) | [8. Setup and migration](#8-setup-and-migration)
+English | [Русский](approach-comparison.ru.md) | [Method](comparison-methodology.md) | [8. Setup and migration](#8-setup-and-migration) | [Topology diagrams](#appendix-topology-and-channels)
 
 **Three of nine systems use agreement to select the database WAL history.** Four use native physical replication with separate promotion rules. Two extensions do not replicate ordinary tables. These groups describe mechanisms, not reliability scores.
 
@@ -367,3 +367,107 @@ postgresql:
 | B2 | Backup only: `pg_dumpall --globals-only > globals.sql`, `pg_dump -Fc -f db.dump DB`. PG 16 tools reject newer servers. Verify restore on stock PG. No verified loader maps schema, redistributes rows and admits members. No cutover. Without catch-up a future copy needs a write pause through A5 and validation. Keep the source authoritative. | **inference**. **unknown**. [pg_dump](https://www.postgresql.org/docs/16/app-pgdump.html), [Limits](https://github.com/arenadata/pgiraffe/blob/650b837cdc52fc495d11cbbd02bb624c63666cfe/docs/research/existing-solutions/postgresql/shardpg/admin-experience.md#L21-L25). |
 
 **Proposal:** reuse the fresh-path guard and common-prefix comparison. Require separate proof of apply before exposing the new endpoint.
+
+## Appendix. Topology and channels
+
+What crosses the network? [PolarDB](#a1-polardb-x-paxos) sends WAL and descriptors separately. [Dirac](#a2-dirac) carries WAL in Raft entries. [Neon](#a3-neon) sends WAL to external voters. [BiHA](#a4-biha) separates elections from physical replication.
+
+**Legend.** Solid arrows carry payloads. Dashed arrows show control, acknowledgements or local conditions. Boxes group local components. Placement is illustrative. Arrows show logical flows, not socket counts or connection initiators. Other peers are omitted or grouped. One peer reply does not imply a quorum.
+
+### A1. PolarDB X-Paxos
+
+```mermaid
+flowchart TB
+    App["Application / driver"] -->|"SQL"| PG
+    subgraph A["Leader node"]
+        PG["PG / walsender"]
+        XA["X-Paxos leader"]
+        PG -.->|"local flush LSN"| XA
+        XA -.->|"quorum LSN"| PG
+    end
+    subgraph B["Data follower"]
+        RX["walreceiver"]
+        XB["X-Paxos follower"]
+        RX -.->|"WAL flush"| XB
+        RX -->|"local WAL"| Redo["PostgreSQL redo"]
+        XB -.->|"committed LSN limit"| Redo
+    end
+    PG -->|"physical WAL"| RX
+    XA -->|"descriptor"| XB
+    XB -.->|"accepted index"| XA
+```
+
+**Source check, normal synchronous DMA path.** The descriptor carries the term, index, timeline and WAL end LSN. The follower checks physical flush progress before appending the descriptor. It flushes the descriptor batch before replying. The quorum position limits streaming redo. The reply does not confirm redo.
+
+**Evidence:** [PolarDB client:7–11](polardb-x-paxos/user-experience.md#1-normal-operation), [flush and redo:88–106](polardb-x-paxos/architecture-analysis.md#1-consensus-and-wal), [descriptor:151–157](polardb-x-paxos/architecture-analysis.md#6-log-unit-producer-and-apply).
+
+### A2. Dirac
+
+```mermaid
+flowchart TB
+    App["Application"] -->|"SQL"| Proxy["pg_raft_proxy"]
+    Proxy -->|"SQL to serving leader"| PG
+    subgraph A["Leader node"]
+        PG["PostgreSQL"]
+        LA["Raft daemon / ledger"]
+        PG -->|"local WAL: FUSE or hook capture"| LA
+        LA -.->|"optional SyncAcker feedback"| PG
+    end
+    subgraph B["Follower node"]
+        LB["Raft daemon / ledger"]
+        LB -->|"committed bytes in raft/wal"| Sender["WalSenderServer"]
+        Sender -->|"Unix socket: physical WAL"| RX["PG walreceiver / redo"]
+    end
+    LA -->|"AppendEntries: operations and WAL bytes"| LB
+    LB -.->|"matching index"| LA
+```
+
+**Source check.** One logical peer stream carries operations and their WAL payload. Follower disk synchronization depends on `follower_sync`. Raft apply produces the local WAL stream before PostgreSQL redo. Only FUSE with `sync_rep` uses `SyncAcker` on TCP loopback to release a primary wait. It does not feed the standby.
+
+**Evidence:** [Dirac proxy and capture:62–71](dirac-pg-raft/architecture-overview.md#shared-architecture-and-diagram-conventions), [peer and local channels:86–106](dirac-pg-raft/commit-barrier-analysis.md#replication-four-stages-and-their-acknowledgements), [SyncAcker:73–82](dirac-pg-raft/architecture-overview.md#independent-wait-setting).
+
+### A3. Neon
+
+```mermaid
+flowchart TB
+    App["Application"] -->|"SQL"| Proxy["Hosted endpoint proxy"]
+    Proxy -->|"SQL"| PG
+    subgraph C["Write compute"]
+        PG["PostgreSQL"]
+        WP["WAL proposer worker"]
+        PG -->|"locally flushed WAL"| WP
+        WP -.->|"quorum LSN to SyncRep"| PG
+    end
+    WP -->|"START_WAL_PUSH: WAL, term, commit LSN"| SK["Safekeeper voters"]
+    SK -.->|"per voter: complete-record flush LSN"| WP
+    SK -->|"committed WAL"| PS["Page server"]
+    PS -->|"versioned pages"| PG
+```
+
+**Source check with documented hosted routing.** The proposer filters replies by term start and computes the majority flush position. Joint membership requires both majorities. Ordinary page ingestion is downstream. A quorum flush does not confirm page persistence.
+
+**Evidence:** [Neon page path:5–16](neon-safekeepers/architecture-overview.md#neon-safekeepers-architecture-overview), [proxy:124–128](neon-safekeepers/architecture-analysis.md#2-primary-change-and-clients), [quorum and ingest:100–108](neon-safekeepers/architecture-analysis.md#1-wal-head-commit-and-apply), [push and feedback:152–158](neon-safekeepers/architecture-analysis.md#5-transport-and-operating-modes), [append header:166–170](neon-safekeepers/architecture-analysis.md#6-consensus-payload-and-application).
+
+### A4. BiHA
+
+```mermaid
+flowchart TB
+    App["Application"] -->|"SQL to LEADER_RW"| PG
+    subgraph A["Leader node"]
+        PG["PG / walsender"]
+        CA["BiHA worker"]
+        CA -.->|"settings"| PG
+    end
+    subgraph B["Data follower"]
+        RX["PG / walreceiver"]
+        CB["BiHA worker"]
+        CB -.->|"role"| RX
+    end
+    PG -->|"physical WAL"| RX
+    RX -.->|"WAL positions"| PG
+    CA <-.->|"votes, heartbeats"| CB
+```
+
+**Vendor documentation.** The client selects the writer. PostgreSQL reports write, flush and replay positions. Election votes do not acknowledge WAL. Default asynchronous commit needs no remote reply. Strict `ANY k` with `synchronous_commit=on` waits for `k` eligible flushes. The manual does not establish a consensus replay limit or the exact patched wait sites.
+
+**Evidence:** [BiHA client:25–29](biha/architecture-analysis.md#2-client-operation-during-primary-change), [thresholds:7–19](biha/architecture-analysis.md#1-wal-and-consensus-boundaries), [waits:53–65](biha/architecture-analysis.md#5-replication-transport-and-commit-wait), [control:69–73](biha/architecture-analysis.md#6-log-unit-producer-and-apply).

@@ -2,13 +2,47 @@
 
 **Architecture draft. Placement is open.** Each node could run Raft in a PostgreSQL background worker or a standalone daemon. In both proposals, Raft sends WAL bytes between nodes through its own protocol. Neither uses PostgreSQL physical streaming, synchronous or asynchronous.
 
-```text
-PostgreSQL A       local adapter A       Raft A          Raft B       local adapter B       PostgreSQL B
-WAL generation ──► publish WAL range ──► send ─────────► persist ──► supply WAL range ───► check before redo
-SQL visibility ◄── verify authority ◄─── commit ◄─────── durable match
+**Proposal A. PostgreSQL starts the worker.** A server restart interrupts its Raft loop.
+
+```mermaid
+flowchart TB
+    App["Application"] -->|"SQL"| PG
+    subgraph A["Node A / PostgreSQL"]
+        PG["Backend / publication check"]
+        RA["Raft background worker"]
+        PG -->|"shared WAL range"| RA
+        RA -.->|"latch: quorum progress"| PG
+    end
+    subgraph B["Node B / PostgreSQL"]
+        RB["Raft background worker"]
+        RB -->|"local WAL"| Redo["Check history and prefix before redo"]
+    end
+    RA -->|"custom Raft: term and WAL bytes"| RB
+    RB -.->|"durable match"| RA
 ```
 
-The diagram shows one peer. A reply counts toward a quorum. It does not by itself authorize publication. Compare the [process boundaries](#1-process-boundaries), [failure and restart rules](#2-failure-and-restart-rules) and [tests](#3-tests-that-could-change-the-choice) under the same client guarantees.
+**Proposal B. A supervisor starts the daemon.** The daemon can outlive PostgreSQL. It must revalidate storage and identity before voting.
+
+```mermaid
+flowchart TB
+    App["Application"] -->|"SQL"| PG
+    subgraph A["Node A"]
+        PG["PostgreSQL / publication check"]
+        RA["Standalone Raft daemon"]
+        PG -->|"local socket: WAL bytes"| RA
+        RA -.->|"socket: quorum progress"| PG
+    end
+    subgraph B["Node B"]
+        RB["Standalone Raft daemon"]
+        RB -->|"local adapter: WAL"| Redo["PostgreSQL: check history and prefix before redo"]
+    end
+    RA -->|"custom Raft: term and WAL bytes"| RB
+    RB -.->|"durable match"| RA
+```
+
+**Legend.** Solid arrows carry data. Dashed arrows report progress. Each example shows one peer and one local interface. Other voters are omitted. A durable match counts toward a quorum. PostgreSQL must check agreement and current authority before publication. Recovery must also check WAL read directly from disk.
+
+Compare the [four existing topologies](../../research/existing-solutions/postgresql/approach-comparison.md#appendix-topology-and-channels), [process boundaries](#1-process-boundaries), [failure and restart rules](#2-failure-and-restart-rules) and [tests](#3-tests-that-could-change-the-choice) under the same client guarantees.
 
 **Sources:** [project-principles.md:13–33, priorities](../../project-principles.md#the-cluster-should-behave-like-one-postgresql-server), [project-principles.md:35–45, transport constraint](../../project-principles.md#4-architectural-constraint-implement-replication-through-raft).
 

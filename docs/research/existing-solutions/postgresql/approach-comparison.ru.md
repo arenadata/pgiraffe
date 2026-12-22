@@ -1,6 +1,6 @@
 # Репликация PostgreSQL: девять подходов
 
-[English](approach-comparison.md) | Русский | [Методика](comparison-methodology.ru.md) | [8. Установка и миграция](#8-установка-и-миграция)
+[English](approach-comparison.md) | Русский | [Методика](comparison-methodology.ru.md) | [8. Установка и миграция](#8-установка-и-миграция) | [Схемы топологии](#приложение-топология-и-каналы)
 
 **В трёх из девяти систем консенсус определяет историю WAL базы данных.** Четыре используют штатную физическую репликацию и отдельные правила повышения узла. Два расширения не реплицируют обычные таблицы. Это классификация механизмов, а не рейтинг надёжности.
 
@@ -367,3 +367,107 @@ postgresql:
 | B2 | Только резервная копия: `pg_dumpall --globals-only > globals.sql`, `pg_dump -Fc -f db.dump DB`. Утилиты PG 16 отвергают более новые серверы. Проверьте восстановление на штатном PG. Нет проверенного загрузчика для сопоставления схемы, перераспределения строк и приёма узлов. Не переключайте клиентов. Без передачи изменений будущая копия потребует остановки записи до конца A5 и проверки. Сохраните источник как основной сервер. | **вывод**. **неизвестно**. [pg_dump](https://www.postgresql.org/docs/16/app-pgdump.html), [Границы](https://github.com/arenadata/pgiraffe/blob/650b837cdc52fc495d11cbbd02bb624c63666cfe/docs/research/existing-solutions/postgresql/shardpg/admin-experience.md#L21-L25). |
 
 **Предложение:** Использовать проверку нового пути и сравнение общего префикса. До публикации нового адреса отдельно подтвердить применение.
+
+## Приложение. Топология и каналы
+
+Что передаётся по сети? [PolarDB](#a1-polardb-x-paxos) передаёт WAL и дескрипторы отдельно. [Dirac](#a2-dirac) включает WAL в записи Raft. [Neon](#a3-neon) отправляет WAL внешним голосующим узлам. [BiHA](#a4-biha) разделяет выборы и физическую репликацию.
+
+**Обозначения.** Сплошные стрелки показывают передачу данных. Пунктир обозначает управление, подтверждения или локальные условия. Рамки объединяют локальные компоненты. Размещение дано для примера. Стрелки показывают логические потоки, а не число сокетов или инициаторов соединений. Остальные узлы опущены или объединены в группу. Один ответ узла сам по себе не означает кворум.
+
+### A1. PolarDB X-Paxos
+
+```mermaid
+flowchart TB
+    App["Приложение / драйвер"] -->|"SQL"| PG
+    subgraph A["Ведущий узел"]
+        PG["PG / walsender"]
+        XA["Лидер X-Paxos"]
+        PG -.->|"LSN локального сброса"| XA
+        XA -.->|"LSN кворума"| PG
+    end
+    subgraph B["Реплика данных"]
+        RX["walreceiver"]
+        XB["Ведомый X-Paxos"]
+        RX -.->|"сброс WAL"| XB
+        RX -->|"локальный WAL"| Redo["Воспроизведение PostgreSQL"]
+        XB -.->|"предел: согласованный LSN"| Redo
+    end
+    PG -->|"физический WAL"| RX
+    XA -->|"дескриптор"| XB
+    XB -.->|"принятый индекс"| XA
+```
+
+**Проверка кода, обычный синхронный путь DMA.** Дескриптор содержит срок полномочий, индекс, линию истории и конечный LSN диапазона WAL. Перед добавлением дескриптора реплика проверяет позицию сброса физического WAL. Перед ответом она сбрасывает на диск пакет дескрипторов. Позиция кворума ограничивает потоковое воспроизведение. Ответ не подтверждает воспроизведение.
+
+**Основания:** [клиент PolarDB:7–11](polardb-x-paxos/user-experience.md#1-normal-operation), [сброс и воспроизведение:88–106](polardb-x-paxos/architecture-analysis.md#1-consensus-and-wal), [дескриптор:151–157](polardb-x-paxos/architecture-analysis.md#6-log-unit-producer-and-apply).
+
+### A2. Dirac
+
+```mermaid
+flowchart TB
+    App["Приложение"] -->|"SQL"| Proxy["pg_raft_proxy"]
+    Proxy -->|"SQL к готовому лидеру"| PG
+    subgraph A["Ведущий узел"]
+        PG["PostgreSQL"]
+        LA["Демон Raft / журнал"]
+        PG -->|"локальный WAL: FUSE или перехватчик"| LA
+        LA -.->|"ответ SyncAcker при его использовании"| PG
+    end
+    subgraph B["Ведомый узел"]
+        LB["Демон Raft / журнал"]
+        LB -->|"согласованные байты в raft/wal"| Sender["WalSenderServer"]
+        Sender -->|"сокет Unix: физический WAL"| RX["walreceiver PG / воспроизведение"]
+    end
+    LA -->|"AppendEntries: операции и байты WAL"| LB
+    LB -.->|"совпавший индекс"| LA
+```
+
+**Проверка кода.** Один логический поток между узлами переносит операции и их данные WAL. Синхронизация диска ведомого узла зависит от `follower_sync`. Применение Raft формирует локальный поток WAL до воспроизведения PostgreSQL. Только FUSE с `sync_rep` использует `SyncAcker` через локальное соединение TCP для завершения ожидания на ведущем узле. Этот канал не доставляет WAL на реплику.
+
+**Основания:** [прокси и перехват Dirac:62–71](dirac-pg-raft/architecture-overview.md#shared-architecture-and-diagram-conventions), [межузловые и локальные каналы:86–106](dirac-pg-raft/commit-barrier-analysis.md#replication-four-stages-and-their-acknowledgements), [SyncAcker:73–82](dirac-pg-raft/architecture-overview.md#independent-wait-setting).
+
+### A3. Neon
+
+```mermaid
+flowchart TB
+    App["Приложение"] -->|"SQL"| Proxy["Прокси облачного сервиса"]
+    Proxy -->|"SQL"| PG
+    subgraph C["Вычислительный узел записи"]
+        PG["PostgreSQL"]
+        WP["Процесс WAL proposer"]
+        PG -->|"локально сброшенный WAL"| WP
+        WP -.->|"LSN кворума для SyncRep"| PG
+    end
+    WP -->|"START_WAL_PUSH: WAL, срок, LSN фиксации"| SK["Голосующие узлы Safekeeper"]
+    SK -.->|"от каждого: LSN сброса полной записи"| WP
+    SK -->|"согласованный WAL"| PS["Сервер страниц"]
+    PS -->|"версии страниц"| PG
+```
+
+**Проверка кода и документированная облачная маршрутизация.** Процесс proposer фильтрует ответы по началу срока и вычисляет позицию сброса большинства. Для совместной конфигурации нужны оба большинства. Штатная загрузка на сервер страниц происходит позднее. Сброс кворумом не подтверждает сохранение страниц.
+
+**Основания:** [передача страниц Neon:5–16](neon-safekeepers/architecture-overview.md#neon-safekeepers-architecture-overview), [прокси:124–128](neon-safekeepers/architecture-analysis.md#2-primary-change-and-clients), [кворум и загрузка:100–108](neon-safekeepers/architecture-analysis.md#1-wal-head-commit-and-apply), [передача и ответы:152–158](neon-safekeepers/architecture-analysis.md#5-transport-and-operating-modes), [заголовок:166–170](neon-safekeepers/architecture-analysis.md#6-consensus-payload-and-application).
+
+### A4. BiHA
+
+```mermaid
+flowchart TB
+    App["Приложение"] -->|"SQL к LEADER_RW"| PG
+    subgraph A["Ведущий узел"]
+        PG["PG / walsender"]
+        CA["Процесс BiHA"]
+        CA -.->|"настройки"| PG
+    end
+    subgraph B["Реплика данных"]
+        RX["PG / walreceiver"]
+        CB["Процесс BiHA"]
+        CB -.->|"роль"| RX
+    end
+    PG -->|"физический WAL"| RX
+    RX -.->|"позиции WAL"| PG
+    CA <-.->|"голоса, heartbeat-сообщения"| CB
+```
+
+**Документация поставщика.** Клиент выбирает ведущий узел. PostgreSQL сообщает позиции записи, сброса и воспроизведения. Голоса на выборах не подтверждают WAL. В асинхронном режиме по умолчанию удалённый ответ не нужен. Строгий `ANY k` с `synchronous_commit=on` ждёт сброса на `k` подходящих репликах. Руководство не устанавливает границу воспроизведения по консенсусу и не указывает точные места ожидания в изменённом коде.
+
+**Основания:** [клиент BiHA:25–29](biha/architecture-analysis.md#2-client-operation-during-primary-change), [пороги:7–19](biha/architecture-analysis.md#1-wal-and-consensus-boundaries), [ожидания:53–65](biha/architecture-analysis.md#5-replication-transport-and-commit-wait), [управление:69–73](biha/architecture-analysis.md#6-log-unit-producer-and-apply).
