@@ -1,6 +1,6 @@
 # PostgreSQL replication: nine approaches
 
-English | [Русский](approach-comparison.ru.md)
+English | [Русский](approach-comparison.ru.md) | [Method](comparison-methodology.md)
 
 **Three of nine systems use agreement to select the database WAL history.** Four use native physical replication with separate promotion rules. Two extensions do not replicate ordinary tables. These groups describe mechanisms, not reliability scores.
 
