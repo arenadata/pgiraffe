@@ -24,7 +24,7 @@ PartWALXactCallback PRE_COMMIT посылает fileset/freeze updates, зате
 
 ## Projection, restart и состав
 
-raft_apply_partition_primary пишет SQL projection с term fence. Реализация описывает RPC transaction rollback после продвижения shared-memory last_applied; fallback использует durable local promotion markers вместо доверия одной SQL row. Stale-role check отличает consensus leadership от временного ingress fence. RDL commit, shared apply и committed SQL projection нельзя приравнивать. Полный rebuild/reconciliation после любого rollback не установлен. Membership module разделяет appended/effective и committed configuration, требует old и new majorities; admin capability устанавливает change control group, не автоматический physical admission произвольной data group. RDL snapshot не равен relation-files baseline. Дополнения ниже устанавливают source ordering maintenance-baseline/replay/resumable admission. Physical transport/fork coverage, concurrent errors и integration fault tests остаются неполными; ACTIVE admission не выдаёт vote.
+Control SQL projection использует term fence. Текущий `ctrl_apply_finish` после SQL COMMIT flush-ит `XactLastCommitEnd`, затем под guard владельца продвигает shared `last_applied`; abort/prepare не продвигают его. Early-cursor rollback comment в `raft_apply.c` исторический, это не текущий порядок публикации. Post-commit errors fence-ят группу; idempotent restart между SQL effects, RDL и hardstate остаётся отдельной доказательной обязанностью. Membership module разделяет appended/effective и committed configuration, требует old и new majorities; admin capability устанавливает change control group, не автоматический physical admission произвольной data group. RDL snapshot не равен relation-files baseline. Дополнения ниже устанавливают source ordering maintenance-baseline/replay/resumable admission. Physical transport/fork coverage, concurrent errors и integration fault tests остаются неполными; ACTIVE admission не выдаёт vote.
 
 Исходники: [pg-raft-src/src/raft_apply.c:328–458](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_apply.c#L328-L458), [pg-raft-src/src/raft_membership.c:291–308](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_membership.c#L291-L308), [pg-raft-src/src/raft_membership.c:545–585](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_membership.c#L545-L585), [pg-raft-src/src/raft_consensus.c:1820–1838](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L1820-L1838).
 
@@ -35,7 +35,7 @@ raft_apply_partition_primary пишет SQL projection с term fence. Реали
 | Hardstate; group owner | Temp/sync/rename/dirsync | Term/vote каждой группы | Group reload; identity fences |
 | RDL; journal owner | Event fdatasync; poison при uncertain error | Entries, ingress, commit различны | Scan с identity без blind cursor reuse |
 | ParWAL/physical/shard clog | Отдельная persistence physical и verdict | DATA/PREPARE до terminal verdict | Pending decision retry; staged baseline source path разобран ниже, runtime install не испытан |
-| SQL projection/applied cursor | SQL transactional, cursor shared memory | Расходятся после RPC rollback | Durable local markers; полный rebuild не установлен |
+| SQL projection/applied cursor | SQL COMMIT + native WAL flush до cursor | Abort не продвигает; post-commit error fence | Повтор после эффекта до сохранённого cursor требует idempotent recovery |
 
 ## Состояние и crash windows
 
@@ -45,7 +45,7 @@ raft_apply_partition_primary пишет SQL projection с term fence. Реали
 | --- | --- |
 | Durable RDL → event fsync |module tests успешны; PG integration частично |
 | Prepared verdict → shard quorum → clog |source ordering установлен; GXACT restart частично |
-| SQL projection → last_applied |отдельные transactions; полный rebuild не установлен |
+| SQL projection → last_applied |Post-commit flush/cursor guard; полная restart composition не доказана |
 | Physical baseline → membership |OPEN/END/checkpoint/admission source ordering разобран ниже; transport/fork/concurrency/runtime не закрыты |
 
 ## Ответы Q1–Q20
@@ -57,21 +57,21 @@ raft_apply_partition_primary пишет SQL projection с term fence. Реали
 | Q3 | Term и generation/incarnation |
 | Q4 | Hardstate/RDL/ParWAL/SQL projections |
 | Q5 | Descriptors, ingress и txn markers различны |
-| Q6 | Current-term commit rule разобран; mandatory native WAL term-start entry не установлен. |
+| Q6 | Current-term commit + data-group identity-bound OP_NOOP; capture требует committed epoch. |
 | Q7 | Патченные WAL/buffer hooks; dedicated native consensus rmgr в этом разборе не установлен. |
 | Q8 | RDL term/index reconstruction отдельно от native WAL-position term map. |
 | Q9 | Snapshot не physical baseline |
 | Q10 | Commit cap по matched request |
 | Q11 | Ingress/repair fences; полный repair неполон |
-| Q12 | Writer/ingress admission есть; bound не измерен |
+| Q12 | Capture проверяет last-commit+pending_ingress < capacity-2; это не bound native WAL/PGDATA divergence или времени repair. |
 | Q13 | Стоимость repair не измерена |
 | Q14 | Custom partition storage; persistence proof частичен |
 | Q15 | Maintenance baseline/admission receipt установлены; transport/fault tests частично |
 | Q16 | Shard verdict gates отдельно от native MVCC |
-| Q17 | Read ingress fences; freshness proof неполон |
-| Q18 | Projection/publication coupling частично |
+| Q17 | Fresh group quorum read barrier реализован; arbitrary SQL snapshot/lock composition не доказана. |
+| Q18 | Applied cursor после callback flush; SQL ProcArray exit раньше callback — это разные publication points. |
 | Q19 | Read/lock interactions не завершены |
-| Q20 | Current-term commit есть; аналогия native promotion ограничена |
+| Q20 | Epoch barrier + settlement всего captured decision prefix; это отдельный RDL, не native-WAL-only design. |
 
 ## Проверки и незавершённое
 
@@ -94,3 +94,52 @@ Producer baseline — maintenance protocol, не online fuzzy snapshot. shard_ba
 Learner import остаётся never-voted STAGING: проверяются authenticated origin и точный retained prefix; RDP import сохраняет minimum reader capability/origin, entries, commit и config checkpoint без выдачи physical/replay progress. Physical inventory проверяется независимо. Admission требует matching committed FULL/END, replay_catchup до import_plsn, catalog/baseline proof, затем durable admission receipt до history/seen/hardstate и ACTIVE publication. Resume сверяет тот же receipt и frozen prefix вместо импорта иной history после crash. Durable hardstate/log восстанавливаются до открытия live group slot. Return явно содержит voting_granted_by_this_operation=false и source_cleanup_allowed=false. ACTIVE local admission поэтому не voter change и не разрешение удалять donor. Точное покрытие physical transport/redo, concurrent errors и всех поддерживаемых relation forks ещё требует integration tests; трасса не удостоверяет весь data-group protocol.
 
 [pg-partdist-src/src/wal/shard_fileset.c:844–920](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/wal/shard_fileset.c#L844-L920), [pg-partdist-src/src/wal/shard_fileset.c:980–1125](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/wal/shard_fileset.c#L980-L1125), [pg-partdist-src/src/replay/replay_worker.c:2233–2278](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/replay/replay_worker.c#L2233-L2278), [pg-partdist-src/src/replay/shard_replay.c:2200–2245](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/replay/shard_replay.c#L2200-L2245), [pg-partdist-src/src/replay/shard_replay.c:2620–2643](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/replay/shard_replay.c#L2620-L2643), [pg-partdist-src/src/replay/shard_replay.c:3310–3441](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/replay/shard_replay.c#L3310-L3441), [pg-partdist-src/src/replay/replay_checkpoint.c:220–278](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/replay/replay_checkpoint.c#L220-L278), [pg-raft-src/src/raft_consensus.c:28155–28210](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L28155-L28210), [pg-raft-src/src/raft_consensus.c:28345–28545](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L28345-L28545), [pg-raft-src/src/raft_data_prefix.c:159–204](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_data_prefix.c#L159-L204).
+
+<a id="static-2026-12-22"></a>
+
+## Статическое углубление 2026-12-22
+
+Уточнён текущий путь control apply: исторический комментарий о cursor, опередившем SQL rollback, не заменяет проверку `ctrl_apply_finish`. Текущий callback flush-ит native commit WAL до публикации cursor; ACK follower отдельно не ждёт SQL apply. См. [подробную цепочку](commit-barrier-analysis.ru.md) и [реестр](source-verification.ru.md). [Callback][apply], [ACK][follower].
+
+[Six-question brief](analysis-brief.ru.md) · [Components](project-overview.ru.md) · [Diagrams](architecture-overview.ru.md) · [Commit/recovery chains](commit-barrier-analysis.ru.md) · [Source register](source-verification.ru.md) · [UX](user-experience.ru.md) · [Administration](admin-experience.ru.md) · [PGiraffe takeaways](design-takeaways.ru.md).
+
+
+Уточнение granularity: ParWAL entry в RDL содержит descriptor и hex-копию physical payload; ingress evidence — отдельный event. [Encoder][entry-encode], [append][entry-store], [полная цепочка](commit-barrier-analysis.ru.md).
+
+## Результат независимой перепроверки
+
+Разделены ordinary COMMIT и registered/legacy PREPARE; схема больше не помещает quorum до callback. Проверены data-group epoch admission, fresh group read quorum и DTX captured-prefix settlement. Native ProcArray exit и applied-cursor callback — разные границы. Mixed managed/unmanaged writes не имеют доказанной общей атомарности. [Подробности](commit-barrier-analysis.ru.md), [batch][prepare-wrapper], [epoch][capture-epoch], [read quorum][read-probe], [SQL publication][pg-callback-order].
+
+[apply]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L12395-L12545
+[follower]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L20529-L20580
+
+[entry-encode]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L5828-L5855
+[entry-store]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L6610-L6635
+
+[prepare-wrapper]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/dtx/dtx_participant.c#L167-L188
+
+[capture-epoch]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L7280-L7345
+
+[read-probe]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L26452-L26526
+
+[pg-callback-order]: https://github.com/postgres/postgres/blob/e9067809ee722ed18152baed2191eaf92d770b29/src/backend/access/transam/xact.c#L2288-L2323
+
+**Divergence marker имеет собственную persistence-цепочку.** `ShardMarkDiverged` сериализует запись с storage/conflict-replay переходами. Writer требует `fsync=on`, пишет exclusive temporary file, синхронизирует файл, делает durable rename и directory sync. Поэтому успешно установленный marker не откатывается вместе с SQL ABORT. Он записывается уже после замеченной ошибки replication: это не общий pre-modification intent и не доказательство, что любой crash после изменения страницы обязательно оставит marker. Marker также не исправляет сами страницы. [Caller/locks][divergence-marker], [file protocol][divergence-sync].
+
+**Автоматический query gate и fresh quorum barrier — разные пути.** `ShardGuardCheckPlan` вызывает `ShardReplicaAccessGate` для relation из plan rtable; pure SELECT сначала может подождать reconciliation ingress. На рассматриваемом managed-shard пути `ShardLeaderGate` через rendezvous callbacks проверяет local role/readiness и `service_ready_term == current term`. В прогретом пути это чтение локального состояния под locks, а не новый `group_read_barrier_probe` с сетевым quorum для каждого SELECT. Service term публикуется после успешной promotion/catch-up проверки. Cold restoration, overrides и прочие SQL paths имеют отдельные условия. Это конкретный local service gate; не следует подменять им ReadIndex или полное доказательство snapshot/lock semantics. [Query caller][query-access-caller], [gate][local-service-gate], [role state][local-role-state], [service getter][service-check], [publication][service-publish], [wiring][role-hook-wiring].
+
+[divergence-marker]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/wal/shard_fileset.c#L4925-L4975
+
+[divergence-sync]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/wal/shard_fileset.c#L4723-L4812
+
+[query-access-caller]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/shard_guard.c#L473-L498
+
+[local-service-gate]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/replay/replay_worker.c#L795-L870
+
+[local-role-state]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L31203-L31260
+
+[service-check]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L31367-L31383
+
+[service-publish]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L17713-L17735
+
+[role-hook-wiring]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/pg_raft.c#L1103-L1118

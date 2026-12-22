@@ -1,5 +1,7 @@
 # xinrongpeng14-web/shardpg
 
+**Независимая перепроверка:** исправлен порядок callbacks на схеме и выделен batched PREPARE. Установлены data-group epoch/no-op guard и свежий quorum read barrier. Post-COMMIT callback защищает applied cursor, но не является общей границей первой видимости SQL. Managed/unmanaged mixed writes имеют отдельное ограничение. [Цепочки и условия](commit-barrier-analysis.ru.md).
+
 **Глубокая перепроверка, 2026-12-18:** Source traces теперь охватывают границы RDL/physical ACK, prepared verdict ordering, maintenance FULL/FPI/CLOG/MVCC/END baseline и learner admission с receipt до hardstate и ACTIVE. Это выбранные установленные по source механизмы; end-to-end failure/concurrency и полный distributed SQL остаются частичными.
 
 [Подробный архитектурный разбор](architecture-analysis.ru.md): цепочки, состояние, crash windows и ответы Q1–Q20.
@@ -15,9 +17,11 @@
 ```text
 патченный захват PG WAL -> partition physical stream (ParWAL)
                        <-> RDL descriptors / ingress evidence с identity
-                           -> Raft commit группы -> physical/application effects
+                           -> Raft commit группы -> follower replay / SQL projections
 control group 0 -> routing/membership; transaction verdicts -> shard state
 ```
+
+Схема показывает дальнейшие эффекты на получателе; primary уже исполняет SQL и меняет buffers при генерации WAL. Это не command-before-execution модель.
 
 ## Журналы, durability и Raft
 
@@ -31,9 +35,9 @@ Vote freshness сравнивает last term, затем index. Выборы с
 
 Проект добавляет WAL insert и buffer/recovery hooks, partition storage/replay. Использует PG workers, libpq RPC, SPI projections и transaction callbacks, но вводит собственное shard transaction/visibility state. Смена shard primary не равна нативному promotion всего инстанса.
 
-`PartWALXactCallback` выполняет pre-commit/pre-prepare. Partition flush сначала реплицирует data, затем создаёт и реплицирует transaction marker. Порядок намеренно не позволяет публиковать committed marker для работы с неудачной попыткой quorum. Native local commit и distributed shard verdict — разные решения. [pg-partdist-src/src/pg_partdist.c](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/pg_partdist.c#L85-L215) [pg-partdist-src/src/wal/partwal_sync.c](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/wal/partwal_sync.c#L2540-L2607)
+`PartWALXactCallback` выполняет pre-commit/pre-prepare. Partition flush сначала реплицирует data, затем создаёт и реплицирует transaction marker. COMMIT marker создаётся только после успешного DATA quorum; его собственное согласование — отдельный этап и может завершиться ошибкой/неизвестным исходом. Native local commit и distributed shard verdict — разные решения. [pg-partdist-src/src/pg_partdist.c](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/pg_partdist.c#L85-L215) [pg-partdist-src/src/wal/partwal_sync.c](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/wal/partwal_sync.c#L2540-L2607)
 
-SQL metadata — проекция: follower ACK должен опираться на durable RDL и matching physical ParWAL, не ждать SQL-table update. Apply-код сам описывает расхождение rollback RPC-транзакции и applied progress в shared memory. Перед трактовкой `last_applied` как durable SQL completion нужно проверить фактическую сверку и восстановление проекций. [pg-raft-src/src/raft_consensus.c](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L20529-L20558) [pg-raft-src/src/raft_apply.c](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_apply.c#L328-L415)
+SQL metadata — проекция: follower ACK опирается на durable RDL и matching physical ParWAL, не ждёт SQL-table update. Текущий `ctrl_apply_finish` после SQL COMMIT вызывает `XLogFlush(XactLastCommitEnd)` и только затем продвигает shared `last_applied`; abort/prepare не продвигают cursor. Исторический комментарий о rollback после раннего cursor не описывает эту текущую цепочку. Сбой после эффекта и до сохранения progress всё ещё требует idempotent recovery. [Callback](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L12395-L12545), [ACK](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L20529-L20580).
 
 ## Membership, recovery и клиент
 
@@ -56,3 +60,23 @@ Repair связывает identity-bound RDL, unresolved ingress/conflict fences
 ## Доступность и лицензия
 
 - `xinrongpeng14-web/shardpg`: публичные исходники; основание лицензии: root license file не найден; права/условия не установлены.
+
+## Полное досье: статический разбор 2026-12-22
+
+Подготовлены RU/EN пары по общей рамке шести вопросов и продуктовым принципам. Это source analysis; новые сборки/тесты/эксперименты не выполнялись. Ранее сохранённые артефакты и даты не меняются.
+
+**ShardPG — патченный PG16/Citus с C-расширениями `pg_raft` и `pg_partdist`, где control group и группы данных согласуют разные состояния.** Data group связывает записи partition WAL с устойчивым RDL; последующий replay и shard-MVCC имеют собственные границы. Это не готовая замена репликации всего экземпляра PostgreSQL.
+
+- [project-overview](project-overview.ru.md)
+- [analysis-brief](analysis-brief.ru.md)
+- [architecture-overview](architecture-overview.ru.md)
+- [architecture-analysis](architecture-analysis.ru.md)
+- [commit-barrier-analysis](commit-barrier-analysis.ru.md)
+- [source-verification](source-verification.ru.md)
+- [user-experience](user-experience.ru.md)
+- [admin-experience](admin-experience.ru.md)
+- [design-takeaways](design-takeaways.ru.md)
+
+RDL включает physical ParWAL payload в hex, а не только descriptors. Точный формат и его стоимость: [барьеры](commit-barrier-analysis.ru.md), [выводы](design-takeaways.ru.md). [Encoder][entry-encode].
+
+[entry-encode]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L5828-L5855

@@ -1,5 +1,7 @@
 # xinrongpeng14-web/shardpg
 
+**Independent recheck:** corrected callback ordering in the diagram and separated batched PREPARE. Established data-group epoch/no-op admission and fresh-quorum read barriers. The post-COMMIT callback protects the applied cursor, not the first visibility of every SQL effect. Mixed managed/unmanaged writes have a separate limitation. [Chains and conditions](commit-barrier-analysis.md).
+
 **Deep recheck, 2026-12-18:** Source traces now cover RDL/physical ACK boundaries, prepared verdict ordering, maintenance FULL/FPI/CLOG/MVCC/END baselines and receipt-before-hardstate-before-ACTIVE learner admission. These are selected source-established mechanisms; end-to-end failure/concurrency and complete distributed SQL coverage remain partial.
 
 [Detailed architecture analysis](architecture-analysis.md): traces, state, crash windows and Q1–Q20 answers.
@@ -15,9 +17,11 @@ PG16/Citus multi-group fork/extension experiment, not full-cluster vanilla WAL R
 ```text
 patched PG WAL capture -> partition physical stream (ParWAL)
                       <-> identity-bound RDL descriptors / ingress evidence
-                          -> per-group Raft commitment -> physical/application effects
+                          -> per-group Raft commitment -> follower replay / SQL projections
 control group 0 -> routing/membership; transaction verdicts -> shard state
 ```
+
+The diagram shows downstream effects at the receiver; primary SQL execution and buffer changes already occur during WAL generation. This is not a command-before-execution model.
 
 ## Logs, durability and Raft
 
@@ -31,9 +35,9 @@ The vote freshness helper compares final term first, then index. Election persis
 
 The project adds WAL insert and buffer/recovery hooks and custom partition storage/replay. It uses PG workers, libpq RPCs, SPI projections and transaction callbacks, while introducing shard transaction/visibility state. Do not equate shard-primary switching with native whole-instance promotion.
 
-`PartWALXactCallback` runs pre-commit/pre-prepare work. Partition flush replicates data before emitting/replicating the transaction marker. The reviewed code intentionally avoids publishing a committed marker for work whose quorum attempt failed. Local native commit and distributed shard verdict are separate decisions. [pg-partdist-src/src/pg_partdist.c](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/pg_partdist.c#L85-L215) [pg-partdist-src/src/wal/partwal_sync.c](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/wal/partwal_sync.c#L2540-L2607)
+`PartWALXactCallback` runs pre-commit/pre-prepare work. Partition flush replicates data before emitting/replicating the transaction marker. A COMMIT marker is created only after successful DATA quorum; its own agreement is a separate step that may fail or have an unknown outcome. Local native commit and distributed shard verdict are separate decisions. [pg-partdist-src/src/pg_partdist.c](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/pg_partdist.c#L85-L215) [pg-partdist-src/src/wal/partwal_sync.c](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-partdist-src/src/wal/partwal_sync.c#L2540-L2607)
 
-SQL metadata is a projection: follower ACKs are intended to rely on durable RDL plus matching physical ParWAL rather than wait for a SQL-table update. The apply code itself records why an RPC transaction rollback and shared-memory applied progress can diverge. Trace actual rebuild/reconciliation paths before treating `last_applied` as durable SQL completion. [pg-raft-src/src/raft_consensus.c](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L20529-L20558) [pg-raft-src/src/raft_apply.c](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_apply.c#L328-L415)
+SQL metadata is a projection: follower ACK relies on durable RDL and matching physical ParWAL, not an SQL-table update. Current `ctrl_apply_finish` calls `XLogFlush(XactLastCommitEnd)` after SQL COMMIT and only then advances shared `last_applied`; abort/prepare do not advance the cursor. The historical early-cursor rollback comment does not describe this current chain. A failure after effects but before saved progress still requires idempotent recovery. [Callback](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L12395-L12545), [ACK](https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L20529-L20580).
 
 ## Membership, recovery and client limits
 
@@ -56,3 +60,23 @@ For PGiraffe, the trace distinguishes descriptor identity, physical bytes, trans
 ## Source/license boundary
 
 - `xinrongpeng14-web/shardpg`: public source; license evidence: no root license file identified; permission/terms not established.
+
+## Expanded dossier: static review, 2026-12-22
+
+RU/EN pairs follow the shared six-question framework and product principles. This is source analysis; no new builds/tests/experiments ran. Earlier artifacts/dates retain their scope.
+
+**ShardPG combines patched PG16/Citus with C extensions `pg_raft` and `pg_partdist`; its control group and data groups agree different state.** A data group binds partition-WAL records to durable RDL; replay and shard MVCC have separate boundaries. This is not a drop-in replacement for whole-instance PostgreSQL replication.
+
+- [project-overview](project-overview.md)
+- [analysis-brief](analysis-brief.md)
+- [architecture-overview](architecture-overview.md)
+- [architecture-analysis](architecture-analysis.md)
+- [commit-barrier-analysis](commit-barrier-analysis.md)
+- [source-verification](source-verification.md)
+- [user-experience](user-experience.md)
+- [admin-experience](admin-experience.md)
+- [design-takeaways](design-takeaways.md)
+
+RDL includes physical ParWAL payload in hex, not descriptors alone. Exact format and cost: [barriers](commit-barrier-analysis.md), [takeaways](design-takeaways.md). [Encoder][entry-encode].
+
+[entry-encode]: https://github.com/xinrongpeng14-web/shardpg/blob/4f4e5453497d6eed1a7fa5944cda488f1e6429fa/pg-raft-src/src/raft_consensus.c#L5828-L5855
