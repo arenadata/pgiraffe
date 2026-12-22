@@ -16,13 +16,13 @@ Compare mechanisms and their limits under the same conditions. The [nine-dossier
 
 Before analysis, fetch the research repository and each available upstream repository with `git fetch <remote> --tags`. Record the previous and proposed full commit IDs. Run `git diff --name-status <old> <new>` in each repository. List added, changed, renamed and removed dossiers, source files, documentation and saved results. For a first review, inventory the selected revision with `git ls-tree -r --name-only <new>`. If a fetch fails, identify the last available revision.
 
-Use the [inventory](README.md) to find candidates. Include a system when its dossier covers the [six questions](analysis-questions.md) with evidence or explicit gaps and identifies client and operator tasks. Record exclusions and reasons. Count one dossier per system. Translations, studies, versions and modes share its ID.
+Use the [inventory](README.md) to find candidates. Include a system when its dossier covers the [seven questions](analysis-questions.md) with evidence or explicit gaps and identifies client and operator tasks. Record exclusions and reasons. Count one dossier per system. Translations, studies, versions and modes share its ID.
 
 For each included system and mode, record both starting conditions for question 7 below. Keep systems with missing instructions in the sample. Mark the gaps separately for A and B.
 
 Pin the dossier revision separately from the server, extensions and dependencies. For vendor material, record the release, URL and access date. Record deployment, topology, defaults and active settings. Keep incompatible versions in separate [evidence rows](#2-record-evidence).
 
-**Sources:** [Report:17](approach-comparison.md), [version example:69](approach-comparison.md#3-initial-state), [questions:59–61](analysis-questions.md).
+**Sources:** [Report:17](approach-comparison.md), [version example:69](approach-comparison.md#3-initial-state), [questions:68–70](analysis-questions.md).
 
 ## 2. Record evidence
 
@@ -54,7 +54,7 @@ For each mode, follow one write from request to recovery. For each [question](an
 
 Cross-check election versus data durability in [BiHA:6–8](../biha.md), WAL ranges in [Neon:32](../neon.md) and separate flush and append paths in [PolarDB:70](../polardb.md). Match revisions before using a study as [evidence](#2-record-evidence).
 
-**Sources:** [Questions:7–59](analysis-questions.md), [report:19–137](approach-comparison.md), studies linked above.
+**Sources:** [Questions:7–57](analysis-questions.md), [report:19–137](approach-comparison.md), studies linked above.
 
 ### Question 7. How does a user set up and verify PostgreSQL replication?
 
@@ -95,4 +95,4 @@ Mark **unknown** when evidence cannot decide, **absent** when evidence rules out
 4. Have the reader reconstruct A and B independently for each mode. Check prerequisites, command order and evidence through the replica check or first gap. For B, also check data preservation, write restrictions, downtime, cutover and rollback. Require a saved result for each claim of observed behavior.
 5. Check each edition independently. Open links and anchors, inspect cited lines and render tables. Compare section order, IDs, modes, evidence labels, test status, limits and arithmetic across languages. Run `git diff --check` and inspect new files too.
 
-**Sources:** [English report:5–17](approach-comparison.md), [Russian report:5–17](approach-comparison.ru.md), [questions:59](analysis-questions.md).
+**Sources:** [English report:5–17](approach-comparison.md), [Russian report:5–17](approach-comparison.ru.md), [questions:68](analysis-questions.md).

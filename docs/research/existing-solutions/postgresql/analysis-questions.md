@@ -56,6 +56,15 @@ What does the agreed log contain: SQL statements or transactions, logical row ch
 - **Creation and application:** who produces the entry's contents and what applying it means — executing SQL, applying logical changes, materializing WAL bytes, or physical redo. Distinguish application in the Raft state machine from subsequent replay in PostgreSQL.
 - **Consensus scope:** does Raft agree on the database changes themselves, or only cluster control state — PostgreSQL primary assignment, configuration and other metadata? If data are transferred separately, explain how that stream relates to the Raft log.
 
+## 7. How does a user set up and verify PostgreSQL replication?
+
+- **A. Bare machines:** which hosts, network connections and storage does the system require? Which services run on each host?
+- **B. Stock PostgreSQL with data and no replication:** does the target accept the existing data format and directory? If not, how does the operator copy or convert the data? How does the operator check existing data and replica catch-up, isolate the old writer and switch clients? How long must writes or service stop? When is rollback still safe, and how can the operator preserve later writes?
+
+For each path, what is the exact sequence of commands and settings on each host, from installation to replica readiness? How does a client connect and commit a unique row in an ordinary table? How can the user verify that row on a replica or through independent recovery? Which steps lack evidence? Which can users reuse as is, simplify or automate?
+
+See [methodology, question 7](comparison-methodology.md#question-7-how-does-a-user-set-up-and-verify-postgresql-replication) and [report §8](approach-comparison.md#8-setup-and-migration).
+
 For each answer, record the mechanism, native PostgreSQL facilities used, code or documentation evidence, and proof boundaries. Explicitly identify missing implementations or unavailable information.
 
 Related material: [PG integration classification](integration-classification.md), [detailed root problems](integration-problems.md), [solutions inventory](README.md).
