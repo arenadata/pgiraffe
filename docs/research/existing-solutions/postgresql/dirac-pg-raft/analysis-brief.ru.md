@@ -10,6 +10,8 @@
 
 **Граница вывода:** по умолчанию sync-флаги ledger выключены, поэтому ACK не означает disk sync большинства; полный repair PGDATA после отклонения хвоста не доказан.
 
+**Граница вывода:** flush-барьер покрывает обычный FlushBuffer; bulk/new-storage writes требуют отдельного анализа, а не общего запрета на любые записи PGDATA. [PG paths](source-verification.ru.md#pg-paths).
+
 Подробнее: [механика барьера](commit-barrier-analysis.ru.md#question-1), [журналы и позиции](commit-barrier-analysis.ru.md#2-позиции-что-именно-движется).
 
 ## 2. Как обеспечивается работа клиента при смене primary?
@@ -25,6 +27,8 @@
 **Узел восстанавливает физический backup из `DirBackupStore`, затем догоняет WAL через свой локальный sender.** Доступ к файловому store между машинами обеспечивается извне. InstallSnapshot переносит ledger, а не PGDATA; отдельный restore стыкуется с журналом проверкой покрытия сегмента backup End-LSN. `needs_backup` запрещает собственное выдвижение, но не голосование/репликацию.
 
 **Проверка и предел:** backup/restore и возврат стёртого участника с InstallSnapshot выполнены. Это прежний ID, не новый участник; прерванная установка, power loss и несовместимая история backup не проверены.
+
+**Статическое уточнение:** численное покрытие End-LSN не проверяет system ID и timeline ancestry при restore; создание backup и повторная проверка восстановленного состояния — разные этапы. [Цепочка и пределы](source-verification.ru.md#recovery).
 
 Подробнее: [источник копии, координаты и catch-up](architecture-analysis.ru.md#initial-state), [backup и snapshot](project-overview.ru.md#backup-snapshot-и-сокращение-журнала).
 

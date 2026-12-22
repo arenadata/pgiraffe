@@ -2,11 +2,13 @@
 
 English | [Русский](architecture-analysis.ru.md)
 
-2026-12-18; `c7e4fd01ad32cf56181e77d43352d74adfb33aef`. Initial source review; the five-question recheck and lifecycle tests were added on 2026-12-21. The full fault audit remains incomplete.
+2026-12-18; `c7e4fd01ad32cf56181e77d43352d74adfb33aef`. Initial source review; lifecycle checks added on 2026-12-21. [Static review of open questions](source-verification.md) — 2026-12-22. The full fault audit remains incomplete.
 
-## Coverage of the five Analysis Questions
+<a id="coverage-of-the-five-analysis-questions"></a>
 
-Rechecked on 2026-12-21 at the same revision. This uses the [five-question framework](../analysis-questions.md); Q1–Q20 below refers to a different shared list.
+## Coverage of the six Analysis Questions
+
+The shared framework contains [six questions](../analysis-questions.md). Q1–Q20 below are separate PGiraffe design questions from [docs/open-questions.md](../../../../open-questions.md). The 2026-12-22 static review adds evidence without extending the scope of executed tests.
 
 | Question | Answer and evidence | Remaining verification |
 | --- | --- | --- |
@@ -15,6 +17,7 @@ Rechecked on 2026-12-21 at the same revision. This uses the [five-question frame
 | 3. Initial state / catch-up | Backup-store → PGDATA → WAL traced; normal backup/restore and wiped-member recovery with InstallSnapshot passed | Crashes during installation, foreign backup history and power-loss durability remain unchecked |
 | 4. Membership changes | Negative answer: membership is fixed; a safe online transition is absent from the inspected configuration/protocol paths | An implementation limitation, not an unanswered question about an existing mechanism |
 | 5. Replication implementation | The [hybrid design](commit-barrier-analysis.md#question-5) is explained across four stages and all capture/wait modes | Durability guarantees depend on the limits of Question 1 |
+| 6. Replicated object | Operation metadata and physical WAL byte ranges; SQL is not replicated as a command | Entry boundaries need not match WAL records or transactions; [brief](analysis-brief.md#6-what-exactly-is-stored-and-replicated-in-the-raft-log) |
 
 New results: [six upstream cases and a libpq scenario](experiments/lifecycle/README.md). Neither the table nor successful normal scenarios establish complete fault tolerance.
 
@@ -137,7 +140,7 @@ The proxy forwards protocol bytes and does not create an SQL ErrorResponse when 
 
 ## Install restart and physical copy details
 
-Ledger::prepare_install scans all received records with verification, requires scan end exactly equal transfer size, syncs file and directory. Ledger::open completes metadata-named install by deleting old ledgers, renaming install and syncing directory; unnamed leftover install is discarded. Local TermFile is outside those named ledger deletions. PgInstance::restore deliberately preserves PGDATA directory inode, removes its contents, then invokes rsync -a from downloaded backup. The inspected copy path has no explicit fsync and no atomic directory switch. needs_backup is therefore a serving/election fence during recovery, not proof of durable physical installation; the next discriminating test is power failure after restored_backup clears the flag but before all copied data is durable.
+Ledger::prepare_install scans all received records with verification, requires scan end exactly equal transfer size, syncs file and directory. Ledger::open completes metadata-named install by deleting old ledgers, renaming install and syncing directory; unnamed leftover install is discarded. Local TermFile is outside those named ledger deletions. PgInstance::restore deliberately preserves PGDATA directory inode, removes its contents, then invokes rsync -a from downloaded backup. The inspected copy path has no explicit fsync and no atomic directory switch. needs_backup inhibits self-election during recovery; the flag alone proves neither durable physical installation nor PG serving readiness; the next discriminating test is power failure after restored_backup clears the flag but before all copied data is durable.
 
 Sources: [src/raft/ledger.cc:514–548](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/ledger.cc#L514-L548), [src/raft/ledger.cc:1766–1840](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/ledger.cc#L1766-L1840), [src/process/pg_instance.cc:434–460](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/process/pg_instance.cc#L434-L460).
 
@@ -176,15 +179,19 @@ Ownership and durability are separate: WAL/ledger payload, local term/vote, comm
 | Q9 | Ledger header plus separate backup |
 | Q10 | Predecessor term/index checked |
 | Q11 | WAL rebuild; page repair incomplete evidence |
-| Q12 | No measured admission bound |
-| Q13 | No rewind/rebuild cost measurements |
-| Q14 | fsync gating versus sync_rep requires page tests |
+| Q12 | No dedicated uncommitted-ledger-gap budget; no numeric bound established |
+| Q13 | No pg_rewind call; WAL rebuild is not a full database rebuild; cost unmeasured |
+| Q14 | Conditional FlushBuffer/truncate protection; bulk/new storage requires separate lifecycle analysis |
 | Q15 | needs_backup plus backup redo/retention |
 | Q16 | Ordinary commit wait; modes change guarantee |
-| Q17 | No SQL ReadIndex established |
-| Q18 | No complete ordered-publication proof |
-| Q19 | No request-bound read/lock proof |
+| Q17 | No dedicated SQL ReadIndex/lease protocol in the inspected path |
+| Q18 | No separate published-SQL-prefix certificate |
+| Q19 | No dedicated ReadIndex/lock-wait algorithm; native hot-standby conflicts remain in PG |
 | Q20 | Independent no-op then guarded promotion |
+
+## Static addition, 2026-12-22
+
+The [S01–S26 register](source-verification.md) separates established mechanisms, conditional conclusions, absent features and missing observations. Additional traces cover [CLOG/SLRU, checkpoint, bulk/DDL and 2PC](source-verification.md#pg-paths): the FlushBuffer conclusion cannot cover all PGDATA. [Figure 8](source-verification.md#figure8) is reasoned through conditionally, separating backend, ledger and working WAL; no new experiment ran. [Recovery](source-verification.md#recovery) distinguishes ledger and PGDATA installation, numeric WAL coverage and absent backup-history validation.
 
 ## Validation and incomplete coverage
 
@@ -201,7 +208,7 @@ The initial review did not build the project. The subsequent [commit-barrier ana
 | P1 / 2 | Application behavior under network failures and a lost COMMIT reply | A separate “commit accepted, reply not delivered” scenario and selected-driver checks; missing request/result dedup is already established |
 | P1 / 3 | Handling of a backup from the same DB but incompatible timeline history | Supply such a copy under controlled conditions; verify recovery rejection and absence of premature serving |
 
-Question 4's research gap is closed with a negative answer: dynamic reconfiguration is absent. Question 5's source/transport/local replay mechanisms are covered; remaining durability checks are listed under Question 1. The shared five-question framework needs no change.
+Question 4 is closed with a negative answer: dynamic reconfiguration is absent. Questions 5–6 establish transport, local receiving/replay and operation format; durability conditions belong to Question 1. The complete remaining obligations are in the [static review](source-verification.md#limits).
 
 [Brief dossier and previously checked sources](README.md).
 

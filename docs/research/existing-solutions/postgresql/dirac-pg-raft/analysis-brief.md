@@ -10,6 +10,8 @@ Short answers to the six [Analysis Questions](../analysis-questions.md). Summary
 
 **Limit:** ledger sync flags default to off, so ACK does not establish majority disk sync; full PGDATA repair after rejecting a suffix is not proven.
 
+**Scope:** the flush barrier covers ordinary FlushBuffer; bulk/new-storage writes need separate analysis rather than a blanket prohibition on all PGDATA writes. [PG paths](source-verification.md#pg-paths).
+
 Details: [barrier mechanism](commit-barrier-analysis.md#question-1), [logs and positions](commit-barrier-analysis.md#2-positions-what-actually-advances).
 
 ## 2. How is client operation handled when the primary changes?
@@ -25,6 +27,8 @@ Details: [routing, timeouts and session state](architecture-analysis.md#client-f
 **The node restores a physical backup from `DirBackupStore`, then catches up on WAL through its local sender.** Cross-machine access to the filesystem store is supplied externally. InstallSnapshot carries the ledger, not PGDATA; a separate restore is aligned with the log by checking coverage of the backup End-LSN segment. `needs_backup` blocks self-election, but not voting/replication.
 
 **Evidence and limit:** backup/restore and a wiped member returning through InstallSnapshot were executed. This is the same ID, not a new member; interrupted installation, power loss and incompatible backup history were not checked.
+
+**Static clarification:** numeric End-LSN coverage does not validate system ID or timeline ancestry at restore; backup creation and revalidation of restored state are distinct stages. [Chain and limits](source-verification.md#recovery).
 
 Details: [copy source, coordinates and catch-up](architecture-analysis.md#initial-state), [backup and snapshot](project-overview.md#backup-snapshot-and-log-compaction).
 

@@ -2,11 +2,13 @@
 
 [English](architecture-analysis.md) | Русский
 
-2026-12-18; `c7e4fd01ad32cf56181e77d43352d74adfb33aef`. Первоначальный source review; перепроверка всех пяти вопросов и lifecycle-тесты добавлены 2026-12-21. Полный fault-аудит не завершён.
+2026-12-18; `c7e4fd01ad32cf56181e77d43352d74adfb33aef`. Первоначальный source review; lifecycle-проверки добавлены 2026-12-21. [Статическая перепроверка открытых вопросов](source-verification.ru.md) — 2026-12-22. Полный fault-аудит не завершён.
 
-## Покрытие пяти Analysis Questions
+<a id="покрытие-пяти-analysis-questions"></a>
 
-Перепроверено 2026-12-21 по той же ревизии. Это рамка из [пяти вопросов](../analysis-questions.ru.md); нумерация Q1–Q20 ниже относится к другому общему списку.
+## Покрытие шести Analysis Questions
+
+Общая рамка содержит [шесть вопросов](../analysis-questions.ru.md). Q1–Q20 ниже — отдельные вопросы проектирования PGiraffe из [docs/open-questions.md](../../../../open-questions.md). Статическая перепроверка 2026-12-22 дополняет прежние результаты, не расширяя область выполненных тестов.
 
 | Вопрос | Ответ и подтверждение | Остаток проверки |
 | --- | --- | --- |
@@ -15,6 +17,7 @@
 | 3. Initial state / catch-up | Прослежен backup-store → PGDATA → WAL; прошли штатный backup/restore и восстановление стёртого участника с InstallSnapshot | Авария внутри установки, чужая история backup и power-loss durability не проверены |
 | 4. Смена состава | Отрицательный ответ: реализован фиксированный состав, безопасный онлайн-переход в проверенных config/protocol-путях отсутствует | Это ограничение реализации, а не неотвеченный вопрос о существующем механизме |
 | 5. Реализация репликации | [Гибридная схема](commit-barrier-analysis.ru.md#question-5) разобрана по четырём участкам и всем capture/wait режимам | Гарантии сохранности зависят от ограничений вопроса 1 |
+| 6. Объект репликации | Метаданные операций и диапазоны физических WAL bytes; SQL не реплицируется как команда | Граница entry не обязана совпадать с WAL record или транзакцией; [бриф](analysis-brief.ru.md#6-что-именно-хранится-и-реплицируется-в-raft-журнале) |
 
 Новые результаты: [шесть upstream cases и libpq-сценарий](experiments/lifecycle/README.ru.md). Ни таблица, ни успешные штатные сценарии не являются полным доказательством отказоустойчивости.
 
@@ -137,7 +140,7 @@ Proxy пересылает protocol bytes и не создаёт SQL ErrorRespon
 
 ## Restart install и детали physical copy
 
-Ledger::prepare_install проверяет все полученные records, требует scan end ровно transfer size, sync-ит файл и каталог. Ledger::open завершает install, названный metadata: удаляет старые ledgers, rename install и sync directory; безымянный leftover install удаляет. Локальный TermFile не входит в удаляемые ledger names. PgInstance::restore сохраняет inode каталога PGDATA, очищает содержимое и вызывает rsync -a из downloaded backup. В проверенном copy path нет explicit fsync и atomic directory switch. needs_backup — serving/election fence при recovery, но не proof durable physical installation; различающий тест — power failure после снятия флага restored_backup до durable persistence скопированных данных.
+Ledger::prepare_install проверяет все полученные records, требует scan end ровно transfer size, sync-ит файл и каталог. Ledger::open завершает install, названный metadata: удаляет старые ledgers, rename install и sync directory; безымянный leftover install удаляет. Локальный TermFile не входит в удаляемые ledger names. PgInstance::restore сохраняет inode каталога PGDATA, очищает содержимое и вызывает rsync -a из downloaded backup. В проверенном copy path нет explicit fsync и atomic directory switch. needs_backup запрещает собственное избрание при recovery; этот флаг сам по себе не доказывает durable physical installation или готовность PG обслуживать запросы; различающий тест — power failure после снятия флага restored_backup до durable persistence скопированных данных.
 
 Исходники: [src/raft/ledger.cc:514–548](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/ledger.cc#L514-L548), [src/raft/ledger.cc:1766–1840](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/ledger.cc#L1766-L1840), [src/process/pg_instance.cc:434–460](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/process/pg_instance.cc#L434-L460).
 
@@ -176,15 +179,19 @@ Ledger::prepare_install проверяет все полученные records, 
 | Q9 | Header ledger и отдельный backup |
 | Q10 | Проверяется predecessor term/index |
 | Q11 | WAL rebuild; repair страниц не доказан |
-| Q12 | Admission bound не измерен |
-| Q13 | Стоимость rewind/rebuild не измерена |
-| Q14 | fsync и sync_rep требуют тестов страниц |
+| Q12 | Отдельного лимита uncommitted ledger gap нет; численный предел не установлен |
+| Q13 | pg_rewind не вызывается; WAL rebuild не равен полной пересборке БД; стоимость не измерена |
+| Q14 | FlushBuffer/truncate защищены условно; bulk/new storage требует отдельного анализа lifecycle |
 | Q15 | needs_backup и redo/retention backup |
 | Q16 | Обычный commit wait; гарантия зависит от режима |
-| Q17 | SQL ReadIndex не установлен |
-| Q18 | Полный proof publication отсутствует |
-| Q19 | Read/lock proof отсутствует |
+| Q17 | Отдельного SQL ReadIndex/lease-протокола в проверенном пути нет |
+| Q18 | Отдельного сертификата опубликованного SQL-префикса нет |
+| Q19 | Собственного ReadIndex/lock-wait алгоритма нет; native hot-standby conflicts остаются в PG |
 | Q20 | Независимый no-op и promotion с барьером |
+
+## Статическое дополнение 2026-12-22
+
+[Реестр S01–S26](source-verification.ru.md) разделяет установленный механизм, условный вывод, отсутствующую возможность и недостаток наблюдений. Дополнительно прослежены [CLOG/SLRU, checkpoint, bulk/DDL и 2PC](source-verification.ru.md#pg-paths): вывод о FlushBuffer нельзя переносить на весь PGDATA. [Figure 8](source-verification.ru.md#figure8) разобрана условно по коду с разделением backend, ledger и рабочего WAL; новый эксперимент не проводился. [Recovery](source-verification.ru.md#recovery) отдельно рассматривает установку ledger и PGDATA, численное покрытие WAL и отсутствующие проверки истории backup.
 
 ## Проверки и незавершённое
 
@@ -201,7 +208,7 @@ Ledger::prepare_install проверяет все полученные records, 
 | P1 / 2 | Что видит приложение при сетевых разрывах и потерянном ответе COMMIT | Отдельный сценарий «commit принят, ответ не доставлен» и проверки выбранных драйверов; отсутствие request/result dedup уже установлено |
 | P1 / 3 | Как обрабатывается backup той же БД из несовместимой timeline history | Контролируемая подстановка такой копии; проверка отказа восстановления и отсутствия преждевременного serving |
 
-По вопросу 4 пробел в исследовании механизма закрыт отрицательным ответом: динамическая реконфигурация отсутствует. По вопросу 5 источник/транспорт/локальный replay разобраны; остающиеся проверки сохранности перечислены под вопросом 1. Общие пять вопросов менять не требуется.
+Вопрос 4 закрыт отрицательным ответом: динамическая смена состава отсутствует. По вопросам 5–6 установлены транспорт, локальный приём/replay и формат операций; условия сохранности относятся к вопросу 1. Полная карта остаточных обязательств — в [статической перепроверке](source-verification.ru.md#limits).
 
 [Краткое досье и ранее проверенные источники](README.ru.md).
 

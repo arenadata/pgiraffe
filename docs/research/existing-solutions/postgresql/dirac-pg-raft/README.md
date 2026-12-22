@@ -14,7 +14,9 @@ Usage models: [user experience](user-experience.md) and [deployment and administ
 
 **Deep recheck, 2026-12-18:** The deep trace distinguishes fsync and sync_rep barriers and follows ledger install/restart plus needs_backup admission. Physical restore uses in-place rsync without explicit sync in that copy path; speculative-page repair and interrupted restore remain fault-test obligations.
 
-**Five-question recheck, 2026-12-21:** [coverage and remaining checks](architecture-analysis.md#coverage-of-the-five-analysis-questions). Client failover, physical bootstrap and fixed membership were clarified; [six upstream cases and a libpq scenario](experiments/lifecycle/README.md) were executed.
+**Shared-framework recheck, 2026-12-21:** [coverage and remaining checks](architecture-analysis.md#coverage-of-the-six-analysis-questions). Client failover, physical bootstrap and fixed membership were clarified; [six upstream cases and a libpq scenario](experiments/lifecycle/README.md) were executed.
+
+**Static recheck, 2026-12-22:** [open-question register and source answers](source-verification.md). CLOG/checkpoint, bulk/2PC, Figure 8, recovery, reads and operational limits; no new runs.
 
 [Detailed architecture analysis](architecture-analysis.md): traces, state, crash windows and Q1–Q20 answers.
 
@@ -26,7 +28,7 @@ English | [Русский](README.ru.md)
 
 ## Dossier structure and navigation
 
-The directory contains 48 files: 22 root Markdown documents, 10 files in `diagrams/`, 11 in `experiments/commit-barrier/` and 5 in `experiments/lifecycle/`. The tree shows English `*.md` names; each has a Russian `*.ru.md` counterpart. Asterisks denote file families. Architectural SVG/PNG files have RU/EN versions; the Figure 8 illustration is shared.
+The directory contains 54 files: 24 root Markdown documents, 10 files in `diagrams/`, 11 in `experiments/commit-barrier/`, 5 in `experiments/lifecycle/` and 4 in `experiments/user-experience/`. The tree shows English `*.md` names; each has a Russian `*.ru.md` counterpart. Asterisks denote file families. Architectural SVG/PNG files have RU/EN versions; the Figure 8 illustration is shared.
 
 ```text
 dirac-pg-raft/
@@ -35,6 +37,7 @@ dirac-pg-raft/
 ├── analysis-brief.md
 ├── architecture-overview.md
 ├── architecture-analysis.md
+├── source-verification.md
 ├── user-experience.md
 ├── admin-experience.md
 ├── design-takeaways.md
@@ -51,10 +54,14 @@ dirac-pg-raft/
     │   ├── README.md
     │   ├── *_probe.cc / *_probe.py
     │   └── *.json
-    └── lifecycle/
+    ├── lifecycle/
+    │   ├── README.md
+    │   ├── client_lifecycle_probe.cc
+    │   ├── client_lifecycle_probe.py
+    │   └── results.json
+    └── user-experience/
         ├── README.md
-        ├── client_lifecycle_probe.cc
-        ├── client_lifecycle_probe.py
+        ├── user_experience_probe.py
         └── results.json
 ```
 
@@ -69,9 +76,10 @@ dirac-pg-raft/
 | [analysis-brief](analysis-brief.md) | What are the short technical answers to all six shared questions? | Core; summary linked to details |
 | [architecture-overview](architecture-overview.md) | How are processes, components and data flows arranged in FUSE and hooks? | Core; visual architecture |
 | [architecture-analysis](architecture-analysis.md) | How do protocol, state, bootstrap, membership, client failover and PG role transitions work? | Core; detailed analysis and open checks |
-| [user-experience](user-experience.md) | How closely does application behavior resemble a single PG, including failures? | Core; currently an outline |
-| [admin-experience](admin-experience.md) | How is the cluster installed, configured, operated, upgraded and recovered? | Core; currently an outline |
-| [design-takeaways](design-takeaways.md) | Which ideas, risks and constraints matter for PGiraffe's design? | Core; hybrid replication, WAL flush control and the open PGDATA recovery question |
+| [source-verification](source-verification.md) | Which earlier gaps are closed by code, which features are absent and what remains unproved? | Source review; S01–S26 register, PG write paths, Figure 8 and Q1–Q20 map |
+| [user-experience](user-experience.md) | How closely does application behavior resemble a single PG, including failures? | Core; source analysis and targeted PG/libpq scenarios, with open questions |
+| [admin-experience](admin-experience.md) | How is the cluster installed, configured, operated, upgraded and recovered? | Core; source- and existing-test-based scenarios: distribution, configuration, lifecycle, backup/recovery, membership and upgrade limits |
+| [design-takeaways](design-takeaways.md) | Which ideas, risks and constraints matter for PGiraffe's design? | Core; hybrid replication, WAL flush control, log representations and PGDATA recovery |
 | [experiments](experiments.md) | What remains to test, with which scenario and criteria? | Core; unexecuted Figure 8 plan |
 | [commit-barrier-analysis](commit-barrier-analysis.md) | Where is the Raft commit barrier, and how does it relate to WAL/redo, the four modes and PGDATA recovery? | Focused analysis; details for Questions 1 and 5 |
 | [diagram-review](diagram-review.md) | What source evidence supports diagram blocks/arrows, and which simplifications are valid? | Source review of the visual architecture |
@@ -91,6 +99,7 @@ Short reading route: **project-overview → analysis-brief → architecture-over
 | [experiments/lifecycle/README](experiments/lifecycle/README.md) | Executed proxy, `needs_backup`, backup/restore, member-return and libpq handover checks |
 | [experiments/lifecycle/client_lifecycle_probe.cc](experiments/lifecycle/client_lifecycle_probe.cc), [Python controller](experiments/lifecycle/client_lifecycle_probe.py) | Isolated PG cluster with a proxy, and client-session checks during controlled stepdown |
 | [experiments/lifecycle/results.json](experiments/lifecycle/results.json) | Results of six upstream cases and a libpq scenario, configuration and limitations |
+| [experiments/user-experience/README](experiments/user-experience/README.md) | Ordinary SQL, extended protocol, COPY, cancel, SCRAM/TLS, session state and controlled handover on actual PG; [controller](experiments/user-experience/user_experience_probe.py) and [results](experiments/user-experience/results.json) |
 
 **`experiments.md` is a plan; `experiments/<topic>/` contains executed-check artifacts.** The saved runs do not reproduce Figure 8. Full source checkouts, builds and logs live in the external research cache; experiment READMEs record exact paths and versions.
 
@@ -121,7 +130,7 @@ PostgreSQL pg_wal -> FUSE or patched WAL hooks -> NodeWalTracker
 
 `async_publish` batches pending byte ranges. In default `commit_wait="fsync"`, `async_fsync` completes only after the Raft handler succeeds. This places a network wait in PostgreSQL's WAL-flush path. The primary has already executed SQL and changed shared pages; it does not execute SQL from committed Raft entries. In `sync_rep` mode the flush callback can complete after local append and the SQL commit waits elsewhere. [src/node/node_wal_tracker.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node_wal_tracker.cc#L107-L204) [src/base/config.h](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/base/config.h#L49-L81)
 
-For FUSE plus `sync_rep`, a synthetic standby feeds committed progress into native synchronous replication. The author's config explicitly notes cancellation can expose a locally committed transaction before quorum. Hook mode adds a PG patch and an uninterruptible request-based commit wait, but a session using `synchronous_commit=local/off` can skip the patched call. Trace prepare/commit-prepared/abort-prepared and asynchronous settings before claiming coverage of every outcome. [src/base/config.h](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/base/config.h#L49-L81) [src/pg_raft_wal/pg_raft_wal.c](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/pg_raft_wal/pg_raft_wal.c#L176-L284) [patch](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/external/patch_files/postgresql-18.7-pg-raft-wal-hooks.patch#L145-L163)
+For FUSE plus `sync_rep`, a synthetic standby feeds committed progress into native synchronous replication. The author's config explicitly notes cancellation can expose a locally committed transaction before quorum. Hook mode adds a PG patch and an uninterruptible request-based commit wait, but a session using `synchronous_commit=local/off` can skip the patched call. PREPARE/COMMIT PREPARED/ROLLBACK PREPARED callers are now [traced statically](source-verification.md#pg-paths); runtime and full page-lifecycle guarantees are not established. [src/base/config.h](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/base/config.h#L49-L81) [src/pg_raft_wal/pg_raft_wal.c](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/pg_raft_wal/pg_raft_wal.c#L176-L284) [patch](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/external/patch_files/postgresql-18.7-pg-raft-wal-hooks.patch#L145-L163)
 
 Committed application writes WAL bytes before notifying the node. `Node::on_applied` advances local senders using the committed flush position. Thus consensus-replica receipt and PostgreSQL standby replay are different stages; this implementation can keep uncommitted payload out of an ordinary standby's input. [src/raft/raft_server.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1208-L1274) [src/node/node.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L470-L485)
 

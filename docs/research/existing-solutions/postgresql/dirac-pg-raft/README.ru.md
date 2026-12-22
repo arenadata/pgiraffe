@@ -14,7 +14,9 @@
 
 **Глубокая перепроверка, 2026-12-18:** Глубокая трасса различает fsync и sync_rep barriers и прослеживает ledger install/restart с needs_backup admission. Physical restore использует in-place rsync без explicit sync в copy path; repair speculative pages и interrupted restore остаются задачами fault tests.
 
-**Перепроверка всех пяти вопросов, 2026-12-21:** [карта покрытия и оставшиеся проверки](architecture-analysis.ru.md#покрытие-пяти-analysis-questions). Уточнены клиентский failover, физический bootstrap и фиксированный состав; выполнены [шесть upstream cases и libpq-сценарий](experiments/lifecycle/README.ru.md).
+**Перепроверка общей рамки, 2026-12-21:** [карта покрытия и оставшиеся проверки](architecture-analysis.ru.md#покрытие-шести-analysis-questions). Уточнены клиентский failover, физический bootstrap и фиксированный состав; выполнены [шесть upstream cases и libpq-сценарий](experiments/lifecycle/README.ru.md).
+
+**Статическая перепроверка, 2026-12-22:** [реестр открытых вопросов и ответы по исходникам](source-verification.ru.md). CLOG/checkpoint, bulk/2PC, Figure 8, recovery, чтения и эксплуатационные ограничения; без новых запусков.
 
 [Подробный архитектурный разбор](architecture-analysis.ru.md): цепочки, состояние, crash windows и ответы Q1–Q20.
 
@@ -26,7 +28,7 @@
 
 ## Структура досье и навигация
 
-В папке 48 файлов: 22 Markdown-документа в корне, 10 файлов в `diagrams/`, 11 в `experiments/commit-barrier/` и 5 в `experiments/lifecycle/`. В дереве показаны английские имена `*.md`; каждому соответствует русская версия `*.ru.md`. Звёздочкой обозначены семейства файлов. Архитектурные SVG/PNG существуют в RU/EN, иллюстрация Figure 8 общая.
+В папке 54 файла: 24 Markdown-документа в корне, 10 файлов в `diagrams/`, 11 в `experiments/commit-barrier/`, 5 в `experiments/lifecycle/` и 4 в `experiments/user-experience/`. В дереве показаны английские имена `*.md`; каждому соответствует русская версия `*.ru.md`. Звёздочкой обозначены семейства файлов. Архитектурные SVG/PNG существуют в RU/EN, иллюстрация Figure 8 общая.
 
 ```text
 dirac-pg-raft/
@@ -35,6 +37,7 @@ dirac-pg-raft/
 ├── analysis-brief.md
 ├── architecture-overview.md
 ├── architecture-analysis.md
+├── source-verification.md
 ├── user-experience.md
 ├── admin-experience.md
 ├── design-takeaways.md
@@ -51,10 +54,14 @@ dirac-pg-raft/
     │   ├── README.md
     │   ├── *_probe.cc / *_probe.py
     │   └── *.json
-    └── lifecycle/
+    ├── lifecycle/
+    │   ├── README.md
+    │   ├── client_lifecycle_probe.cc
+    │   ├── client_lifecycle_probe.py
+    │   └── results.json
+    └── user-experience/
         ├── README.md
-        ├── client_lifecycle_probe.cc
-        ├── client_lifecycle_probe.py
+        ├── user_experience_probe.py
         └── results.json
 ```
 
@@ -69,9 +76,10 @@ dirac-pg-raft/
 | [analysis-brief](analysis-brief.ru.md) | Каковы краткие технические ответы на все шесть общих вопросов? | Основа; сводка со ссылками на подробности |
 | [architecture-overview](architecture-overview.ru.md) | Как расположены процессы, компоненты и потоки данных в FUSE и hooks? | Основа; визуальная архитектура |
 | [architecture-analysis](architecture-analysis.ru.md) | Как устроены протокол, состояния, bootstrap, смена состава, клиентский failover и переходы ролей PG? | Основа; подробный разбор и открытые проверки |
-| [user-experience](user-experience.ru.md) | Насколько приложение работает с кластером как с одиночным PG; что замечает при отказах? | Основа; пока заготовка |
-| [admin-experience](admin-experience.ru.md) | Как установить, настроить, сопровождать, обновлять и восстанавливать кластер? | Основа; пока заготовка |
-| [design-takeaways](design-takeaways.ru.md) | Какие идеи, риски и ограничения полезны для проектирования PGiraffe? | Основа; гибридная репликация, управление WAL flush и открытый вопрос восстановления PGDATA |
+| [source-verification](source-verification.ru.md) | Какие прежние пробелы закрываются кодом, чего нет в реализации и что остаётся недоказанным? | Source review; реестр S01–S26, PG write paths, Figure 8 и карта Q1–Q20 |
+| [user-experience](user-experience.ru.md) | Насколько приложение работает с кластером как с одиночным PG; что замечает при отказах? | Основа; сценарный разбор по коду и точечным PG/libpq-проверкам, с открытыми вопросами |
+| [admin-experience](admin-experience.ru.md) | Как установить, настроить, сопровождать, обновлять и восстанавливать кластер? | Основа; сценарный разбор по коду и сохранённым проверкам: поставка, конфигурация, lifecycle, backup/recovery, ограничения состава и обновлений |
+| [design-takeaways](design-takeaways.ru.md) | Какие идеи, риски и ограничения полезны для проектирования PGiraffe? | Основа; гибридная репликация, управление WAL flush, представления журнала и восстановление PGDATA |
 | [experiments](experiments.ru.md) | Что ещё необходимо проверить, каким сценарием и по каким критериям? | Основа; план Figure 8, ещё не выполнен |
 | [commit-barrier-analysis](commit-barrier-analysis.ru.md) | Где находится Raft commit barrier, как он связан с WAL/redo, четырьмя режимами и восстановлением PGDATA? | Тематический разбор; углубление вопросов №1 и №5 |
 | [diagram-review](diagram-review.ru.md) | Чем подтверждены блоки и стрелки схем; какие упрощения допустимы? | Проверка визуальной архитектуры по коду |
@@ -91,6 +99,7 @@ dirac-pg-raft/
 | [experiments/lifecycle/README](experiments/lifecycle/README.ru.md) | Выполненные проверки proxy, `needs_backup`, backup/restore, возврата узла и libpq при handover |
 | [experiments/lifecycle/client_lifecycle_probe.cc](experiments/lifecycle/client_lifecycle_probe.cc), [контроллер Python](experiments/lifecycle/client_lifecycle_probe.py) | Изолированный PG-кластер с proxy и проверка клиентской сессии при управляемом stepdown |
 | [experiments/lifecycle/results.json](experiments/lifecycle/results.json) | Результаты шести upstream cases и libpq-сценария, конфигурация и ограничения |
+| [experiments/user-experience/README](experiments/user-experience/README.ru.md) | Обычный SQL, extended protocol, COPY, cancel, SCRAM/TLS, состояние сессии и controlled handover на реальном PG; [контроллер](experiments/user-experience/user_experience_probe.py) и [результаты](experiments/user-experience/results.json) |
 
 **`experiments.md` — план; `experiments/<тема>/` — материалы выполненных проверок.** Сохранённые прогоны не являются воспроизведением Figure 8. Полные исходные checkout, сборки и логи находятся во внешнем research-cache; точные пути и версии указаны в README экспериментов.
 
@@ -121,7 +130,7 @@ PostgreSQL pg_wal -> FUSE или патченные WAL hooks -> NodeWalTracker
 
 `async_publish` собирает диапазоны байтов. В стандартном `commit_wait="fsync"` callback `async_fsync` завершается после успешного обработчика Raft. Сетевое ожидание встроено в WAL flush. Primary к этому времени уже исполняет SQL и меняет shared pages; SQL из committed Raft entries повторно не исполняется. В режиме `sync_rep` callback flush может завершиться после локального append, а SQL commit ждёт в другом месте. [src/node/node_wal_tracker.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node_wal_tracker.cc#L107-L204) [src/base/config.h](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/base/config.h#L49-L81)
 
-При FUSE + `sync_rep` синтетическая standby передаёт committed progress нативной синхронной репликации. В config прямо отмечен cancellation bypass: локальный commit может стать видимым до кворума. Hook-вариант добавляет патч PG и непрерываемое ожидание запроса, но `synchronous_commit=local/off` позволяет пропустить патченный вызов. Перед обещанием защиты всех исходов необходимо проверить prepare/commit-prepared/abort-prepared и async-настройки. [src/base/config.h](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/base/config.h#L49-L81) [src/pg_raft_wal/pg_raft_wal.c](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/pg_raft_wal/pg_raft_wal.c#L176-L284) [патч](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/external/patch_files/postgresql-18.7-pg-raft-wal-hooks.patch#L145-L163)
+При FUSE + `sync_rep` синтетическая standby передаёт committed progress нативной синхронной репликации. В config прямо отмечен cancellation bypass: локальный commit может стать видимым до кворума. Hook-вариант добавляет патч PG и непрерываемое ожидание запроса, но `synchronous_commit=local/off` позволяет пропустить патченный вызов. PREPARE/COMMIT PREPARED/ROLLBACK PREPARED теперь [прослежены статически](source-verification.ru.md#pg-paths); runtime и полная гарантия page lifecycle не установлены. [src/base/config.h](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/base/config.h#L49-L81) [src/pg_raft_wal/pg_raft_wal.c](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/pg_raft_wal/pg_raft_wal.c#L176-L284) [патч](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/external/patch_files/postgresql-18.7-pg-raft-wal-hooks.patch#L145-L163)
 
 Committed application записывает WAL bytes до уведомления Node. `Node::on_applied` продвигает локальные senders по committed flush position. Получение consensus-репликой и replay PostgreSQL — разные этапы: непринятый payload можно не подавать на вход обычной standby. [src/raft/raft_server.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1208-L1274) [src/node/node.cc](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/node/node.cc#L470-L485)
 

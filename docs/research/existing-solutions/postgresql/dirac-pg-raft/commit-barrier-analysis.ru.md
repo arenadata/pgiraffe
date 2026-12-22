@@ -6,7 +6,7 @@
 
 Перепроверка вопросов №1 и №5: 2026-12-20, та же ревизия. Ниже сначала приведены короткие ответы, затем пути данных и ожиданий и трассировка по коду. Результаты экспериментов в §9 относятся к прежним запускам; эта перепроверка не добавляет новых runtime-проверок.
 
-Дополнение 2026-12-21: клиентские и restore-проверки вынесены в [lifecycle-эксперименты](experiments/lifecycle/README.ru.md), покрытие всех пяти вопросов — в [архитектурный разбор](architecture-analysis.ru.md#покрытие-пяти-analysis-questions). Они не меняют область прежних запусков §9.
+Дополнение 2026-12-21: клиентские и restore-проверки вынесены в [lifecycle-эксперименты](experiments/lifecycle/README.ru.md), покрытие всех шести вопросов — в [архитектурный разбор](architecture-analysis.ru.md#покрытие-шести-analysis-questions). Они не меняют область прежних запусков §9.
 
 ## 1. Короткие ответы и архитектурный механизм
 
@@ -231,7 +231,7 @@ Heap insert действительно меняет страницу и дела
 | Обычная MVCC-видимость primary | Нормальный synchronous commit не проходит flush до кворума | Нормальный commit остаётся в ProcArray до освобождения SyncRep/custom hook; есть настройки и native cancel bypass |
 | Ответ об успешном SQL commit | Следует после соответствующего ожидания при подходящих настройках | Следует после отдельного commit wait, если оно не обойдено |
 
-Связь с записью страницы доказана для конкретного [FlushBuffer][native-buf], который вызывает `XLogFlush` перед `smgrwrite`. Она не распространяется автоматически на все DDL/filesystem/SLRU/2PC-пути, unlogged/temp relations и внешние эффекты SQL. Обычная `DataRow`, например результат `RETURNING`, также не равна подтверждению COMMIT. Полный аудит этих путей не выполнен.
+Связь с записью страницы установлена для [FlushBuffer][native-buf]: `XLogFlush` предшествует `smgrwrite`. Статическая перепроверка дополнительно проследила CLOG/SLRU, checkpoint, physical truncate, создание/удаление storage и все три 2PC caller. У bulk/new-storage paths есть прямой `smgrextend/smgrwrite` после вставки FPI без обязательного предшествующего `XLogFlush`: общего запрета на запись любых PGDATA bytes до кворума из FlushBuffer не следует. Это само по себе не доказывает видимое расхождение: важны lifecycle нового storage, каталоги и cleanup. Подробные цепочки и исходники — [PG paths](source-verification.ru.md#pg-paths). Unlogged/temp и внешние эффекты SQL не получают общей гарантии этого WAL transport. `DataRow`, например `RETURNING`, не равна подтверждению COMMIT.
 
 **Смысл адаптации:** Raft state machine здесь поддерживает согласованный WAL, а primary PG выступает его производителем со speculative состоянием. Само изменение страницы в памяти до quorum не доказывает нарушение Raft; требуется доказать, что несогласованный результат нельзя подтвердить/сделать доступным вопреки контракту и что после смены истории PGDATA можно восстановить. В fsync-режиме проект использует native WAL-before-data для ограничения обычных page writes; в sync_rep сохраняется только отдельное ожидание commit, поэтому обязанность repair существенно сильнее.
 
@@ -364,6 +364,12 @@ sequenceDiagram
 **Snapshot/backup:** InstallSnapshot передаёт первый retained ledger file с header state, проверяет и sync-ит install file, сохраняет pending install meta, заменяет ledger и ставит `needs_backup`. Restart завершает незаконченный ledger install. Callback останавливает PG и инициирует отдельное восстановление physical backup; сам snapshot не содержит атомарный PGDATA image. `needs_backup` запрещает собственное выдвижение, а не получение/voting всех RPC. Restore заменяет содержимое прежнего PGDATA in place; `restored_backup` проверяет segment coverage, это не полный криптографический сертификат совпадения состояния на Raft index. [Install][install], [проверка install file][install-check], [callback/restore scheduling][install-callback], [ledger open][ledger-open], [restore][restore], [PGDATA restore][pg-restore], [coverage][restored], [candidate restriction][pre-vote].
 
 **Ещё одна durability-граница:** checkpoint sync-ит новые WAL files, но в рассмотренном `wal_file → checkpoint` пути не найден обязательный sync каталога `raft/wal` перед устойчивой meta. Потеря directory entry после power loss при уже сохранённом applied checkpoint — выведенный fault-сценарий; успешный rematerialization test с удалением **и WAL, и meta** его не покрывает. Это не наблюдавшаяся потеря данных. [Creation][wal-file], [checkpoint][checkpoint], [rematerialize test][rematerialize-test].
+
+### Статическая перепроверка: Figure 8 и границы восстановления
+
+[Разбор (a)–(e)](source-verification.ru.md#figure8) разделяет завершившийся SQL-backend, сохранённый ledger suffix и перестроенный рабочий WAL. Старый запрос после restart не продолжает ожидание; entry может сохраниться и позднее быть принята либо заменена. Automatic no-op и full leadership удерживают managed PG promotion до фиксации записи текущего term. Это условное рассуждение, не выполненная Figure 8.
+
+[Проверка recovery](source-verification.ru.md#recovery) устанавливает staged ledger install и отдельно — in-place PGDATA restore. Проверка backup при создании не равна повторной проверке при restore: численное покрытие segment LSN не удостоверяет system ID и timeline ancestry. Универсальное исправление изменённых страниц и durability всех прерываний остаются недоказанными.
 
 ## 9. Что выполнено и где кончается доказательство
 

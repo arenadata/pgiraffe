@@ -1,0 +1,366 @@
+{
+  "date": "2026-12-21",
+  "source_revision": "c7e4fd01ad32cf56181e77d43352d74adfb33aef",
+  "postgresql": "18.7",
+  "postgresql_tag": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+  "client": "libpq18.7 via Python ctypes",
+  "build_cache": "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/dirac-commit-barrier-qyuuz2jb",
+  "run_cache": "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/dirac-user-experience-k879_8ww",
+  "fixture": "../lifecycle/client_lifecycle_probe.cc",
+  "fixture_sha256": "1da86c41ec05e5456f151c04cd42fa24aa7c6247da86b1928bbe7d25c340b875",
+  "controller_sha256": "5f3632629ce95d3ddc487213bae656cda105041a626c65e7ff4c9db07cdfd787",
+  "configuration_notes": [
+    "Existing unmodified C++ lifecycle fixture; hook/fsync; leader_sync=follower_sync=true; epoll proxy, two threads",
+    "Three actual PG instances; same fixture PG18.7 binary and original hook module",
+    "Test-only SCRAM role and TLS certificate configured in private fixture PGDATA on all three nodes; verification uses sslmode=verify-full",
+    "Controlled stepdown, not crash/partition or loss of a COMMIT reply",
+    "Baseline session, COPY and query-cancel checks use sslmode=disable; TLS/SCRAM is exercised separately before and after handover"
+  ],
+  "first_run": {
+    "status": "partial; controller assertion corrected",
+    "observed": "AssertionError({'status': 7, 'sqlstate': '42P01', 'connection_status': 0, 'rows': [], 'error': 'ERROR:  relation \"ux_rows\" does not exist\\nLINE 1: INSERT INTO ux_rows VALUES(77,\\'standby\\')\\n                    ^\\n'})",
+    "completed_checks": [
+      "simple_sql_transaction",
+      "extended_query",
+      "copy_in_out",
+      "notify_before",
+      "session_before",
+      "cancel_query"
+    ],
+    "cluster_exit": 0,
+    "seconds": 23.85,
+    "controller_sha256": "ba50dad7611e8bc127752a71fce16b3fc8a0987b82c55f0453be51c67365cd89",
+    "explanation": "The write on a standby reached relation lookup before the schema had replayed, so it returned 42P01. The controller now records initial schema visibility and waits for replay before independently checking read-only rejection."
+  },
+  "completed_run": {
+    "source_revision": "c7e4fd01ad32cf56181e77d43352d74adfb33aef",
+    "scope": "Real three-node PG18.7/libpq18.7, hook/fsync, both ledger sync flags true, epoll proxy; controlled stepdown. Not network partition, lost COMMIT reply or power loss.",
+    "checks": {
+      "simple_sql_transaction": {
+        "passed": true
+      },
+      "extended_query": {
+        "passed": true,
+        "exec_params": [
+          [
+            "42"
+          ]
+        ],
+        "prepared": [
+          [
+            "42"
+          ]
+        ]
+      },
+      "copy_in_out": {
+        "passed": true,
+        "rows": 3
+      },
+      "committed_rows_before": [
+        [
+          "1",
+          "committed"
+        ],
+        [
+          "2",
+          "copy two"
+        ],
+        [
+          "3",
+          "copy three"
+        ]
+      ],
+      "notify_before": {
+        "channel": "ux_channel",
+        "payload": "before"
+      },
+      "session_before": {
+        "passed": true,
+        "held_cursor": true,
+        "advisory_lock": true,
+        "sql_and_protocol_prepared": true
+      },
+      "cancel_query": {
+        "status": 7,
+        "sqlstate": "57014",
+        "connection_status": 0,
+        "rows": [],
+        "error": "ERROR:  canceling statement due to user request\n"
+      },
+      "fixed_standby_port": {
+        "node": 1,
+        "recovery_and_readonly": [
+          [
+            "t",
+            "on"
+          ]
+        ],
+        "initial_schema_present": [
+          [
+            "f"
+          ]
+        ],
+        "write_rejected": {
+          "status": 7,
+          "sqlstate": "25006",
+          "connection_status": 0,
+          "rows": [],
+          "error": "ERROR:  cannot execute INSERT in a read-only transaction\n"
+        },
+        "eventual_rows": 3,
+        "row_contents": [
+          [
+            "1",
+            "committed"
+          ],
+          [
+            "2",
+            "copy two"
+          ],
+          [
+            "3",
+            "copy three"
+          ]
+        ]
+      },
+      "scram_tls": {
+        "passed": true,
+        "ssl_in_use": true,
+        "password_used": true,
+        "scram_verifier": true,
+        "mode": "verify-full",
+        "wrong_password_rejected": true,
+        "password_error": "connection to server at \"127.0.0.1\", port 27450 failed: FATAL:  password authentication failed for user \"ux_probe_user\"\n",
+        "wrong_hostname_rejected": true,
+        "hostname_error": "connection to server at \"127.0.0.1\", port 27450 failed: server certificate for \"localhost\" (and 1 other name) does not match host name \"wrong.invalid\"\n",
+        "certificate": "ephemeral self-signed test certificate shared by fixture nodes"
+      },
+      "running_query_after_handover": {
+        "status": 7,
+        "sqlstate": null,
+        "connection_status": 1,
+        "rows": [],
+        "error": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n"
+      },
+      "idle_after_handover": {
+        "status": 7,
+        "sqlstate": null,
+        "connection_status": 1,
+        "rows": [],
+        "error": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n"
+      },
+      "open_transaction_after_handover": {
+        "status": 7,
+        "sqlstate": null,
+        "connection_status": 1,
+        "rows": [],
+        "error": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n"
+      },
+      "new_session_after_handover": {
+        "rows": [
+          [
+            "3",
+            "0",
+            null,
+            "f",
+            "0",
+            "0",
+            "0",
+            "f"
+          ]
+        ],
+        "row_contents": [
+          [
+            "1",
+            "committed"
+          ],
+          [
+            "2",
+            "copy two"
+          ],
+          [
+            "3",
+            "copy three"
+          ]
+        ],
+        "missing_protocol_statement": "26000",
+        "missing_cursor": "34000",
+        "advisory_lock_available": true,
+        "listen_requires_registration": true,
+        "scram_tls_reconnect": true
+      }
+    },
+    "configuration": {
+      "primary": 0,
+      "port": 27450,
+      "capture": "hook",
+      "wait": "fsync",
+      "leader_sync": true,
+      "follower_sync": true
+    },
+    "versions": {
+      "libpq": 180007,
+      "server": "18.7"
+    },
+    "handover": {
+      "old_primary": 0,
+      "new_primary": 1
+    },
+    "passed": true,
+    "cluster_exit": 0,
+    "seconds": 25.33,
+    "controller_sha256": "5f3632629ce95d3ddc487213bae656cda105041a626c65e7ff4c9db07cdfd787"
+  },
+  "limits": [
+    "One real-PG UX configuration; not all four capture/wait modes or three relay engines",
+    "No PostgreSQL JDBC, Npgsql, psycopg or ORM checks",
+    "COPY tested in text format only; extended protocol tested in blocking text-parameter mode, not pipeline/binary modes",
+    "No TLS client certificate auth, GSS, channel-binding matrix, certificate rotation or revocation",
+    "No lost-COMMIT-response injection, power loss, partial network partitions or linearizable-read proof",
+    "No proxy HA or session migration/replay test: no such mechanisms in inspected relay path",
+    "Ordinary query cancellation used a non-TLS session; encrypted cancellation was not checked"
+  ],
+  "implementation_source_files_compared": 151,
+  "implementation_differences_in_build_copy": [],
+  "source_checkout_clean": true,
+  "fixture_binary_sha256": "6e0c4a9028fcecb3bfb3eed088c33ec5422b2b55ea77d0d41e3309cb66ad1ea8",
+  "fixture_ports_available_after_run": true,
+  "previous_completed_run": {
+    "source_revision": "c7e4fd01ad32cf56181e77d43352d74adfb33aef",
+    "scope": "Real three-node PG18.7/libpq18.7, hook/fsync, both ledger sync flags true, epoll proxy; controlled stepdown. Not network partition, lost COMMIT reply or power loss.",
+    "checks": {
+      "simple_sql_transaction": {
+        "passed": true
+      },
+      "extended_query": {
+        "passed": true,
+        "exec_params": [
+          [
+            "42"
+          ]
+        ],
+        "prepared": [
+          [
+            "42"
+          ]
+        ]
+      },
+      "copy_in_out": {
+        "passed": true,
+        "rows": 3
+      },
+      "notify_before": {
+        "channel": "ux_channel",
+        "payload": "before"
+      },
+      "session_before": {
+        "passed": true,
+        "held_cursor": true,
+        "advisory_lock": true,
+        "sql_and_protocol_prepared": true
+      },
+      "cancel_query": {
+        "status": 7,
+        "sqlstate": "57014",
+        "connection_status": 0,
+        "rows": [],
+        "error": "ERROR:  canceling statement due to user request\n"
+      },
+      "fixed_standby_port": {
+        "node": 2,
+        "recovery_and_readonly": [
+          [
+            "t",
+            "on"
+          ]
+        ],
+        "initial_schema_present": [
+          [
+            "f"
+          ]
+        ],
+        "write_rejected": {
+          "status": 7,
+          "sqlstate": "25006",
+          "connection_status": 0,
+          "rows": [],
+          "error": "ERROR:  cannot execute INSERT in a read-only transaction\n"
+        },
+        "eventual_rows": 3
+      },
+      "scram_tls": {
+        "passed": true,
+        "ssl_in_use": true,
+        "mode": "verify-full",
+        "wrong_password_rejected": true,
+        "wrong_hostname_rejected": true,
+        "certificate": "ephemeral self-signed test certificate shared by fixture nodes"
+      },
+      "running_query_after_handover": {
+        "status": 7,
+        "sqlstate": null,
+        "connection_status": 1,
+        "rows": [],
+        "error": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n"
+      },
+      "idle_after_handover": {
+        "status": 7,
+        "sqlstate": null,
+        "connection_status": 1,
+        "rows": [],
+        "error": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n"
+      },
+      "open_transaction_after_handover": {
+        "status": 7,
+        "sqlstate": null,
+        "connection_status": 1,
+        "rows": [],
+        "error": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n"
+      },
+      "new_session_after_handover": {
+        "rows": [
+          [
+            "3",
+            "0",
+            null,
+            "f",
+            "0",
+            "0",
+            "0",
+            "f"
+          ]
+        ],
+        "missing_protocol_statement": "26000",
+        "missing_cursor": "34000",
+        "advisory_lock_available": true,
+        "listen_requires_registration": true,
+        "scram_tls_reconnect": true
+      }
+    },
+    "configuration": {
+      "primary": 1,
+      "port": 27450,
+      "capture": "hook",
+      "wait": "fsync",
+      "leader_sync": true,
+      "follower_sync": true
+    },
+    "handover": {
+      "old_primary": 1,
+      "new_primary": 2
+    },
+    "passed": true,
+    "cluster_exit": 0,
+    "seconds": 24.9,
+    "controller_sha256": "e6e6ef5b0e6d9d9a24fc1d759b3dc73039cdc47de6dd38db8c4d3af72036c624"
+  },
+  "previous_completed_run_cache": "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/dirac-user-experience-k879_8ww/run-2",
+  "completed_run_cache": "/home/gremsnoort/ARENADATA/research-cache/pgiraffe/dirac-ux-recheck-d6sumrnj/run",
+  "recheck_notes": [
+    "Compared full ordered (id,note) contents on primary, standby after catch-up and new primary after handover, not just row counts",
+    "Verified runtime PostgreSQL/libpq versions: server 18.7 and libpq 180007",
+    "Checked a SCRAM verifier for the isolated test role and PQconnectionUsedPassword on positive TLS logins",
+    "Checked and saved specific password-authentication and certificate-hostname errors for the negative logins",
+    "Earlier complete run and its controller hash preserved; before files and logs live in the recheck cache"
+  ]
+}

@@ -6,7 +6,7 @@ Reviewed 2026-12-18. Dirac revision: `c7e4fd01ad32cf56181e77d43352d74adfb33aef`.
 
 Questions 1 and 5 rechecked on 2026-12-20 at the same revision. Short answers come first, followed by data/wait paths and code traces. The experiments in §9 are earlier runs; this recheck adds no new runtime tests.
 
-2026-12-21 addition: client and restore checks are recorded in the [lifecycle experiments](experiments/lifecycle/README.md); the [architecture analysis](architecture-analysis.md#coverage-of-the-five-analysis-questions) covers all five questions. These checks do not change the scope of the earlier §9 runs.
+2026-12-21 addition: client and restore checks are recorded in the [lifecycle experiments](experiments/lifecycle/README.md); the [architecture analysis](architecture-analysis.md#coverage-of-the-six-analysis-questions) covers all six questions. These checks do not change the scope of the earlier §9 runs.
 
 ## 1. Short answers and architectural mechanism
 
@@ -231,7 +231,7 @@ The record first enters WAL buffers; WAL write puts its bytes into the working W
 | Ordinary primary MVCC visibility | Normal synchronous commit cannot pass the flush before quorum | Normal commit remains in ProcArray until SyncRep/custom hook releases it; settings/native cancellation can bypass this |
 | Successful SQL commit reply | Follows the relevant wait under appropriate settings | Follows the separate commit wait unless bypassed |
 
-The page-write dependency is established for [FlushBuffer][native-buf], which calls `XLogFlush` before `smgrwrite`. It does not automatically cover all DDL/filesystem/SLRU/2PC paths, unlogged/temp relations or external SQL effects. An ordinary `DataRow`, for example `RETURNING` output, is also not a COMMIT acknowledgement. Those paths have not received a complete audit.
+The page-write dependency is established for [FlushBuffer][native-buf]: `XLogFlush` precedes `smgrwrite`. Static review additionally traces CLOG/SLRU, checkpoint, physical truncate, storage creation/deletion and all three 2PC callers. Bulk/new-storage paths directly call `smgrextend/smgrwrite` after FPI insertion without a mandatory preceding `XLogFlush`: FlushBuffer does not establish a general prohibition on writing any PGDATA bytes before quorum. This alone proves no visible divergence: new-storage lifecycle, catalogs and cleanup matter. Detailed chains and source evidence are in [PG paths](source-verification.md#pg-paths). Unlogged/temp data and external SQL effects receive no general guarantee from this WAL transport. A `DataRow`, such as `RETURNING`, is not a COMMIT acknowledgement.
 
 **Meaning of the adaptation:** the Raft state machine maintains committed WAL, while the PG primary produces it using speculative state. Modifying a page in memory before quorum does not itself prove a Raft violation. The integration must prove that an uncommitted outcome cannot be acknowledged/exposed contrary to its contract and that PGDATA can recover after a history change. The fsync mode uses native WAL-before-data to constrain ordinary page writes; sync_rep retains a separate commit wait, creating a stronger repair obligation.
 
@@ -364,6 +364,12 @@ These are two independent effects of the same consensus decision. A successful p
 **Snapshot/backup:** InstallSnapshot transfers the first retained ledger file and its header state, verifies/syncs the install file, saves pending-install meta, replaces the ledger and sets `needs_backup`. Restart completes unfinished ledger installation. The callback stops PG and schedules separate physical backup restore; the snapshot is not an atomic PGDATA image. `needs_backup` inhibits self-candidacy, not every received/voting RPC. Restore replaces contents of the original PGDATA directory in place; `restored_backup` checks segment coverage, not a complete cryptographic certificate of state equality at a Raft index. [Install][install], [install-file validation][install-check], [callback/restore scheduling][install-callback], [ledger open][ledger-open], [restore][restore], [PGDATA restore][pg-restore], [coverage][restored], [candidate restriction][pre-vote].
 
 **Another durability boundary:** checkpoint syncs new WAL files, but no mandatory `raft/wal` directory sync was found along the reviewed `wal_file → checkpoint` path before durable meta. Losing a directory entry on power loss while retaining applied-checkpoint metadata is a derived fault scenario. The successful rematerialization test deletes **both WAL and meta**, so does not cover it. This is not an observed data loss. [Creation][wal-file], [checkpoint][checkpoint], [rematerialize test][rematerialize-test].
+
+### Static recheck: Figure 8 and recovery boundaries
+
+The [(a)–(e) analysis](source-verification.md#figure8) separates a terminated SQL backend, preserved ledger suffix and rebuilt working WAL. The old request does not resume waiting after restart; its entry can survive and later be committed or replaced. Automatic no-op and full leadership hold managed PG promotion until a current-term entry commits. This is conditional reasoning, not an executed Figure 8.
+
+[Recovery review](source-verification.md#recovery) establishes staged ledger install and, separately, in-place PGDATA restore. Backup verification at creation is not repeated restore-time validation: numeric segment-LSN coverage certifies neither system ID nor timeline ancestry. Universal page repair and durability of all interrupted stages remain unproved.
 
 ## 9. Executed checks and proof boundaries
 
