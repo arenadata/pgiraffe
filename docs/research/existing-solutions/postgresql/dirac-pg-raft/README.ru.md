@@ -4,7 +4,7 @@
 
 [Структура досье и назначение документов](#структура-досье-и-навигация) · [Исходное исследование](../../dirac-pg-raft.md).
 
-[Бриф-досье: краткие технические ответы на все шесть ключевых вопросов](analysis-brief.ru.md).
+[Бриф: семь ответов](analysis-brief.ru.md) · [Установка и миграция](adoption.ru.md).
 
 [Начать здесь: что это за проект, его цель, программы и путь данных](project-overview.ru.md).
 
@@ -26,13 +26,13 @@
 
 ## Структура досье и навигация
 
-В папке 48 файлов: 22 Markdown-документа в корне, 10 файлов в `diagrams/`, 11 в `experiments/commit-barrier/` и 5 в `experiments/lifecycle/`. В дереве показаны английские имена `*.md`; каждому соответствует русская версия `*.ru.md`. Звёздочкой обозначены семейства файлов. Архитектурные SVG/PNG существуют в RU/EN, иллюстрация Figure 8 общая.
+В папке 50 файлов: 24 Markdown-документа в корне, 10 файлов в `diagrams/`, 11 в `experiments/commit-barrier/` и 5 в `experiments/lifecycle/`. В дереве показаны английские имена `*.md`; каждому соответствует русская версия `*.ru.md`. Звёздочкой обозначены семейства файлов. Архитектурные SVG/PNG существуют в RU/EN, иллюстрация Figure 8 общая.
 
 ```text
 dirac-pg-raft/
 ├── README.md
 ├── project-overview.md
-├── analysis-brief.md
+├── analysis-brief.md, adoption.md
 ├── architecture-overview.md
 ├── architecture-analysis.md
 ├── user-experience.md
@@ -66,7 +66,7 @@ dirac-pg-raft/
 | --- | --- | --- |
 | [README](README.ru.md) | Что изучено, где это найти, какая ревизия и каковы границы выводов? | Основа; вход в досье |
 | [project-overview](project-overview.ru.md) | Что это за проект, какие задачи решает, из каких программ состоит и как интегрирован с PG? | Основа; знакомство с решением |
-| [analysis-brief](analysis-brief.ru.md) | Каковы краткие технические ответы на все шесть общих вопросов? | Основа; сводка со ссылками на подробности |
+| [analysis-brief](analysis-brief.ru.md), [adoption](adoption.ru.md) | Каковы ответы на семь вопросов? Как настроить репликацию, перенести данные и проверить результат? | Основа; сводка и пример склада |
 | [architecture-overview](architecture-overview.ru.md) | Как расположены процессы, компоненты и потоки данных в FUSE и hooks? | Основа; визуальная архитектура |
 | [architecture-analysis](architecture-analysis.ru.md) | Как устроены протокол, состояния, bootstrap, смена состава, клиентский failover и переходы ролей PG? | Основа; подробный разбор и открытые проверки |
 | [user-experience](user-experience.ru.md) | Насколько приложение работает с кластером как с одиночным PG; что замечает при отказах? | Основа; сессии, транзакции и повтор операций |
@@ -76,7 +76,7 @@ dirac-pg-raft/
 | [commit-barrier-analysis](commit-barrier-analysis.ru.md) | Где находится Raft commit barrier, как он связан с WAL/redo, четырьмя режимами и восстановлением PGDATA? | Тематический разбор; углубление вопросов №1 и №5 |
 | [diagram-review](diagram-review.ru.md) | Чем подтверждены блоки и стрелки схем; какие упрощения допустимы? | Проверка визуальной архитектуры по коду |
 
-Короткий маршрут чтения: **project-overview → analysis-brief → architecture-overview → architecture-analysis**. За деталями границ WAL и ожиданий — в commit-barrier-analysis; за выводами для нашего проекта — в design-takeaways. Нумерация шести [Analysis Questions](../analysis-questions.ru.md) отличается от дополнительного списка Q1–Q20 в архитектурном разборе.
+Короткий маршрут чтения: **project-overview → analysis-brief → architecture-overview → architecture-analysis**. За деталями границ WAL и ожиданий — в commit-barrier-analysis; за выводами для нашего проекта — в design-takeaways. Нумерация [Analysis Questions](../analysis-questions.ru.md) отличается от дополнительного списка Q1–Q20 в архитектурном разборе.
 
 ### Иллюстрации и выполненные проверки
 

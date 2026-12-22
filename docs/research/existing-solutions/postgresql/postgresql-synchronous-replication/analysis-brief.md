@@ -1,4 +1,4 @@
-# PostgreSQL synchronous physical replication: six answers
+# PostgreSQL synchronous physical replication: seven answers
 
 English | [Русский](analysis-brief.ru.md)
 
@@ -10,3 +10,4 @@ Stock PostgreSQL is the native physical replication baseline. It has remote prog
 4. **Live changes.** Standbys can join or leave online. A configuration reload changes acknowledgement rules. There are no votes or joint transitions. [Details](architecture-analysis.md#4-live-changes-and-promotion)
 5. **Replication modes.** Native physical streaming carries the same WAL in asynchronous and synchronous modes. The transaction setting selects no remote wait, a remote write, a remote flush, or remote replay. [Details](architecture-analysis.md#5-replication-and-wait-modes)
 6. **Log unit.** PostgreSQL produces physical WAL records. The network carries bounded byte ranges, independent of record and transaction boundaries. The standby startup process performs redo. There is no separate consensus log for data or control. [Details](architecture-analysis.md#6-log-unit-production-and-apply)
+7. **Adoption.** Initialize or keep the primary. Seed two physical standbys online. Enable synchronous waits after catch-up. Keep the application SQL and check the order on each standby after replay. [Details](adoption.md)

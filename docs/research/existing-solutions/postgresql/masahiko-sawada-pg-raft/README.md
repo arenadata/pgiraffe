@@ -7,7 +7,7 @@ This historical C extension demonstrates worker elections over SQL RPC. Its defa
 **Basis:** source recheck, 2026-12-18; [`320d2cb89a5a971ed2b3f9430b16a5ed20344da1`](https://github.com/MasahikoSawada/pg_raft/tree/320d2cb89a5a971ed2b3f9430b16a5ed20344da1). The dossier adds evidence from the same pin. No upstream files changed.
 
 - [Project overview](project-overview.md): scope, build and evidence status.
-- [Analysis brief](analysis-brief.md): six answers at a glance.
+- [Analysis brief](analysis-brief.md): seven answers at a glance. [Adoption](adoption.md): warehouse checks and migration limits.
 - [Architecture overview](architecture-overview.md): processes, RPC and local state.
 - [Architecture analysis](architecture-analysis.md#six-analysis-questions): six detailed answers and prior source findings.
 - [User experience](user-experience.md): SQL sessions, failover and lost replies.

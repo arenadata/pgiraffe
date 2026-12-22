@@ -407,3 +407,17 @@
 9. **pgElephant/pgraft и Orochi:** ограниченный API, build flags/stubs, persistence и границы реализации.
 
 **Открытые сведения не позволяют заключить, что найден готовый и независимо проверенный универсальный Raft для vanilla PostgreSQL.** Найдены реализации с разными объектами консенсуса, коммерчески документированные механизмы и незавершённые прототипы. Проверки каждой конкретной гарантии — следующий этап.
+
+## Внедрение в приложении
+
+Используйте [пример склада](warehouse-example.ru.md) для сравнения новых систем и миграций по [вопросу 7](analysis-questions.ru.md). В каждом досье указаны доступные шаги и пробелы:
+
+- [Синхронная репликация PostgreSQL](postgresql-synchronous-replication/adoption.ru.md)
+- [Patroni с Raft](patroni-raft/adoption.ru.md)
+- [pg_auto_failover](pg-auto-failover/adoption.ru.md)
+- [BiHA](biha/adoption.ru.md)
+- [Neon Safekeepers](neon-safekeepers/adoption.ru.md)
+- [PolarDB X-Paxos](polardb-x-paxos/adoption.ru.md)
+- [dirac/pg-raft](dirac-pg-raft/adoption.ru.md)
+- [MasahikoSawada/pg_raft](masahiko-sawada-pg-raft/adoption.ru.md)
+- [pgElephant/pgraft](pgelephant-pgraft/adoption.ru.md)

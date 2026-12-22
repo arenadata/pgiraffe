@@ -1,8 +1,8 @@
-# PolarDB X-Paxos: six brief answers
+# PolarDB X-Paxos: seven brief answers
 
 English | [Русский](analysis-brief.ru.md)
 
-These answers apply the [six common questions](../analysis-questions.md) to a Paxos-derived comparison case. The [detailed analysis](architecture-analysis.md#six-question-analysis) records the source evidence and limits.
+These answers apply the [common questions](../analysis-questions.md) to a Paxos-derived comparison case. The [detailed analysis](architecture-analysis.md#six-question-analysis) covers the first six.
 
 ## 1. Consensus and WAL
 
@@ -27,3 +27,7 @@ PostgreSQL physical streaming sends WAL between data nodes. X-Paxos sends positi
 ## 6. Exact log unit
 
 A normal indexed entry contains a flushed WAL position and timeline, with an entry term and operation. It can cover multiple records or transactions. The DMA append thread produces it from local flush progress. Committing it publishes a WAL boundary; PostgreSQL redo applies the bytes from the other stream. Configuration entries also change membership. [Details](architecture-analysis.md#6-log-unit-producer-and-apply).
+
+## 7. Setup and migration
+
+Use `standalone` on empty paths for a local three-node demo. Verify the order and stock on a data follower. No stock PGDATA import is established. Rehearse a separate logical copy before switching clients. [Adoption](adoption.md).

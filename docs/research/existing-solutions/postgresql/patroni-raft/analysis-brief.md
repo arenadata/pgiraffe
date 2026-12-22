@@ -1,8 +1,8 @@
-# Patroni: six short answers
+# Patroni: seven short answers
 
 English | [Русский](analysis-brief.ru.md)
 
-Answers to the [six research questions](../analysis-questions.md) for the [pinned scope](project-overview.md#1-scope-and-source).
+Answers to the [seven research questions](../analysis-questions.md) for the [pinned scope](project-overview.md#1-scope-and-source).
 
 ## 1. How do the log boundaries align?
 
@@ -39,3 +39,9 @@ Details: [mode-specific paths and ACKs](architecture-analysis.md#5-replication-m
 An application entry is a typed serialized command at an index and term. A command invokes a control method such as setting one key or deleting a key prefix. Apply changes the map. No entry represents an SQL statement, a transaction or a WAL record.
 
 Details: [entry format and producer/apply path](architecture-analysis.md#6-exact-log-unit-and-application).
+
+## 7. How do users adopt and verify replication?
+
+Patroni can initialize a primary or take control of a running PostgreSQL instance in place. It copies the database to a standby. Keep the order transaction. Verify the order and stock on the standby after WAL replay. A Raft vote cannot verify either value.
+
+Details: [setup, migration and client recovery](adoption.md).

@@ -407,3 +407,17 @@ The current full-corpus queue is in [study priorities](study-priorities.md); the
 9. **pgElephant/pgraft and Orochi:** restricted APIs, build flags/stubs, persistence, and implementation boundaries.
 
 **Public evidence does not establish that we have found a complete, independently verified, general-purpose Raft implementation for vanilla PostgreSQL.** The findings include implementations with different objects of consensus, commercially documented mechanisms, and unfinished prototypes. Current guarantee-specific evidence and remaining work are in the deep-pass links at the top; the discovery list is not a safety finding.
+
+## Application adoption
+
+Use the [warehouse example](warehouse-example.md) to compare new systems and migrations under [question 7](analysis-questions.md). Each dossier identifies supported steps and gaps:
+
+- [PostgreSQL synchronous replication](postgresql-synchronous-replication/adoption.md)
+- [Patroni with Raft](patroni-raft/adoption.md)
+- [pg_auto_failover](pg-auto-failover/adoption.md)
+- [BiHA](biha/adoption.md)
+- [Neon Safekeepers](neon-safekeepers/adoption.md)
+- [PolarDB X-Paxos](polardb-x-paxos/adoption.md)
+- [dirac/pg-raft](dirac-pg-raft/adoption.md)
+- [MasahikoSawada/pg_raft](masahiko-sawada-pg-raft/adoption.md)
+- [pgElephant/pgraft](pgelephant-pgraft/adoption.md)

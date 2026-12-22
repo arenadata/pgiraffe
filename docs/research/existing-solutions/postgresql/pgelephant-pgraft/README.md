@@ -5,7 +5,7 @@ English | [Русский](README.ru.md)
 pgraft embeds etcd Raft in a PostgreSQL extension. Its Raft group replicates an extension-owned key/value store and membership changes. It does not replicate application tables or control PostgreSQL WAL recovery.
 
 - [Project overview](project-overview.md): purpose, programs, and source revisions.
-- [Analysis brief](analysis-brief.md): six short answers to the shared questions.
+- [Analysis brief](analysis-brief.md): seven short answers to the shared questions.
 - [Architecture overview](architecture-overview.md): process layout and data path.
 - [Architecture analysis](architecture-analysis.md#six-question-recheck): detailed answers and revision differences.
 - [User experience](user-experience.md): endpoint selection, sessions, and uncertain write results.
@@ -13,6 +13,7 @@ pgraft embeds etcd Raft in a PostgreSQL extension. Its Raft group replicates an 
 - [Design takeaways](design-takeaways.md): reuse, limits, and open issues.
 - [Experiments](experiments.md): prior library result and proposed cluster tests.
 - [Original study](../../pgelephant-pgraft.md): source review of `835bf392`.
+- [Adoption](adoption.md): fresh installation, migration limits and the warehouse control.
 
 ## Prior deep review
 

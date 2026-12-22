@@ -56,14 +56,38 @@ What does the agreed log contain: SQL statements or transactions, logical row ch
 - **Creation and application:** who produces the entry's contents and what applying it means — executing SQL, applying logical changes, materializing WAL bytes, or physical redo. Distinguish application in the Raft state machine from subsequent replay in PostgreSQL.
 - **Consensus scope:** does Raft agree on the database changes themselves, or only cluster control state — PostgreSQL primary assignment, configuration and other metadata? If data are transferred separately, explain how that stream relates to the Raft log.
 
-## 7. How does a user set up and verify PostgreSQL replication?
+## 7. How does a user set up, adopt and verify PostgreSQL replication?
+
+Examine two scenarios:
+
+- **A. New system.** The user starts with a clean environment.
+- **B. Migration.** The user migrates from a PostgreSQL instance that contains data and serves applications without replication.
+
+Examine each scenario from two perspectives.
+
+### 7.1. Administrator experience
 
 - **A. Bare machines:** which hosts, network connections and storage does the system require? Which services run on each host?
 - **B. Stock PostgreSQL with data and no replication:** does the target accept the existing data format and directory? If not, how does the operator copy or convert the data? How does the operator check existing data and replica catch-up, isolate the old writer and switch clients? How long must writes or service stop? When is rollback still safe, and how can the operator preserve later writes?
 
 For each path, what is the exact sequence of commands and settings on each host, from installation to replica readiness? How does a client connect and commit a unique row in an ordinary table? How can the user verify that row on a replica or through independent recovery? Which steps lack evidence? Which can users reuse as is, simplify or automate?
 
-See [methodology, question 7](comparison-methodology.md#question-7-how-does-a-user-set-up-and-verify-postgresql-replication) and [report §8](approach-comparison.md#8-setup-and-migration).
+### 7.2. Application developer experience
+
+How does a developer build a new application or adapt an existing application to use replicated PostgreSQL?
+
+- **Connections and dependencies.** Which drivers, libraries and additional components are necessary? Does the system support standard PostgreSQL drivers, ORMs and connection pools? Must the developer change the connection string?
+- **Application changes.** Must the developer change source code, SQL queries, the data schema, transaction management or error handling? Must the application know the cluster topology, node roles or consensus protocol?
+- **Behavioral compatibility.** Does the system preserve standard PostgreSQL semantics for transactions, isolation levels, read-after-write consistency, prepared statements and session state? Which additional guarantees or limitations apply?
+- **Failure handling.** Which errors does the application receive when the leader changes or the cluster loses quorum? Who reconnects and retries operations? Who determines the transaction outcome if the application receives no reply to COMMIT?
+- **Deployment constraints.** Where can the application and database nodes run? Does the system require a shared file system, shared memory, special privileges or network settings? Can nodes run in separate Docker containers, virtual machines, Kubernetes pods and on different physical servers?
+- **Development and testing.** How does the developer set up an environment for local development and CI? Can developers use stock PostgreSQL for development and testing? Which differences require separate tests on a replicated cluster?
+
+Use the same warehouse management application in every dossier for both scenarios. The application must create an order, reserve inventory and read the updated stock level.
+
+For each scenario, give a minimal working example of how the application interacts with the database. For migration, show the configuration and source code **before and after** the change. Identify required, recommended and unnecessary changes.
+
+Which steps can the system eliminate, automate or hide from the developer without changing its guarantees?
 
 For each answer, record the mechanism, native PostgreSQL facilities used, code or documentation evidence, and proof boundaries. Explicitly identify missing implementations or unavailable information.
 

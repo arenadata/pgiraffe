@@ -1,4 +1,4 @@
-# pgElephant/pgraft: Six answers
+# pgElephant/pgraft: Seven answers
 
 English | [Русский](analysis-brief.ru.md)
 
@@ -10,3 +10,4 @@ English | [Русский](analysis-brief.ru.md)
 4. **Membership.** Add and remove use serialized Raft changes. The old majority commits the change; the new voter set takes effect on apply. There is no learner catch-up gate in the reviewed SQL add path. Restart after a committed change remains a test obligation. [Detail](architecture-analysis.md#4-live-membership)
 5. **Replication modes.** pgraft replicates extension state using its own peer transport. Native PostgreSQL physical or logical replication and synchronous commit waits are not part of this path. [Detail](architecture-analysis.md#5-replication-modes)
 6. **Log unit.** One normal entry on the KV API path carries one JSON put or delete operation. The C worker produces the bytes and applies the committed effect to the local KV store. Membership entries update the Raft configuration. [Detail](architecture-analysis.md#6-log-unit-producer-and-consumer)
+7. **Adoption.** Fresh and populated servers can host a KV group. Neither path replicates warehouse orders. Keep the original SQL writer. [Detail](adoption.md)

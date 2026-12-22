@@ -13,7 +13,7 @@ English | [Русский](README.ru.md)
 Open X-Paxos is a Paxos-derived comparison case. PostgreSQL streams physical WAL. X-Paxos commits positions in that WAL and changes to cluster membership. The synchronous DMA barrier runs before local commit-status publication. PostgreSQL recovery applies WAL separately.
 
 - [Project overview](project-overview.md): scope, components and evidence.
-- [Analysis brief](analysis-brief.md): short answers to the six common questions.
+- [Analysis brief](analysis-brief.md): seven short answers. [Adoption](adoption.md): setup, migration and warehouse checks.
 - [Architecture overview](architecture-overview.md): data flow and progress positions.
 - [Architecture analysis](architecture-analysis.md): six detailed answers, with prior traces, crash windows and Q1–Q20 answers.
 - [User experience](user-experience.md): connections, sessions and uncertain COMMIT outcomes.

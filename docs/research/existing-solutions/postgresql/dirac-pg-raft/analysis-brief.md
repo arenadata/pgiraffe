@@ -2,7 +2,7 @@
 
 English | [Русский](analysis-brief.ru.md)
 
-Short answers to the six [Analysis Questions](../analysis-questions.md). Summary of the existing research at revision `c7e4fd01ad32cf56181e77d43352d74adfb33aef`, compiled on 2026-12-21; links below each answer provide details, sources and verification limits.
+Short answers to the seven [Analysis Questions](../analysis-questions.md). The first six summarize the 2026-12-21 research at revision `c7e4fd01ad32cf56181e77d43352d74adfb33aef`. Each answer links to evidence and limits.
 
 ## 1. How are the Raft log and PostgreSQL WAL models reconciled?
 
@@ -51,3 +51,9 @@ Details: [node and local connection diagram](project-overview.md#local-standby-s
 **Granularity and apply:** one Raft entry need not match a WAL record or SQL transaction; a range may contain several WAL records or part of one. Raft apply materializes committed bytes in `raft/wal` and updates the daemon's state. The PG standby receives the permitted prefix through the local sender and separately performs physical redo; the original SQL is not re-executed.
 
 Details: [exact log unit and application](architecture-analysis.md#6-exact-log-unit-and-application), [logs and positions](commit-barrier-analysis.md#2-positions-what-actually-advances). Code: [WAL operations](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/wal_types.h#L8-L104), [ledger entry contents](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/ledger.h#L111-L122), [Raft apply](https://github.com/dirac/pg-raft/blob/c7e4fd01ad32cf56181e77d43352d74adfb33aef/src/raft/raft_server.cc#L1225-L1274).
+
+## 7. How do users set up, migrate and verify replication?
+
+Initialize one shared backup store, start three nodes and connect through the proxy. Check the committed order on a fixed standby after replay. No verified procedure adopts existing PGDATA. The proposed offline copy changes the endpoint but keeps the order SQL. After a disconnect, resolve uncertain commits before retrying.
+
+[Setup, migration and warehouse checks](adoption.md).

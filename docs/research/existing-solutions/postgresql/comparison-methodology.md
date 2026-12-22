@@ -22,7 +22,7 @@ For each included system and mode, record both starting conditions for question 
 
 Pin the dossier revision separately from the server, extensions and dependencies. For vendor material, record the release, URL and access date. Record deployment, topology, defaults and active settings. Keep incompatible versions in separate [evidence rows](#2-record-evidence).
 
-**Sources:** [Report:17](approach-comparison.md), [version example:69](approach-comparison.md#3-initial-state), [questions:68–70](analysis-questions.md).
+**Sources:** [Report:17](approach-comparison.md), [version example:69](approach-comparison.md#3-initial-state), [questions:92–94](analysis-questions.md).
 
 ## 2. Record evidence
 
@@ -75,6 +75,10 @@ Copy this template for each system, release, mode and path (A or B). Number the 
 
 Label each step **docs**, **source**, **test** or **inference** as in step 2. For missing steps, use the statuses in step 4. Identify the first obstacle and the next check. Mark opportunities to reuse a tool or simplify a step as **proposal**. State the constraint each proposal must satisfy. Leave product choices open.
 
+#### Developer checks for question 7
+
+For A and B, apply [§7.2:75–90](analysis-questions.md#72-application-developer-experience) in each dossier's `adoption.md`. Use the [warehouse example](warehouse-example.md) with either `psql` or Psycopg 3. Show the code and connection settings before and after migration. Separate required, recommended and unnecessary changes. Check drivers, pools, ORMs, transaction isolation, writer reads, prepared statements and session state. Identify who reconnects, resolves unknown commits and decides when to retry. Document deployment constraints and separate local CI checks from cluster tests. If blocked, identify the first missing step and retain the stock control.
+
 ## 4. Count dossiers
 
 Set `N` to the number of included IDs from [step 1](#1-fix-the-sample). Define the property, accepted evidence and eligible modes before counting. List matching IDs and report distinct matches over `N`. Count each ID once per property. Only exhaustive, mutually exclusive groups must sum to `N`.
@@ -95,4 +99,4 @@ Mark **unknown** when evidence cannot decide, **absent** when evidence rules out
 4. Have the reader reconstruct A and B independently for each mode. Check prerequisites, command order and evidence through the replica check or first gap. For B, also check data preservation, write restrictions, downtime, cutover and rollback. Require a saved result for each claim of observed behavior.
 5. Check each edition independently. Open links and anchors, inspect cited lines and render tables. Compare section order, IDs, modes, evidence labels, test status, limits and arithmetic across languages. Run `git diff --check` and inspect new files too.
 
-**Sources:** [English report:5–17](approach-comparison.md), [Russian report:5–17](approach-comparison.ru.md), [questions:68](analysis-questions.md).
+**Sources:** [English report:5–17](approach-comparison.md), [Russian report:5–17](approach-comparison.ru.md), [questions:92](analysis-questions.md).

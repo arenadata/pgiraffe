@@ -4,7 +4,7 @@ English | [Русский](README.ru.md)
 
 [Directory structure and document purposes](#dossier-structure-and-navigation) · [Original study](../../dirac-pg-raft.md).
 
-[Brief dossier: short technical answers to all six key questions](analysis-brief.md).
+[Brief: seven answers](analysis-brief.md) · [Setup and migration](adoption.md).
 
 [Start here: project purpose, programs and data path](project-overview.md).
 
@@ -26,13 +26,13 @@ Usage models: [user experience](user-experience.md) and [deployment and administ
 
 ## Dossier structure and navigation
 
-The directory contains 48 files: 22 root Markdown documents, 10 files in `diagrams/`, 11 in `experiments/commit-barrier/` and 5 in `experiments/lifecycle/`. The tree shows English `*.md` names; each has a Russian `*.ru.md` counterpart. Asterisks denote file families. Architectural SVG/PNG files have RU/EN versions; the Figure 8 illustration is shared.
+The directory contains 50 files: 24 root Markdown documents, 10 files in `diagrams/`, 11 in `experiments/commit-barrier/` and 5 in `experiments/lifecycle/`. The tree shows English `*.md` names; each has a Russian `*.ru.md` counterpart. Asterisks denote file families. Architectural SVG/PNG files have RU/EN versions; the Figure 8 illustration is shared.
 
 ```text
 dirac-pg-raft/
 ├── README.md
 ├── project-overview.md
-├── analysis-brief.md
+├── analysis-brief.md, adoption.md
 ├── architecture-overview.md
 ├── architecture-analysis.md
 ├── user-experience.md
@@ -66,7 +66,7 @@ dirac-pg-raft/
 | --- | --- | --- |
 | [README](README.md) | What was studied, where is it documented, which revision was used and what are the limits? | Core; dossier entry point |
 | [project-overview](project-overview.md) | What is the project, what problems does it solve, which programs compose it and how does it integrate with PG? | Core; introduction to the solution |
-| [analysis-brief](analysis-brief.md) | What are the short technical answers to all six shared questions? | Core; summary linked to details |
+| [analysis-brief](analysis-brief.md), [adoption](adoption.md) | What are the seven answers? How do users set up, migrate and verify replication? | Core; summary and warehouse example |
 | [architecture-overview](architecture-overview.md) | How are processes, components and data flows arranged in FUSE and hooks? | Core; visual architecture |
 | [architecture-analysis](architecture-analysis.md) | How do protocol, state, bootstrap, membership, client failover and PG role transitions work? | Core; detailed analysis and open checks |
 | [user-experience](user-experience.md) | How closely does application behavior resemble a single PG, including failures? | Core; session, transaction and retry behavior |
@@ -76,7 +76,7 @@ dirac-pg-raft/
 | [commit-barrier-analysis](commit-barrier-analysis.md) | Where is the Raft commit barrier, and how does it relate to WAL/redo, the four modes and PGDATA recovery? | Focused analysis; details for Questions 1 and 5 |
 | [diagram-review](diagram-review.md) | What source evidence supports diagram blocks/arrows, and which simplifications are valid? | Source review of the visual architecture |
 
-Short reading route: **project-overview → analysis-brief → architecture-overview → architecture-analysis**. For WAL boundaries and waits, read commit-barrier-analysis; for implications for our project, read design-takeaways. The six [Analysis Questions](../analysis-questions.md) use different numbering from the additional Q1–Q20 list in the architecture analysis.
+Short reading route: **project-overview → analysis-brief → architecture-overview → architecture-analysis**. For WAL boundaries and waits, read commit-barrier-analysis; for implications for our project, read design-takeaways. The [Analysis Questions](../analysis-questions.md) use different numbering from the additional Q1–Q20 list in the architecture analysis.
 
 ### Illustrations and executed checks
 

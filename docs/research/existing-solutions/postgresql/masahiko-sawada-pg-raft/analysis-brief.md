@@ -2,7 +2,7 @@
 
 English | [Русский](analysis-brief.ru.md)
 
-[Dossier](README.md) · [Six analysis questions](../analysis-questions.md) · [Detailed answers](architecture-analysis.md#six-analysis-questions)
+[Dossier](README.md) · [Analysis questions](../analysis-questions.md) · [Six mechanisms](architecture-analysis.md#six-analysis-questions)
 
 **Evidence:** source review of the [pinned default build](project-overview.md#1-build-scope). No cluster result validates these answers.
 
@@ -29,3 +29,7 @@ Custom RPCs use libpq and SQL to deliver election traffic. The default build sen
 ## 6. Exact log unit
 
 The intended unit is an opaque text message from `propose_message(text)`, stored as `(term, index, data, committed)`. An AppendEntries request can carry multiple text values, but the follower does not append or apply them. There is no mapping to SQL, logical changes, pages or WAL, and no separate working agreement on voter configuration. [Details](architecture-analysis.md#6-log-unit-producer-and-apply).
+
+## 7. Setup, adoption and verification
+
+The warehouse order stays on the server that commits it. Worker elections cannot create a replica or migrate populated PostgreSQL. Keep clients on the original writer. [Setup and negative control](adoption.md).

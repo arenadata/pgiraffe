@@ -7,7 +7,7 @@ Neon uses a Paxos-derived protocol to agree on a durable PostgreSQL WAL history 
 | Document | Scope |
 | --- | --- |
 | [Project overview](project-overview.md) | Components, scope, and evidence |
-| [Analysis brief](analysis-brief.md) | Short answers to the six shared questions |
+| [Analysis brief](analysis-brief.md) · [Adoption](adoption.md) | Seven short answers and the warehouse example |
 | [Architecture overview](architecture-overview.md) | Data, feedback, and control paths |
 | [Architecture analysis](architecture-analysis.md#six-architecture-questions) | Mechanisms and proof boundaries for all six questions |
 | [User experience](user-experience.md) | Stable endpoint, session loss, and uncertain commits |

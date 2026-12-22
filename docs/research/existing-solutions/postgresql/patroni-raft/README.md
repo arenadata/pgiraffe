@@ -5,7 +5,7 @@ English | [Русский](README.ru.md)
 Patroni is a control-plane baseline. Its deprecated built-in Raft distributed configuration store (DCS) replicates control commands. PostgreSQL streams WAL separately.
 
 - [Project overview](project-overview.md): scope, versions and comparison baselines.
-- [Analysis brief](analysis-brief.md): six short answers.
+- [Analysis brief](analysis-brief.md): seven short answers. [Adoption](adoption.md): setup, migration and warehouse checks.
 - [Architecture overview](architecture-overview.md): control, WAL and client paths.
 - [Architecture analysis](architecture-analysis.md): six detailed answers, transitions and evidence limits.
 - [User experience](user-experience.md): endpoint, session, transaction and retry behavior.
