@@ -1,0 +1,606 @@
+{
+  "date": "2026-12-22",
+  "execution": "none; static analysis only",
+  "sources": [
+    {
+      "id": "PG-CONNECT",
+      "kind": "K",
+      "repo": "postgres/postgres",
+      "ref": "REL_18_7",
+      "sha": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+      "path": "src/interfaces/libpq/fe-connect.c",
+      "url": "https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/interfaces/libpq/fe-connect.c#L2958",
+      "sha256": "bd24d9f139d4066b4ed5639650371e99599c97766501cc5ffdbc90a5deaf8c86"
+    },
+    {
+      "id": "PG-RESET",
+      "kind": "K",
+      "repo": "postgres/postgres",
+      "ref": "REL_18_7",
+      "sha": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+      "path": "src/interfaces/libpq/fe-connect.c",
+      "url": "https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/interfaces/libpq/fe-connect.c#L5321",
+      "sha256": "bd24d9f139d4066b4ed5639650371e99599c97766501cc5ffdbc90a5deaf8c86"
+    },
+    {
+      "id": "PG-COMMIT",
+      "kind": "K",
+      "repo": "postgres/postgres",
+      "ref": "REL_18_7",
+      "sha": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+      "path": "src/backend/access/transam/xact.c",
+      "url": "https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/transam/xact.c#L1567",
+      "sha256": "a7eb54935fd346de3d0f0a3abce7696ae2d822c6863aa134eb784517bfe5dc30"
+    },
+    {
+      "id": "PG-SYNC",
+      "kind": "K",
+      "repo": "postgres/postgres",
+      "ref": "REL_18_7",
+      "sha": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+      "path": "src/backend/replication/syncrep.c",
+      "url": "https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/replication/syncrep.c#L289",
+      "sha256": "ecf3c6bbc44ca69943aad0a16ec9f7eff17b86c8eed635fc5f1bd489e4780493"
+    },
+    {
+      "id": "PG-WAL",
+      "kind": "K",
+      "repo": "postgres/postgres",
+      "ref": "REL_18_7",
+      "sha": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+      "path": "src/backend/replication/walreceiver.c",
+      "url": "https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/replication/walreceiver.c#L159",
+      "sha256": "ff36345f83ce91fa9acb59a140153193a0a4e3144cce6d7ca48892b046580136"
+    },
+    {
+      "id": "PG-PROMOTE",
+      "kind": "K",
+      "repo": "postgres/postgres",
+      "ref": "REL_18_7",
+      "sha": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+      "path": "src/backend/access/transam/xlogrecovery.c",
+      "url": "https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/transam/xlogrecovery.c#L4503",
+      "sha256": "e2c5a3ef3b14247f6b45da87a9ec787a1f4fce6369ab851b61aa9a3c2849883b"
+    },
+    {
+      "id": "PG-SNAPSHOT",
+      "kind": "K",
+      "repo": "postgres/postgres",
+      "ref": "REL_18_7",
+      "sha": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+      "path": "src/backend/utils/time/snapmgr.c",
+      "url": "https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/utils/time/snapmgr.c#L271",
+      "sha256": "eb9a45492a7e6dcca2d371f06ee70848876b10a674bd83bafadaefa849ddde48"
+    },
+    {
+      "id": "PG-ERROR",
+      "kind": "K",
+      "repo": "postgres/postgres",
+      "ref": "REL_18_7",
+      "sha": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+      "path": "src/backend/tcop/postgres.c",
+      "url": "https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/tcop/postgres.c#L1134",
+      "sha256": "e7b97386e0d33072628db4fc4163fd7fb6f4cc684c9e64f09cb948de72b33756"
+    },
+    {
+      "id": "PG-CANCEL",
+      "kind": "K",
+      "repo": "postgres/postgres",
+      "ref": "REL_18_7",
+      "sha": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+      "path": "src/interfaces/libpq/fe-cancel.c",
+      "url": "https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/interfaces/libpq/fe-cancel.c#L68",
+      "sha256": "e1acd1002bb3087c2fdfde11c60d443ced8148c68cd6f842f67ea3e8ac73a9e2"
+    },
+    {
+      "id": "PG-RESULT",
+      "kind": "K",
+      "repo": "postgres/postgres",
+      "ref": "REL_18_7",
+      "sha": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+      "path": "src/interfaces/libpq/fe-exec.c",
+      "url": "https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/interfaces/libpq/fe-exec.c#L3497",
+      "sha256": "a9c1341e6e0e08180cca55b8ac72d40a267af1a1c3103284910050c9aa62e7a9"
+    },
+    {
+      "id": "PG-CODES",
+      "kind": "K",
+      "repo": "postgres/postgres",
+      "ref": "REL_18_7",
+      "sha": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+      "path": "src/backend/utils/errcodes.txt",
+      "url": "https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/utils/errcodes.txt#L257",
+      "sha256": "b8b7f9f0e3238bcd0db4de2a938be2ee7a145721974c59fa6b4239eb34581bd2"
+    },
+    {
+      "id": "PG-LISTEN",
+      "kind": "K",
+      "repo": "postgres/postgres",
+      "ref": "REL_18_7",
+      "sha": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+      "path": "src/backend/commands/async.c",
+      "url": "https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/commands/async.c#L737",
+      "sha256": "61818f28cd0364a7ada65d4efa94db0ef1a441064621b26314bb7a13816c24e1"
+    },
+    {
+      "id": "PG-LOCK",
+      "kind": "K",
+      "repo": "postgres/postgres",
+      "ref": "REL_18_7",
+      "sha": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+      "path": "src/backend/utils/adt/lockfuncs.c",
+      "url": "https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/utils/adt/lockfuncs.c#L632",
+      "sha256": "2d05fe8bde6e5ab0dffe831702a2d299137dd3fbdea7ea9f6467ce8120d90736"
+    },
+    {
+      "id": "PG-CURSOR",
+      "kind": "K",
+      "repo": "postgres/postgres",
+      "ref": "REL_18_7",
+      "sha": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+      "path": "src/backend/commands/portalcmds.c",
+      "url": "https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/commands/portalcmds.c#L45",
+      "sha256": "e71c5bdb2da67771fb5f42f18b823e8af3ee6c31d5314e97a47ad18f7788bf35"
+    },
+    {
+      "id": "PB-AUTH",
+      "kind": "K",
+      "repo": "pgbouncer/pgbouncer",
+      "ref": "pgbouncer_1_26_2",
+      "sha": "b346c7d623d50fd0e681ef4b9fded0da249a2d78",
+      "path": "src/client.c",
+      "url": "https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/src/client.c#L444",
+      "sha256": "b3621561a5f59e800c0df6f8916846716c9a297567349fddc87e7bbfd299913a"
+    },
+    {
+      "id": "PB-TLS",
+      "kind": "D",
+      "repo": "pgbouncer/pgbouncer",
+      "ref": "pgbouncer_1_26_2",
+      "sha": "b346c7d623d50fd0e681ef4b9fded0da249a2d78",
+      "path": "doc/config.md",
+      "url": "https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/doc/config.md#L894",
+      "sha256": "58f586b8dc36e824185acc721610c06e23ea8bd84354db0d63d4fa565b8cbe54"
+    },
+    {
+      "id": "OD-AUTH",
+      "kind": "K",
+      "repo": "yandex/odyssey",
+      "ref": "master; VERSION=1.7.0-rc1",
+      "sha": "1c1188e082ec0683ad5c1e78a136371f911df046",
+      "path": "sources/rules.c",
+      "url": "https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/rules.c#L2344",
+      "sha256": "73580a6a13650612eef5e3c3942884caa0513d220a4d40525258c232242fa20e"
+    },
+    {
+      "id": "PAT-DCS",
+      "kind": "K",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "patroni/dcs/__init__.py",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/dcs/__init__.py#L113",
+      "sha256": "c1391fd46dd34ff9f063108431f2753a601327e9925b7347c5eba152fc7460f3"
+    },
+    {
+      "id": "PAT-RAFT-DCS",
+      "kind": "K",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "patroni/dcs/raft.py",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/dcs/raft.py#L345",
+      "sha256": "ee934227df767e9512df36beceb7fbb78184d779fa7f6f801841c4bf547305c3"
+    },
+    {
+      "id": "PAT-RAFT-STATUS",
+      "kind": "D",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "docs/yaml_configuration.rst",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/docs/yaml_configuration.rst#L207",
+      "sha256": "eb3ba18ae90ede72c66815a877b8641c477e0a4dae3fe5e25f13ddd32402cec1"
+    },
+    {
+      "id": "PAT-ROLE",
+      "kind": "K",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "patroni/ha.py",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/ha.py#L1324",
+      "sha256": "2fc5a471632e3d0d3d21ee77887a68f5c8974227a64c509f2c6a2059f8a11168"
+    },
+    {
+      "id": "PAT-CANDIDATE",
+      "kind": "K",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "patroni/ha.py",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/ha.py#L1530",
+      "sha256": "2fc5a471632e3d0d3d21ee77887a68f5c8974227a64c509f2c6a2059f8a11168"
+    },
+    {
+      "id": "PAT-SWITCH",
+      "kind": "K",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "patroni/ha.py",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/ha.py#L2082",
+      "sha256": "2fc5a471632e3d0d3d21ee77887a68f5c8974227a64c509f2c6a2059f8a11168"
+    },
+    {
+      "id": "PAT-PEER",
+      "kind": "K",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "patroni/ha.py",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/ha.py#L1406",
+      "sha256": "2fc5a471632e3d0d3d21ee77887a68f5c8974227a64c509f2c6a2059f8a11168"
+    },
+    {
+      "id": "PAT-DEMO",
+      "kind": "K",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "patroni/ha.py",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/ha.py#L1904",
+      "sha256": "2fc5a471632e3d0d3d21ee77887a68f5c8974227a64c509f2c6a2059f8a11168"
+    },
+    {
+      "id": "PAT-FAILSAFE",
+      "kind": "K",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "patroni/ha.py",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/ha.py#L1468",
+      "sha256": "2fc5a471632e3d0d3d21ee77887a68f5c8974227a64c509f2c6a2059f8a11168"
+    },
+    {
+      "id": "PAT-DCSError",
+      "kind": "K",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "patroni/ha.py",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/ha.py#L2760",
+      "sha256": "2fc5a471632e3d0d3d21ee77887a68f5c8974227a64c509f2c6a2059f8a11168"
+    },
+    {
+      "id": "PAT-REJOIN",
+      "kind": "K",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "patroni/ha.py",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/ha.py#L693",
+      "sha256": "2fc5a471632e3d0d3d21ee77887a68f5c8974227a64c509f2c6a2059f8a11168"
+    },
+    {
+      "id": "PAT-ETCD",
+      "kind": "K",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "patroni/dcs/etcd3.py",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/dcs/etcd3.py#L935",
+      "sha256": "817c4864f74f3565d55c5d9f1f750d1d6c334926cf39df5312d6fcc037564af3"
+    },
+    {
+      "id": "PAT-CONSUL",
+      "kind": "K",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "patroni/dcs/consul.py",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/dcs/consul.py#L342",
+      "sha256": "a1cfbf9d619e047d703e6606c855eca159983d8f3d47688ea34c2ef7ca6933df"
+    },
+    {
+      "id": "PAT-CONSUL-LOCK",
+      "kind": "K",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "patroni/dcs/consul.py",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/dcs/consul.py#L596",
+      "sha256": "a1cfbf9d619e047d703e6606c855eca159983d8f3d47688ea34c2ef7ca6933df"
+    },
+    {
+      "id": "PAT-API",
+      "kind": "K",
+      "repo": "patroni/patroni",
+      "ref": "v5.0.0",
+      "sha": "b9178e7f15aca3b2d260ae6ad84adcf87aca13ec",
+      "path": "patroni/api.py",
+      "url": "https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/api.py#L354",
+      "sha256": "1b7450d294ca95f820b83c0002ef98e79b169d86d1a2eeca6648e16cc0c25a9d"
+    },
+    {
+      "id": "ETCD-KV",
+      "kind": "K",
+      "repo": "etcd-io/etcd",
+      "ref": "v3.6.0",
+      "sha": "f5d605a93abe2fdfa13880aab0f1f3a4203628dd",
+      "path": "server/etcdserver/v3_server.go",
+      "url": "https://github.com/etcd-io/etcd/blob/f5d605a93abe2fdfa13880aab0f1f3a4203628dd/server/etcdserver/v3_server.go#L144",
+      "sha256": "6b10e66ca5e8c35799652c0ec0cd72cb158ca8354ba494c7b5bb490f8ce1a46b"
+    },
+    {
+      "id": "CONSUL-KV",
+      "kind": "K",
+      "repo": "hashicorp/consul",
+      "ref": "v1.22.0",
+      "sha": "7926532a57aad0a4286a78e0afecf2c11402240c",
+      "path": "agent/consul/kvs_endpoint.go",
+      "url": "https://github.com/hashicorp/consul/blob/7926532a57aad0a4286a78e0afecf2c11402240c/agent/consul/kvs_endpoint.go#L103",
+      "sha256": "f5b3663f87fd174e1a1d6cf4bc1b22be5a047a7417c1929968f41b1a1ae5a087"
+    },
+    {
+      "id": "CONSUL-SESSION",
+      "kind": "K",
+      "repo": "hashicorp/consul",
+      "ref": "v1.22.0",
+      "sha": "7926532a57aad0a4286a78e0afecf2c11402240c",
+      "path": "agent/consul/session_endpoint.go",
+      "url": "https://github.com/hashicorp/consul/blob/7926532a57aad0a4286a78e0afecf2c11402240c/agent/consul/session_endpoint.go#L50",
+      "sha256": "a197dac76a6c953bb47100a39f9405be3ccfb2b5ca434e90193f82d2e623bfa4"
+    },
+    {
+      "id": "OD-TSA",
+      "kind": "K",
+      "repo": "yandex/odyssey",
+      "ref": "master; VERSION=1.7.0-rc1",
+      "sha": "1c1188e082ec0683ad5c1e78a136371f911df046",
+      "path": "sources/backend.c",
+      "url": "https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/backend.c#L1043",
+      "sha256": "5791b84f05f83a4f5d183760e3e7ca45de4a0e4eecd28f2f8fb9795d12f9b19c"
+    },
+    {
+      "id": "OD-ATTACH",
+      "kind": "K",
+      "repo": "yandex/odyssey",
+      "ref": "master; VERSION=1.7.0-rc1",
+      "sha": "1c1188e082ec0683ad5c1e78a136371f911df046",
+      "path": "sources/frontend.c",
+      "url": "https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/frontend.c#L584",
+      "sha256": "5197b3ec238e8c3f6b76ba15b29a2b6bad1e9bc84c115f15c534f6ba63640b69"
+    },
+    {
+      "id": "OD-DETACH",
+      "kind": "K",
+      "repo": "yandex/odyssey",
+      "ref": "master; VERSION=1.7.0-rc1",
+      "sha": "1c1188e082ec0683ad5c1e78a136371f911df046",
+      "path": "sources/frontend.c",
+      "url": "https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/frontend.c#L1798",
+      "sha256": "5197b3ec238e8c3f6b76ba15b29a2b6bad1e9bc84c115f15c534f6ba63640b69"
+    },
+    {
+      "id": "OD-GUC",
+      "kind": "K",
+      "repo": "yandex/odyssey",
+      "ref": "master; VERSION=1.7.0-rc1",
+      "sha": "1c1188e082ec0683ad5c1e78a136371f911df046",
+      "path": "sources/deploy.c",
+      "url": "https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/deploy.c#L36",
+      "sha256": "13e2ac9dd90937c1b547ee2295d0af8f91aa3621c79597bb1aa5be012c68f826"
+    },
+    {
+      "id": "OD-VARS",
+      "kind": "K",
+      "repo": "yandex/odyssey",
+      "ref": "master; VERSION=1.7.0-rc1",
+      "sha": "1c1188e082ec0683ad5c1e78a136371f911df046",
+      "path": "sources/include/kiwi/var.h",
+      "url": "https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/include/kiwi/var.h#L22",
+      "sha256": "6126ad8f3899e142bb04b7b0b3d31c692219ba5e0d2af59c41dc929fc3557cb3"
+    },
+    {
+      "id": "OD-PREP",
+      "kind": "K",
+      "repo": "yandex/odyssey",
+      "ref": "master; VERSION=1.7.0-rc1",
+      "sha": "1c1188e082ec0683ad5c1e78a136371f911df046",
+      "path": "sources/xplan.c",
+      "url": "https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/xplan.c#L1765",
+      "sha256": "6450e1aa02a2b729ae73b76912de313901969134d4b17f65acc320af5c1ee22f"
+    },
+    {
+      "id": "OD-PREP-SQL",
+      "kind": "K",
+      "repo": "yandex/odyssey",
+      "ref": "master; VERSION=1.7.0-rc1",
+      "sha": "1c1188e082ec0683ad5c1e78a136371f911df046",
+      "path": "sources/virtual.c",
+      "url": "https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/virtual.c#L658",
+      "sha256": "505114de7c93aa6b3191cc1404a15d8711ffeb3beae403923df36258d4b7c483"
+    },
+    {
+      "id": "OD-LISTEN",
+      "kind": "K",
+      "repo": "yandex/odyssey",
+      "ref": "master; VERSION=1.7.0-rc1",
+      "sha": "1c1188e082ec0683ad5c1e78a136371f911df046",
+      "path": "sources/stream.c",
+      "url": "https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/stream.c#L305",
+      "sha256": "42c12118e22ddce7c3c581c742a8924ca60636e77063fcee0262564ca03f9a9a"
+    },
+    {
+      "id": "OD-FAIL",
+      "kind": "K",
+      "repo": "yandex/odyssey",
+      "ref": "master; VERSION=1.7.0-rc1",
+      "sha": "1c1188e082ec0683ad5c1e78a136371f911df046",
+      "path": "sources/frontend.c",
+      "url": "https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/frontend.c#L3557",
+      "sha256": "5197b3ec238e8c3f6b76ba15b29a2b6bad1e9bc84c115f15c534f6ba63640b69"
+    },
+    {
+      "id": "OD-CANCEL",
+      "kind": "K",
+      "repo": "yandex/odyssey",
+      "ref": "master; VERSION=1.7.0-rc1",
+      "sha": "1c1188e082ec0683ad5c1e78a136371f911df046",
+      "path": "sources/backend.c",
+      "url": "https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/backend.c#L1118",
+      "sha256": "5791b84f05f83a4f5d183760e3e7ca45de4a0e4eecd28f2f8fb9795d12f9b19c"
+    },
+    {
+      "id": "OD-ROUTE",
+      "kind": "K",
+      "repo": "yandex/odyssey",
+      "ref": "master; VERSION=1.7.0-rc1",
+      "sha": "1c1188e082ec0683ad5c1e78a136371f911df046",
+      "path": "sources/frontend.c",
+      "url": "https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/frontend.c#L965",
+      "sha256": "5197b3ec238e8c3f6b76ba15b29a2b6bad1e9bc84c115f15c534f6ba63640b69"
+    },
+    {
+      "id": "OD-CONFIG",
+      "kind": "K",
+      "repo": "yandex/odyssey",
+      "ref": "master; VERSION=1.7.0-rc1",
+      "sha": "1c1188e082ec0683ad5c1e78a136371f911df046",
+      "path": "sources/config.c",
+      "url": "https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/config.c#L106",
+      "sha256": "aa33d0ac105bd49a032e4bd24d02c210ae1f357144159145f8f1a5c03bc28f61"
+    },
+    {
+      "id": "PB-HOST",
+      "kind": "K",
+      "repo": "pgbouncer/pgbouncer",
+      "ref": "pgbouncer_1_26_2",
+      "sha": "b346c7d623d50fd0e681ef4b9fded0da249a2d78",
+      "path": "src/objects.c",
+      "url": "https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/src/objects.c#L1691",
+      "sha256": "561d146511437ec558cddbce216d13198710d16f239302d3064db231add60cf2"
+    },
+    {
+      "id": "PB-RETRY",
+      "kind": "K",
+      "repo": "pgbouncer/pgbouncer",
+      "ref": "pgbouncer_1_26_2",
+      "sha": "b346c7d623d50fd0e681ef4b9fded0da249a2d78",
+      "path": "src/objects.c",
+      "url": "https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/src/objects.c#L1877",
+      "sha256": "561d146511437ec558cddbce216d13198710d16f239302d3064db231add60cf2"
+    },
+    {
+      "id": "PB-POOL",
+      "kind": "K",
+      "repo": "pgbouncer/pgbouncer",
+      "ref": "pgbouncer_1_26_2",
+      "sha": "b346c7d623d50fd0e681ef4b9fded0da249a2d78",
+      "path": "src/server.c",
+      "url": "https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/src/server.c#L155",
+      "sha256": "a0427ac319b5f947cfc54163b9e4f162715a300bd69e7736a49e194039d8b659"
+    },
+    {
+      "id": "PB-GUC",
+      "kind": "K",
+      "repo": "pgbouncer/pgbouncer",
+      "ref": "pgbouncer_1_26_2",
+      "sha": "b346c7d623d50fd0e681ef4b9fded0da249a2d78",
+      "path": "src/varcache.c",
+      "url": "https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/src/varcache.c#L96",
+      "sha256": "8d481120e92a4b729749386f5336cf4c3777f97d61107b8b9f079fec1bfe6d14"
+    },
+    {
+      "id": "PB-PREP",
+      "kind": "K",
+      "repo": "pgbouncer/pgbouncer",
+      "ref": "pgbouncer_1_26_2",
+      "sha": "b346c7d623d50fd0e681ef4b9fded0da249a2d78",
+      "path": "src/prepare.c",
+      "url": "https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/src/prepare.c#L310",
+      "sha256": "2c8029ec1c6bf76476dac7ba3861ac7f772961a9ac718ec6addfe6d05b05e8df"
+    },
+    {
+      "id": "PB-FAIL",
+      "kind": "K",
+      "repo": "pgbouncer/pgbouncer",
+      "ref": "pgbouncer_1_26_2",
+      "sha": "b346c7d623d50fd0e681ef4b9fded0da249a2d78",
+      "path": "src/objects.c",
+      "url": "https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/src/objects.c#L1324",
+      "sha256": "561d146511437ec558cddbce216d13198710d16f239302d3064db231add60cf2"
+    },
+    {
+      "id": "PB-ERROR",
+      "kind": "K",
+      "repo": "pgbouncer/pgbouncer",
+      "ref": "pgbouncer_1_26_2",
+      "sha": "b346c7d623d50fd0e681ef4b9fded0da249a2d78",
+      "path": "src/proto.c",
+      "url": "https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/src/proto.c#L260",
+      "sha256": "43ba495677101866f7465a438633043e7f3301f7e9712f33e0c4878c6616fddb"
+    },
+    {
+      "id": "PB-TIMEOUT",
+      "kind": "K",
+      "repo": "pgbouncer/pgbouncer",
+      "ref": "pgbouncer_1_26_2",
+      "sha": "b346c7d623d50fd0e681ef4b9fded0da249a2d78",
+      "path": "src/janitor.c",
+      "url": "https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/src/janitor.c#L349",
+      "sha256": "b3f3c6810b5348255a95bfabe6fbed336411c2ed2b0a6dc47d0713752e8e0377"
+    },
+    {
+      "id": "PB-RELOAD",
+      "kind": "K",
+      "repo": "pgbouncer/pgbouncer",
+      "ref": "pgbouncer_1_26_2",
+      "sha": "b346c7d623d50fd0e681ef4b9fded0da249a2d78",
+      "path": "src/loader.c",
+      "url": "https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/src/loader.c#L419",
+      "sha256": "26ef0c7f99943d2d89303803ef24e04bda8dd35d48c4d0d6012b906341d6a78c"
+    },
+    {
+      "id": "PB-FAST",
+      "kind": "K",
+      "repo": "pgbouncer/pgbouncer",
+      "ref": "pgbouncer_1_26_2",
+      "sha": "b346c7d623d50fd0e681ef4b9fded0da249a2d78",
+      "path": "src/janitor.c",
+      "url": "https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/src/janitor.c#L509",
+      "sha256": "b3f3c6810b5348255a95bfabe6fbed336411c2ed2b0a6dc47d0713752e8e0377"
+    },
+    {
+      "id": "PB-CANCEL",
+      "kind": "K",
+      "repo": "pgbouncer/pgbouncer",
+      "ref": "pgbouncer_1_26_2",
+      "sha": "b346c7d623d50fd0e681ef4b9fded0da249a2d78",
+      "path": "test/test_cancel.py",
+      "url": "https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/test/test_cancel.py#L8",
+      "sha256": "c49c2f63d6a78dbbb0a7e6d2931ddfe4e4d77cb17ca0b48ea7ad011801fe7ba8"
+    },
+    {
+      "id": "PB-RESTART",
+      "kind": "K",
+      "repo": "pgbouncer/pgbouncer",
+      "ref": "pgbouncer_1_26_2",
+      "sha": "b346c7d623d50fd0e681ef4b9fded0da249a2d78",
+      "path": "src/admin.c",
+      "url": "https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/src/admin.c#L953",
+      "sha256": "e21bf4f7893176ba4a10afc69d269fd7b50bd190b60b9bc2610c0439c6d55d4f"
+    },
+    {
+      "id": "OD-RESTART",
+      "kind": "K",
+      "repo": "yandex/odyssey",
+      "ref": "master; VERSION=1.7.0-rc1",
+      "sha": "1c1188e082ec0683ad5c1e78a136371f911df046",
+      "path": "sources/config.c",
+      "url": "https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/config.c#L55",
+      "sha256": "aa33d0ac105bd49a032e4bd24d02c210ae1f357144159145f8f1a5c03bc28f61"
+    }
+  ]
+}

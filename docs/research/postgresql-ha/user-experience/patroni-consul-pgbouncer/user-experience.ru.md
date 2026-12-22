@@ -1,0 +1,130 @@
+# H2: PG + Patroni + Consul — PgBouncer
+
+[English](user-experience.md) · [Реестр](../README.ru.md)
+
+**Краткий вывод.** libpq → pb-rw → единственный текущий PG host. После смены primary host обновляет оператор (маршрут M). Система может автоматически менять primary, но восстановление маршрута зависит от выбранного клиентского слоя. S сохраняет привычный SQL/session context до потери конечного backend; failover не переносит открытую Tx. Приложение отвечает за reconnect, session setup и проверку неопределённого COMMIT.
+
+**Статус:** статический архитектурный разбор. Механизмы подтверждены кодом/документацией; цепочки и наблюдаемые клиентом исходы — условный вывод A, а не запущенный стенд. Не приписываем ASYNC гарантию сохранения всех ACK.
+
+## 1. Зафиксированная конфигурация
+
+| Параметр | Значение |
+| --- | --- |
+| PG / driver | PostgreSQL + libpq 18.7 (`f5c41f6681c910b3f69951bf6fb97c6d74605d25`); PG x3: primary + standby x2 |
+| Controller | Три Patroni 5.0.0 + три Consul server 1.22.0 и локальные client agents; Patroni использует Consul session/KV acquire, consistency=consistent. |
+| Client path | libpq → pb-rw → единственный текущий PG host. После смены primary host обновляет оператор (маршрут M). |
+| Pool mode | S baseline; T и P ограничения отдельно в матрице совместимости. |
+| Durability | ASYNC baseline; SYNC/strict/remote_apply варианты отдельно |
+| Versions | PgBouncer 1.26.2 `b346c7d623d50fd0e681ef4b9fded0da249a2d78`; все SHA — в источниках |
+| Budgets / auth / isolation | [Общие настройки](../settings.ru.md) |
+| Endpoint HA | Единственный вход каждого используемого типа в базе; отдельный frontend failover не подразумевается. |
+
+Три экземпляра DCS не равны трём участникам подтверждения WAL. Рисунок показывает роли до отказа и направления данных, а не гарантию неизменного primary.
+
+```mermaid
+flowchart LR
+    A["Приложение / libpq"]
+    A --> X["PgBouncer / M-route"]
+    X --> P["PG primary"]
+    P -->|"WAL"| R["PG standby x2"]
+    C["Patroni agents x3"] -.-> P
+    C -.-> R
+    C <-.-> CA["Consul client agents x3"]
+    CA <-.-> D["Consul servers x3"]
+```
+
+## 2. Штатный пользовательский путь
+
+1. Приложение выбирает endpoint и открывает libpq соединение по пути выше; TCP/TLS/auth проверяются на каждом используемом участке.
+
+2. После допуска на primary выполняется session setup. В S конечный backend закреплён до release/ошибки; в T нужно применять контракт конкретного состояния.
+
+3. Запросы и BEGIN/COMMIT выполняет PG. Ответ проходит назад через те же звенья. DCS не выполняет SQL и не подтверждает WAL.
+
+4. Приложение читает финальный PGresult; при SQL ERROR завершает aborted Tx. При backend loss переходит к отдельному reconnect/outcome контракту.
+
+[PG-CONNECT](../sources.ru.md#pg-connect) [PG-COMMIT](../sources.ru.md#pg-commit) [PB-POOL](../sources.ru.md#pb-pool) [PB-AUTH](../sources.ru.md#pb-auth)
+
+## 3. Полная применимость сценариев
+
+Каждая строка подставляет локальную модель в [девять полей каталога](../scenario-catalog.ru.md). Исходные параметры — §1, состояние сессии — [матрица совместимости](../session-compatibility.ru.md), SQLSTATE/deadlines — [общий контракт](../settings.ru.md). A — вывод из K/D механизмов; V — отдельно выбранный режим/маршрут; N — неприменимо с указанной причиной; O — неполная доказательная граница. Ни один статус не означает runtime validation.
+
+| ID / статус | Механизм и наблюдаемый исход в этой конфигурации | Действие приложения / отличие от single PG | Основание |
+| --- | --- | --- | --- |
+| [U01](../scenario-catalog.ru.md#u01) **A** | libpq → pb-rw → единственный текущий PG host. После смены primary host обновляет оператор (маршрут M). Один и тот же app user на PG; forced-user mapping не включён. Frontend login и создание/reuse PG backend — разные этапы: первый SQL может обнаружить downstream auth/connect failure после успешного входа в пулер. | Проверить PQstatus/PQerrorMessage; разделять проблему входа в пулер и подключения пулера к PG. | [PG-CONNECT](../sources.ru.md#pg-connect) [PB-RETRY](../sources.ru.md#pb-retry) |
+| [U02](../scenario-catalog.ru.md#u02) **A** | libpq → pb-rw → единственный текущий PG host. После смены primary host обновляет оператор (маршрут M). | Использовать правильный selector; при reconnect заново пройти admission, затем восстановить сессию. | [PG-CONNECT](../sources.ru.md#pg-connect) [PB-HOST](../sources.ru.md#pb-host) [PAT-ROLE](../sources.ru.md#pat-role) |
+| [U03](../scenario-catalog.ru.md#u03) **A** | При занятом пуле клиент ждёт; выбранный pool wait budget 10s не равен времени SQL execution. | Вести отдельный acquisition deadline и ограниченный retry/backoff; не считать очередь временем исполнения SQL. | [PB-TIMEOUT](../sources.ru.md#pb-timeout) [PB-POOL](../sources.ru.md#pb-pool) |
+| [U04](../scenario-catalog.ru.md#u04) **A** | В базовом S SQL исполняет конечный PG. При T следующая autocommit операция может получить другой backend; routing не является replay SQL. | Читать финальный PGresult, не повторять write только из-за неполного ответа. | [PG-RESULT](../sources.ru.md#pg-result) [PB-POOL](../sources.ru.md#pb-pool) |
+| [U05](../scenario-catalog.ru.md#u05) **A** | Для выбранного S BEGIN→операторы→COMMIT/ROLLBACK остаются на одном конечном backend. T сохраняет transaction affinity, но не cross-Tx session identity. | Закончить Tx явно; после обрыва не продолжать её на новом соединении с середины. | [PB-POOL](../sources.ru.md#pb-pool) [PG-COMMIT](../sources.ru.md#pg-commit) |
+| [U06](../scenario-catalog.ru.md#u06) **A** | SQL ERROR конечного PG оставляет явную Tx aborted; 25P02 не требует автоматически менять primary. Отличать от ошибки самого пулера. | Обработать исходную причину, очистить Tx state. Для serialization failure/deadlock повторять целую Tx по bounded retry policy, не только последний SQL. | [PG-ERROR](../sources.ru.md#pg-error) [PG-CODES](../sources.ru.md#pg-codes) [PB-POOL](../sources.ru.md#pb-pool) |
+| [U07](../scenario-catalog.ru.md#u07) **A** | Cancel должен пройти mapping выбранного пулера. PG statement_timeout остаётся на конечном backend; успех отправки не доказывает отмену write. | Дождаться результата исходного запроса; не использовать успех отправки Cancel как доказательство отсутствия write. | [PG-CANCEL](../sources.ru.md#pg-cancel) [PG-ERROR](../sources.ru.md#pg-error) [PB-CANCEL](../sources.ru.md#pb-cancel) |
+| [U08](../scenario-catalog.ru.md#u08) **A** | Поток закреплён за исходным backend; при его потере client stream не продолжается на standby. Длительный stream удерживает один слот выбранного пула. | Проверить завершение, ограничить время владения backend; для возобновления нужен прикладной checkpoint/dedup. | [PG-RESULT](../sources.ru.md#pg-result) [PB-POOL](../sources.ru.md#pb-pool) |
+| [U09](../scenario-catalog.ru.md#u09) **A** | Открытая Tx удерживает конечный backend; PG timeout 60s относится к idle-in-transaction. T не освобождает backend только потому, что клиент молчит. | Сократить Tx, правильно обрабатывать abort/disconnect, отделять lock wait от pool acquisition. | [PG-ERROR](../sources.ru.md#pg-error) [PB-TIMEOUT](../sources.ru.md#pb-timeout) |
+| [U10](../scenario-catalog.ru.md#u10) **V/A** | Tracked GUC отдельно от произвольного SET ROLE. В S привязка сохраняется, пока жив конечный backend. В T действует подробная матрица совместимости; поддержанный cache не виртуализирует всю PG-сессию. | Выбрать совместимый режим; после reconnect пересоздать ресурсы, а не продолжать старый backend context. | [PB-GUC](../sources.ru.md#pb-guc) [PB-PREP](../sources.ru.md#pb-prep) [PG-LISTEN](../sources.ru.md#pg-listen) [PG-LOCK](../sources.ru.md#pg-lock) [PG-CURSOR](../sources.ru.md#pg-cursor) |
+| [U11](../scenario-catalog.ru.md#u11) **V/A** | Протокольные Parse/Bind отдельно от SQL PREPARE. В S привязка сохраняется, пока жив конечный backend. В T действует подробная матрица совместимости; поддержанный cache не виртуализирует всю PG-сессию. | Выбрать совместимый режим; после reconnect пересоздать ресурсы, а не продолжать старый backend context. | [PB-GUC](../sources.ru.md#pb-guc) [PB-PREP](../sources.ru.md#pb-prep) [PG-LISTEN](../sources.ru.md#pg-listen) [PG-LOCK](../sources.ru.md#pg-lock) [PG-CURSOR](../sources.ru.md#pg-cursor) |
+| [U12](../scenario-catalog.ru.md#u12) **V/A** | Tx-local temp/cursor отдельно от состояния после commit. В S привязка сохраняется, пока жив конечный backend. В T действует подробная матрица совместимости; поддержанный cache не виртуализирует всю PG-сессию. | Выбрать совместимый режим; после reconnect пересоздать ресурсы, а не продолжать старый backend context. | [PB-GUC](../sources.ru.md#pb-guc) [PB-PREP](../sources.ru.md#pb-prep) [PG-LISTEN](../sources.ru.md#pg-listen) [PG-LOCK](../sources.ru.md#pg-lock) [PG-CURSOR](../sources.ru.md#pg-cursor) |
+| [U13](../scenario-catalog.ru.md#u13) **V/A** | LISTEN и session lock отдельно от NOTIFY и transaction lock. В S привязка сохраняется, пока жив конечный backend. В T действует подробная матрица совместимости; поддержанный cache не виртуализирует всю PG-сессию. | Выбрать совместимый режим; после reconnect пересоздать ресурсы, а не продолжать старый backend context. | [PB-GUC](../sources.ru.md#pb-guc) [PB-PREP](../sources.ru.md#pb-prep) [PG-LISTEN](../sources.ru.md#pg-listen) [PG-LOCK](../sources.ru.md#pg-lock) [PG-CURSOR](../sources.ru.md#pg-cursor) |
+| [U14](../scenario-catalog.ru.md#u14) **V/A** | Базовый endpoint только RW/primary. RO — отдельный маршрут: отдельная PgBouncer DB/host для выбранной standby. Ни роль, ни успешный SELECT не доказывают read-your-writes. | Критичные после-write чтения отправлять на primary или использовать явный LSN/causal contract. | [PG-WAL](../sources.ru.md#pg-wal) [PG-SYNC](../sources.ru.md#pg-sync) [PG-SNAPSHOT](../sources.ru.md#pg-snapshot) [PB-HOST](../sources.ru.md#pb-host) |
+| [F01](../scenario-catalog.ru.md#f01) **A** | Patroni должен получить/подтвердить authority, выбрать допустимую standby и завершить promotion; DCS quorum сам по себе не завершает этот путь. Затем отдельно обновляется PgBouncer host и выполняется RELOAD. В S старые backends освобождаются по lifecycle; ожидание ручного маршрута остаётся. | Reconnect, восстановление session state, определение исходов и повтор whole operation по контракту. | [PAT-ROLE](../sources.ru.md#pat-role) [PAT-DEMO](../sources.ru.md#pat-demo) [PG-RESET](../sources.ru.md#pg-reset) [PG-COMMIT](../sources.ru.md#pg-commit) [PB-FAIL](../sources.ru.md#pb-fail) [PAT-CANDIDATE](../sources.ru.md#pat-candidate) |
+| [F02](../scenario-catalog.ru.md#f02) **A** | Patroni должен получить/подтвердить authority, выбрать допустимую standby и завершить promotion; DCS quorum сам по себе не завершает этот путь. Затем отдельно обновляется PgBouncer host и выполняется RELOAD. В S старые backends освобождаются по lifecycle; ожидание ручного маршрута остаётся. В Patroni graceful demotion использует fast stop с checkpoint: активные сессии закрываются, незавершённые Tx не продолжаются. Предварительный drain требует отдельной процедуры. | Подготовить reconnect и повтор session setup; не предполагать сохранение long-running Tx. | [PAT-DEMO](../sources.ru.md#pat-demo) [PAT-SWITCH](../sources.ru.md#pat-switch) [PAT-ROLE](../sources.ru.md#pat-role) [PG-PROMOTE](../sources.ru.md#pg-promote) [PG-RESET](../sources.ru.md#pg-reset) [PB-RELOAD](../sources.ru.md#pb-reload) [PB-FAST](../sources.ru.md#pb-fast) |
+| [F03](../scenario-catalog.ru.md#f03) **V/A** | ASYNC RW может продолжаться при потере одной standby. В SYNC strict ACK ждёт пригодную sync-копию; RO-клиенты потерянной реплики переподключаются. | Отличать primary loss от sync stall; контролировать deadline и исход sent COMMIT. | [PG-SYNC](../sources.ru.md#pg-sync) [PAT-ROLE](../sources.ru.md#pat-role) [PG-WAL](../sources.ru.md#pg-wal) [PAT-CANDIDATE](../sources.ru.md#pat-candidate) |
+| [F04](../scenario-catalog.ru.md#f04) **A** | Один выбранный endpoint становится дополнительным single point of access failure, хотя PG-кластер может быть здоров. | Reconnect после восстановления либо через заранее настроенный альтернативный вход; исходы проверять отдельно. | [PG-RESET](../sources.ru.md#pg-reset) [PB-FAIL](../sources.ru.md#pb-fail) |
+| [F05](../scenario-catalog.ru.md#f05) **A** | PgBouncer RELOAD не переносит session; WAIT_FOR_CLIENTS ждёт завершения клиентов, rolling требует нескольких экземпляров. | Обрабатывать возможный reconnect; учитывать drain в deadline; не обещать zero interruption без конкретной процедуры. | [PB-RELOAD](../sources.ru.md#pb-reload) [PB-FAST](../sources.ru.md#pb-fast) [PB-RESTART](../sources.ru.md#pb-restart) |
+| [F06](../scenario-catalog.ru.md#f06) **A** | Один PG может отвечать при недоступном агенте; новый role transition зависит от authority/peers. При watchdog=off в базе не заявляем жёсткое fencing при зависании агента. | Не инициировать запись на произвольном доступном PG только из-за ошибки controller endpoint. | [PAT-ROLE](../sources.ru.md#pat-role) [PAT-DEMO](../sources.ru.md#pat-demo) [PAT-DCSError](../sources.ru.md#pat-dcserror) [PAT-PEER](../sources.ru.md#pat-peer) |
+| [F07](../scenario-catalog.ru.md#f07) **A** | consul — используемый DCS; при недоступности authority базовый Patroni демонтирует primary. Failsafe=true — отдельная all-peers ветка, не автоматический новый лидер. | Reconnect/retry по deadline и контракту исходов; не путать read-only деградацию с сохранением старой PG-сессии. | [PAT-DCSError](../sources.ru.md#pat-dcserror) [PAT-FAILSAFE](../sources.ru.md#pat-failsafe) [PAT-DEMO](../sources.ru.md#pat-demo) [CONSUL-KV](../sources.ru.md#consul-kv) |
+| [F08](../scenario-catalog.ru.md#f08) **A** | Первый hop: к внешнему пулеру. При обрыве нельзя определить исход sent COMMIT; новый connect заново создаёт session. | Определить outcome для write/COMMIT; восстановить только необходимое session state и повторять безопасно. | [PG-RESET](../sources.ru.md#pg-reset) [PG-RESULT](../sources.ru.md#pg-result) [PG-COMMIT](../sources.ru.md#pg-commit) |
+| [F09](../scenario-catalog.ru.md#f09) **A** | Живой frontend не сохраняет downstream Tx. Ошибка активного backend может закрыть связанного клиента; detached клиенты находятся в другом состоянии. | Обрабатывать ошибку верхнего звена и outcome, а не считать подключение к proxy сохранённой PG-сессией. | [PB-FAIL](../sources.ru.md#pb-fail) [PG-COMMIT](../sources.ru.md#pg-commit) |
+| [F10](../scenario-catalog.ru.md#f10) **A** | PG→PG WAL/ACK нарушен независимо от выбранного client endpoint. ASYNC, SYNC и remote_apply различаются по settings, а не по наличию PgBouncer. | Выбирать явно допустимый consistency/availability trade-off; следить за read-after-write маршрутами. | [PG-WAL](../sources.ru.md#pg-wal) [PG-SYNC](../sources.ru.md#pg-sync) [PAT-ROLE](../sources.ru.md#pat-role) |
+| [F11](../scenario-catalog.ru.md#f11) **A** | Связь Patroni→consul через локальный Consul agent. Не является SQL-путём, но участвует в возможности сохранить/назначить primary. Не каждое нарушение немедленно закрывает клиентский socket. | Использовать нормальный route/role contract; не обходить controller при поиске writable node. | [PAT-CONSUL-LOCK](../sources.ru.md#pat-consul-lock) [PAT-DCSError](../sources.ru.md#pat-dcserror) |
+| [F12](../scenario-catalog.ru.md#f12) **A** | REST между Patroni peers. Не является SQL-путём, но участвует в возможности сохранить/назначить primary. Не каждое нарушение немедленно закрывает клиентский socket. | Применять общий deadline и различать отсутствие primary от ошибки подключения к самому пулеру. | [PAT-PEER](../sources.ru.md#pat-peer) [PAT-FAILSAFE](../sources.ru.md#pat-failsafe) [PAT-ROLE](../sources.ru.md#pat-role) [PAT-CANDIDATE](../sources.ru.md#pat-candidate) |
+| [F13](../scenario-catalog.ru.md#f13) **A** | libpq → pb-rw → единственный текущий PG host. После смены primary host обновляет оператор (маршрут M). TSA cache, DNS update и освобождение старого backend не атомарны. Для M-route добавляется человеческая задержка; для цепочки есть состояние каждого proxy. | Учитывать propagation budget, повторять connect с ограничением и не повторять неясный write без проверки. | [PB-HOST](../sources.ru.md#pb-host) [PB-RELOAD](../sources.ru.md#pb-reload) [PB-FAST](../sources.ru.md#pb-fast) [PAT-API](../sources.ru.md#pat-api) [PG-CONNECT](../sources.ru.md#pg-connect) |
+| [F14](../scenario-catalog.ru.md#f14) **A** | Patroni проверяет divergent history и выбирает rewind/reinitialize/follow. Новый connect должен выбирать текущую роль, а не просто снова доступный старый адрес. | Не подключаться к старому PG только потому, что его TCP снова отвечает; проверять outcome в выбранной истории. | [PAT-REJOIN](../sources.ru.md#pat-rejoin) [PAT-DEMO](../sources.ru.md#pat-demo) [PG-WAL](../sources.ru.md#pg-wal) |
+| [F15](../scenario-catalog.ru.md#f15) **A** | Ограничения db/user/endpoint не равны глобальному admission control PG. Клиент различает ожидание допуска и уже отправленный SQL. | Ограничить число запросов/повторов, собирать причину и стадию ожидания; избегать бесконечного retry storm. | [PB-TIMEOUT](../sources.ru.md#pb-timeout) [PB-RETRY](../sources.ru.md#pb-retry) [PG-CODES](../sources.ru.md#pg-codes) |
+| [C01](../scenario-catalog.ru.md#c01) **A** | Если PG достоверно ещё не принял решение COMMIT, локальной фиксации нет; незавершённая Tx не переносится на новый backend. Но клиент, видящий только EOF/timeout, обычно не может доказать, что разрыв попал именно в это окно. | Применить outcome check/idempotency; не переносить незавершённую Tx на новый socket. | [PG-COMMIT](../sources.ru.md#pg-commit) [PG-RESET](../sources.ru.md#pg-reset) [PG-RESULT](../sources.ru.md#pg-result) |
+| [C02](../scenario-catalog.ru.md#c02) **V/A** | Применимо к SYNC-варианту всех этих PG. Уже local commit; ожидание ACK/отмена ожидания происходят внутри PG. Controller DCS и клиентский pool не являются этой ACK-границей. | Не повторять write как заведомо rejected; различать local status, cluster policy и клиентский ACK. | [PG-COMMIT](../sources.ru.md#pg-commit) [PG-SYNC](../sources.ru.md#pg-sync) |
+| [C03](../scenario-catalog.ru.md#c03) **A** | В этом окне PG уже зафиксировал Tx, но ответ потерян на одном из SQL hop. EOF не означает rollback; в ASYNC выбранная после promotion история дополнительно может не содержать старый local commit. | Проверить бизнес-ключ/результат на актуальном primary; при повторе использовать idempotent application contract. | [PG-COMMIT](../sources.ru.md#pg-commit) [PG-RESULT](../sources.ru.md#pg-result) [PAT-ROLE](../sources.ru.md#pat-role) |
+| [C04](../scenario-catalog.ru.md#c04) **V/A** | Применимо к SYNC-варианту всех этих PG. Уже local commit; ожидание ACK/отмена ожидания происходят внутри PG. Controller DCS и клиентский pool не являются этой ACK-границей. QueryCancelPending отменяет только ожидание sync ACK: PG выдаёт WARNING, не undo; надо прочитать warning и финальный результат COMMIT. | Не классифицировать любой cancel как отсутствие write; учитывать предупреждения и фактическую политику ACK. | [PG-SYNC](../sources.ru.md#pg-sync) [PG-CANCEL](../sources.ru.md#pg-cancel) |
+| [C05](../scenario-catalog.ru.md#c05) **A** | libpq → pb-rw → единственный текущий PG host. После смены primary host обновляет оператор (маршрут M). PQreset создаёт новую session; cached GUC/plan support не восстанавливает старую Tx, temp tables, locks и потерянный ответ. | Отдельно выполнить reconnect, session restore, outcome lookup и bounded whole-operation retry. | [PG-RESET](../sources.ru.md#pg-reset) [PG-CONNECT](../sources.ru.md#pg-connect) [PB-GUC](../sources.ru.md#pb-guc) |
+| [X01](../scenario-catalog.ru.md#x01) **O** | Изучены отдельные механизмы consul/Patroni/PG, но не все взаимные interleavings. Нельзя вывести общий safe/unsafe verdict из одного lease или SQL результата. | Следовать каждому независимому контракту; при неизвестном outcome не выполнять blind replay. | [PAT-DCSError](../sources.ru.md#pat-dcserror) [PAT-FAILSAFE](../sources.ru.md#pat-failsafe) [PG-SYNC](../sources.ru.md#pg-sync) [PAT-API](../sources.ru.md#pat-api) |
+| [X02](../scenario-catalog.ru.md#x02) **N** | Используется не более одного пулера; межпродуктового protocol cross-product нет. | Неприменимо по указанной причине; соответствующий базовый PG сценарий не исключается. | [PB-CANCEL](../sources.ru.md#pb-cancel) [PB-GUC](../sources.ru.md#pb-guc) [PB-RELOAD](../sources.ru.md#pb-reload) |
+
+## 4. Последовательность переключения
+
+Patroni должен получить/подтвердить authority, выбрать допустимую standby и завершить promotion; DCS quorum сам по себе не завершает этот путь. Затем отдельно обновляется PgBouncer host и выполняется RELOAD. В S старые backends освобождаются по lifecycle; ожидание ручного маршрута остаётся.
+
+Далее приложение должно различить: (1) новый endpoint доступен; (2) создана новая PG-сессия; (3) восстановлены нужные session resources; (4) установлены исходы прежних writes. Ни один этап не доказывает следующий. Открытая Tx не продолжается с последнего оператора на другом primary. Сначала outcome lookup для неясного COMMIT, затем допустимый repeat всей операции.
+
+## 5. Независимые свойства прозрачности
+
+| Свойство | Вывод для профиля |
+| --- | --- |
+| Единый адрес | Один клиентский endpoint; его отдельная HA не подразумевается. |
+| Обнаружение primary | libpq → pb-rw → единственный текущий PG host. После смены primary host обновляет оператор (маршрут M). |
+| Сохранение клиентского соединения | Не обещается при потере используемого backend или первого endpoint; detached клиенты могут иметь другой исход. |
+| PG-сессия | S сохраняет affinity только пока жив конечный backend; T ограничен конкретной виртуализацией. |
+| Открытая Tx | Не мигрирует при failover. |
+| Исход выполнявшейся операции | При потере ответа может быть неизвестен; универсального request-ID реестра нет. |
+| Сохранность ACK | В ASYNC не гарантируется на будущем primary; SYNC зависит от условий и правил выбора. |
+| Reconnect / retry | Приложение использует libpq reset/new connect, восстанавливает контекст и безопасно определяет outcome. |
+
+## 6. Пользовательские плюсы и минусы
+
+- **+** Patroni автоматизирует promotion и rejoin: приложению не нужно самому выбирать историю или запускать recovery.
+
+- **+** Ограничение и переиспользование backend-соединений дают admission control; T позволяет мультиплексирование при совместимом workload.
+
+- **−** DCS и peer REST добавляют условия восстановления; live PG host не означает доступную запись.
+
+- **−** В выбранном M-route PgBouncer требует отдельного host update. Дополнительная интеграция может автоматизировать этот путь, но это уже другой явно заданный контракт.
+
+- **−** Пулер добавляет очередь, отдельный lifecycle и точку отказа; T меняет session contract. Выигрыш throughput не измерен.
+
+- **−** Consul session и локальный agent добавляют собственные пути отказа. Замена DCS не исправляет потерянные COMMIT responses и session continuity.
+
+## 7. Границы и незакрытые вопросы
+
+Общие O: точные задержки/SQLSTATE конкретных wire failures, все interleavings одновременных отказов, extension-specific session state и полный pipeline contract не измерены/не доказаны. Отсутствие runtime-проверки не превращает установленный локальный механизм в гипотезу, но не позволяет обещать end-to-end availability.
+
+Для этой композиции: M-route требует отдельного интеграционного исполнителя либо ручного действия; результаты не обобщаются на готовую HAProxy/VIP-инсталляцию.
+
+[Общая карта покрытия](../coverage-matrix.ru.md) · [Сравнение и требования PGiraffe](../comparison.ru.md)

@@ -29,6 +29,8 @@ Current materials: [PostgreSQL inventory](existing-solutions/postgresql/README.m
 
 **Materials:** [components and architecture variants](postgresql-ha/architecture-overview.md) — the five products' roles, dependencies, possible compositions, connection diagrams and current research boundaries.
 
+**User scenarios:** a [configuration registry and dossiers](postgresql-ha/user-experience/README.md) now cover 18 concrete topologies and 36 scenario classes, with a [coverage matrix](postgresql-ha/user-experience/coverage-matrix.md) and [comparison / PGiraffe requirements](postgresql-ha/user-experience/comparison.md). This is static analysis of pinned revisions; open questions and unverified composition compatibility are explicit. No experiments were performed; the corpus does not complete every direction of task 2.
+
 ### Model clarification
 
 This is an HA stack with Raft in the etcd coordination store. Using etcd does not mean PostgreSQL WAL is replicated through Raft: Patroni uses built-in PostgreSQL streaming replication. [Patroni replication modes](https://patroni.github.io/latest/replication_modes.html), [etcd purpose and Raft](https://github.com/etcd-io/etcd).

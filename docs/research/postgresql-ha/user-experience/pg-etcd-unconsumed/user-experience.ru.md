@@ -1,0 +1,121 @@
+# X0: PG + etcd (без потребителя DCS) — прямой доступ
+
+[English](user-experience.md) · [Реестр](../README.ru.md)
+
+**Краткий вывод.** Приложение подключается непосредственно к PG через libpq. Etcd запущен, но SQL-путь и процедура смены primary не используют его ключи; по этим условиям пользовательская модель эквивалентна ручному PG-кластеру. S сохраняет привычный SQL/session context до потери конечного backend; failover не переносит открытую Tx. Приложение отвечает за reconnect, session setup и проверку неопределённого COMMIT.
+
+**Статус:** статический архитектурный разбор. Механизмы подтверждены кодом/документацией; цепочки и наблюдаемые клиентом исходы — условный вывод A, а не запущенный стенд. Не приписываем ASYNC гарантию сохранения всех ACK.
+
+## 1. Зафиксированная конфигурация
+
+| Параметр | Значение |
+| --- | --- |
+| PG / driver | PostgreSQL + libpq 18.7 (`f5c41f6681c910b3f69951bf6fb97c6d74605d25`); PG x3: primary + standby x2 |
+| Controller | Оператор: выбор пригодной истории, прекращение прежней writable-роли, promotion и возврат старого узла. Автоматического controller нет. |
+| Client path | libpq → текущий PG; список pg1,pg2,pg3 и read-write selector. |
+| Pool mode | Нет пулера; штатная PG-сессия. |
+| Durability | ASYNC baseline; SYNC/strict/remote_apply варианты отдельно |
+| Versions | etcd 3.6.0 `f5d605a93abe2fdfa13880aab0f1f3a4203628dd` ; все SHA — в источниках |
+| Budgets / auth / isolation | [Общие настройки](../settings.ru.md) |
+| Endpoint HA | Единственный вход каждого используемого типа в базе; отдельный frontend failover не подразумевается. |
+
+Три экземпляра DCS не равны трём участникам подтверждения WAL. Рисунок показывает роли до отказа и направления данных, а не гарантию неизменного primary.
+
+```mermaid
+flowchart LR
+    A["Приложение / libpq"]
+    A --> P["PG primary"]
+    P -->|"WAL"| R["PG standby x2"]
+    C["Оператор: promotion / rejoin"] -.-> P
+    E["etcd x3: unconsumed"]
+```
+
+## 2. Штатный пользовательский путь
+
+1. Приложение выбирает endpoint и открывает libpq соединение по пути выше; TCP/TLS/auth проверяются на каждом используемом участке.
+
+2. После допуска на primary выполняется session setup. В S конечный backend закреплён до release/ошибки; в T нужно применять контракт конкретного состояния.
+
+3. Запросы и BEGIN/COMMIT выполняет PG. Ответ проходит назад через те же звенья. DCS не выполняет SQL и не подтверждает WAL.
+
+4. Приложение читает финальный PGresult; при SQL ERROR завершает aborted Tx. При backend loss переходит к отдельному reconnect/outcome контракту.
+
+[PG-CONNECT](../sources.ru.md#pg-connect) [PG-COMMIT](../sources.ru.md#pg-commit)
+
+## 3. Полная применимость сценариев
+
+Каждая строка подставляет локальную модель в [девять полей каталога](../scenario-catalog.ru.md). Исходные параметры — §1, состояние сессии — [матрица совместимости](../session-compatibility.ru.md), SQLSTATE/deadlines — [общий контракт](../settings.ru.md). A — вывод из K/D механизмов; V — отдельно выбранный режим/маршрут; N — неприменимо с указанной причиной; O — неполная доказательная граница. Ни один статус не означает runtime validation.
+
+| ID / статус | Механизм и наблюдаемый исход в этой конфигурации | Действие приложения / отличие от single PG | Основание |
+| --- | --- | --- | --- |
+| [U01](../scenario-catalog.ru.md#u01) **A** | libpq → текущий PG; список pg1,pg2,pg3 и read-write selector. TCP/TLS/auth выполняются непосредственно с выбранным PG под app user; отдельной frontend-аутентификации пулера нет. | Проверить PQstatus/PQerrorMessage; разделять проблему входа в пулер и подключения пулера к PG. | [PG-CONNECT](../sources.ru.md#pg-connect) |
+| [U02](../scenario-catalog.ru.md#u02) **A** | libpq → текущий PG; список pg1,pg2,pg3 и read-write selector. | Использовать правильный selector; при reconnect заново пройти admission, затем восстановить сессию. | [PG-CONNECT](../sources.ru.md#pg-connect) |
+| [U03](../scenario-catalog.ru.md#u03) **N** | Внешнего пула нет; PG connection admission рассмотрен в U01/F15. | Неприменимо по указанной причине; соответствующий базовый PG сценарий не исключается. |  |
+| [U04](../scenario-catalog.ru.md#u04) **A** | В базовом S SQL исполняет конечный PG. При T следующая autocommit операция может получить другой backend; routing не является replay SQL. | Читать финальный PGresult, не повторять write только из-за неполного ответа. | [PG-RESULT](../sources.ru.md#pg-result) |
+| [U05](../scenario-catalog.ru.md#u05) **A** | Для выбранного S BEGIN→операторы→COMMIT/ROLLBACK остаются на одном конечном backend. T сохраняет transaction affinity, но не cross-Tx session identity. | Закончить Tx явно; после обрыва не продолжать её на новом соединении с середины. | [PG-COMMIT](../sources.ru.md#pg-commit) |
+| [U06](../scenario-catalog.ru.md#u06) **A** | SQL ERROR конечного PG оставляет явную Tx aborted; 25P02 не требует автоматически менять primary. Отличать от ошибки самого пулера. | Обработать исходную причину, очистить Tx state. Для serialization failure/deadlock повторять целую Tx по bounded retry policy, не только последний SQL. | [PG-ERROR](../sources.ru.md#pg-error) [PG-CODES](../sources.ru.md#pg-codes) |
+| [U07](../scenario-catalog.ru.md#u07) **A** | Cancel должен пройти непосредственно в PG. PG statement_timeout остаётся на конечном backend; успех отправки не доказывает отмену write. | Дождаться результата исходного запроса; не использовать успех отправки Cancel как доказательство отсутствия write. | [PG-CANCEL](../sources.ru.md#pg-cancel) [PG-ERROR](../sources.ru.md#pg-error) |
+| [U08](../scenario-catalog.ru.md#u08) **A** | Поток закреплён за исходным backend; при его потере client stream не продолжается на standby. Внешняя очередь отсутствует. | Проверить завершение, ограничить время владения backend; для возобновления нужен прикладной checkpoint/dedup. | [PG-RESULT](../sources.ru.md#pg-result) |
+| [U09](../scenario-catalog.ru.md#u09) **A** | Открытая Tx удерживает конечный backend; PG timeout 60s относится к idle-in-transaction. T не освобождает backend только потому, что клиент молчит. | Сократить Tx, правильно обрабатывать abort/disconnect, отделять lock wait от pool acquisition. | [PG-ERROR](../sources.ru.md#pg-error) |
+| [U10](../scenario-catalog.ru.md#u10) **V/A** | Tracked GUC отдельно от произвольного SET ROLE. В S привязка сохраняется, пока жив конечный backend. В T действует подробная матрица совместимости; поддержанный cache не виртуализирует всю PG-сессию. | Выбрать совместимый режим; после reconnect пересоздать ресурсы, а не продолжать старый backend context. | [PG-LISTEN](../sources.ru.md#pg-listen) [PG-LOCK](../sources.ru.md#pg-lock) [PG-CURSOR](../sources.ru.md#pg-cursor) |
+| [U11](../scenario-catalog.ru.md#u11) **V/A** | Протокольные Parse/Bind отдельно от SQL PREPARE. В S привязка сохраняется, пока жив конечный backend. В T действует подробная матрица совместимости; поддержанный cache не виртуализирует всю PG-сессию. | Выбрать совместимый режим; после reconnect пересоздать ресурсы, а не продолжать старый backend context. | [PG-LISTEN](../sources.ru.md#pg-listen) [PG-LOCK](../sources.ru.md#pg-lock) [PG-CURSOR](../sources.ru.md#pg-cursor) |
+| [U12](../scenario-catalog.ru.md#u12) **V/A** | Tx-local temp/cursor отдельно от состояния после commit. В S привязка сохраняется, пока жив конечный backend. В T действует подробная матрица совместимости; поддержанный cache не виртуализирует всю PG-сессию. | Выбрать совместимый режим; после reconnect пересоздать ресурсы, а не продолжать старый backend context. | [PG-LISTEN](../sources.ru.md#pg-listen) [PG-LOCK](../sources.ru.md#pg-lock) [PG-CURSOR](../sources.ru.md#pg-cursor) |
+| [U13](../scenario-catalog.ru.md#u13) **V/A** | LISTEN и session lock отдельно от NOTIFY и transaction lock. В S привязка сохраняется, пока жив конечный backend. В T действует подробная матрица совместимости; поддержанный cache не виртуализирует всю PG-сессию. | Выбрать совместимый режим; после reconnect пересоздать ресурсы, а не продолжать старый backend context. | [PG-LISTEN](../sources.ru.md#pg-listen) [PG-LOCK](../sources.ru.md#pg-lock) [PG-CURSOR](../sources.ru.md#pg-cursor) |
+| [U14](../scenario-catalog.ru.md#u14) **V/A** | Базовый endpoint только RW/primary. RO — отдельный маршрут: отдельное подключение libpq с standby selector. Ни роль, ни успешный SELECT не доказывают read-your-writes. | Критичные после-write чтения отправлять на primary или использовать явный LSN/causal contract. | [PG-WAL](../sources.ru.md#pg-wal) [PG-SYNC](../sources.ru.md#pg-sync) [PG-SNAPSHOT](../sources.ru.md#pg-snapshot) |
+| [F01](../scenario-catalog.ru.md#f01) **A** | Оператор должен сначала выполнить допустимое promotion; длительность ручного этапа не ограничена автоматическим таймером. Новый connect libpq перебирает PG hosts; уже открытый socket не перемещается. | Reconnect, восстановление session state, определение исходов и повтор whole operation по контракту. | [PG-RESET](../sources.ru.md#pg-reset) [PG-COMMIT](../sources.ru.md#pg-commit) |
+| [F02](../scenario-catalog.ru.md#f02) **A** | Оператор должен сначала выполнить допустимое promotion; длительность ручного этапа не ограничена автоматическим таймером. Новый connect libpq перебирает PG hosts; уже открытый socket не перемещается. | Подготовить reconnect и повтор session setup; не предполагать сохранение long-running Tx. | [PG-PROMOTE](../sources.ru.md#pg-promote) [PG-RESET](../sources.ru.md#pg-reset) |
+| [F03](../scenario-catalog.ru.md#f03) **V/A** | ASYNC RW может продолжаться при потере одной standby. В SYNC strict ACK ждёт пригодную sync-копию; RO-клиенты потерянной реплики переподключаются. | Отличать primary loss от sync stall; контролировать deadline и исход sent COMMIT. | [PG-SYNC](../sources.ru.md#pg-sync) [PG-WAL](../sources.ru.md#pg-wal) |
+| [F04](../scenario-catalog.ru.md#f04) **N** | Пулера в клиентском пути нет. | Неприменимо по указанной причине; соответствующий базовый PG сценарий не исключается. | [PG-RESET](../sources.ru.md#pg-reset) |
+| [F05](../scenario-catalog.ru.md#f05) **N** | Пулер отсутствует; lifecycle PG/controller рассматривается отдельно. | Неприменимо по указанной причине; соответствующий базовый PG сценарий не исключается. |  |
+| [F06](../scenario-catalog.ru.md#f06) **N** | Patroni отсутствует. | Неприменимо по указанной причине; соответствующий базовый PG сценарий не исключается. |  |
+| [F07](../scenario-catalog.ru.md#f07) **A** | Etcd не используется приложением или controller: потеря его кворума не меняет заданный SQL-путь. Совместное размещение может дать ресурсную корреляцию, вне доказанных timing-выводов. | Reconnect/retry по deadline и контракту исходов; не путать read-only деградацию с сохранением старой PG-сессии. | [ETCD-KV](../sources.ru.md#etcd-kv) |
+| [F08](../scenario-catalog.ru.md#f08) **A** | Первый hop: к PG. При обрыве нельзя определить исход sent COMMIT; новый connect заново создаёт session. | Определить outcome для write/COMMIT; восстановить только необходимое session state и повторять безопасно. | [PG-RESET](../sources.ru.md#pg-reset) [PG-RESULT](../sources.ru.md#pg-result) [PG-COMMIT](../sources.ru.md#pg-commit) |
+| [F09](../scenario-catalog.ru.md#f09) **N** | Отдельного proxy–backend участка нет; клиент–PG разобран в F08. | Неприменимо по указанной причине; соответствующий базовый PG сценарий не исключается. | [PG-COMMIT](../sources.ru.md#pg-commit) |
+| [F10](../scenario-catalog.ru.md#f10) **A** | PG→PG WAL/ACK нарушен независимо от выбранного client endpoint. ASYNC, SYNC и remote_apply различаются по settings, а не по наличию прямой доступ. | Выбирать явно допустимый consistency/availability trade-off; следить за read-after-write маршрутами. | [PG-WAL](../sources.ru.md#pg-wal) [PG-SYNC](../sources.ru.md#pg-sync) |
+| [F11](../scenario-catalog.ru.md#f11) **N** | Нет Patroni и соответствующей управляющей сетевой связи. | Неприменимо по указанной причине; соответствующий базовый PG сценарий не исключается. |  |
+| [F12](../scenario-catalog.ru.md#f12) **N** | Нет Patroni и соответствующей управляющей сетевой связи. | Неприменимо по указанной причине; соответствующий базовый PG сценарий не исключается. |  |
+| [F13](../scenario-catalog.ru.md#f13) **A** | libpq → текущий PG; список pg1,pg2,pg3 и read-write selector. TSA cache, DNS update и освобождение старого backend не атомарны. Для M-route добавляется человеческая задержка; для цепочки есть состояние каждого proxy. | Учитывать propagation budget, повторять connect с ограничением и не повторять неясный write без проверки. | [PG-CONNECT](../sources.ru.md#pg-connect) |
+| [F14](../scenario-catalog.ru.md#f14) **A** | Оператор обязан привести старый PG к текущей истории; простой restart не заменяет процедуру. Новый connect должен выбирать текущую роль, а не просто снова доступный старый адрес. | Не подключаться к старому PG только потому, что его TCP снова отвечает; проверять outcome в выбранной истории. | [PG-WAL](../sources.ru.md#pg-wal) |
+| [F15](../scenario-catalog.ru.md#f15) **A** | Без proxy нет внешней pool queue; PG может отказать по max_connections. Клиент различает ожидание допуска и уже отправленный SQL. | Ограничить число запросов/повторов, собирать причину и стадию ожидания; избегать бесконечного retry storm. | [PG-CODES](../sources.ru.md#pg-codes) |
+| [C01](../scenario-catalog.ru.md#c01) **A** | Если PG достоверно ещё не принял решение COMMIT, локальной фиксации нет; незавершённая Tx не переносится на новый backend. Но клиент, видящий только EOF/timeout, обычно не может доказать, что разрыв попал именно в это окно. | Применить outcome check/idempotency; не переносить незавершённую Tx на новый socket. | [PG-COMMIT](../sources.ru.md#pg-commit) [PG-RESET](../sources.ru.md#pg-reset) [PG-RESULT](../sources.ru.md#pg-result) |
+| [C02](../scenario-catalog.ru.md#c02) **V/A** | Применимо к SYNC-варианту всех этих PG. Уже local commit; ожидание ACK/отмена ожидания происходят внутри PG. Controller DCS и клиентский pool не являются этой ACK-границей. | Не повторять write как заведомо rejected; различать local status, cluster policy и клиентский ACK. | [PG-COMMIT](../sources.ru.md#pg-commit) [PG-SYNC](../sources.ru.md#pg-sync) |
+| [C03](../scenario-catalog.ru.md#c03) **A** | В этом окне PG уже зафиксировал Tx, но ответ потерян на одном из SQL hop. EOF не означает rollback; в ASYNC выбранная после promotion история дополнительно может не содержать старый local commit. | Проверить бизнес-ключ/результат на актуальном primary; при повторе использовать idempotent application contract. | [PG-COMMIT](../sources.ru.md#pg-commit) [PG-RESULT](../sources.ru.md#pg-result) |
+| [C04](../scenario-catalog.ru.md#c04) **V/A** | Применимо к SYNC-варианту всех этих PG. Уже local commit; ожидание ACK/отмена ожидания происходят внутри PG. Controller DCS и клиентский pool не являются этой ACK-границей. QueryCancelPending отменяет только ожидание sync ACK: PG выдаёт WARNING, не undo; надо прочитать warning и финальный результат COMMIT. | Не классифицировать любой cancel как отсутствие write; учитывать предупреждения и фактическую политику ACK. | [PG-SYNC](../sources.ru.md#pg-sync) [PG-CANCEL](../sources.ru.md#pg-cancel) |
+| [C05](../scenario-catalog.ru.md#c05) **A** | libpq → текущий PG; список pg1,pg2,pg3 и read-write selector. PQreset создаёт новую session; cached GUC/plan support не восстанавливает старую Tx, temp tables, locks и потерянный ответ. | Отдельно выполнить reconnect, session restore, outcome lookup и bounded whole-operation retry. | [PG-RESET](../sources.ru.md#pg-reset) [PG-CONNECT](../sources.ru.md#pg-connect) |
+| [X01](../scenario-catalog.ru.md#x01) **N** | Автоматического DCS control plane нет. Комбинации клиентской сети и PG replication наследуют F08/F10; неполноту ручной процедуры не объявляем исследованным автоматическим recovery. | Неприменимо по указанной причине; соответствующий базовый PG сценарий не исключается. | [PG-SYNC](../sources.ru.md#pg-sync) |
+| [X02](../scenario-catalog.ru.md#x02) **N** | Используется не более одного пулера; межпродуктового protocol cross-product нет. | Неприменимо по указанной причине; соответствующий базовый PG сценарий не исключается. |  |
+
+## 4. Последовательность переключения
+
+Оператор должен сначала выполнить допустимое promotion; длительность ручного этапа не ограничена автоматическим таймером. Новый connect libpq перебирает PG hosts; уже открытый socket не перемещается.
+
+Далее приложение должно различить: (1) новый endpoint доступен; (2) создана новая PG-сессия; (3) восстановлены нужные session resources; (4) установлены исходы прежних writes. Ни один этап не доказывает следующий. Открытая Tx не продолжается с последнего оператора на другом primary. Сначала outcome lookup для неясного COMMIT, затем допустимый repeat всей операции.
+
+## 5. Независимые свойства прозрачности
+
+| Свойство | Вывод для профиля |
+| --- | --- |
+| Единый адрес | У приложения список PG, а не единый серверный адрес. |
+| Обнаружение primary | libpq → текущий PG; список pg1,pg2,pg3 и read-write selector. |
+| Сохранение клиентского соединения | Не обещается при потере используемого backend или первого endpoint; detached клиенты могут иметь другой исход. |
+| PG-сессия | S сохраняет affinity только пока жив конечный backend; T ограничен конкретной виртуализацией. |
+| Открытая Tx | Не мигрирует при failover. |
+| Исход выполнявшейся операции | При потере ответа может быть неизвестен; универсального request-ID реестра нет. |
+| Сохранность ACK | В ASYNC не гарантируется на будущем primary; SYNC зависит от условий и правил выбора. |
+| Reconnect / retry | Приложение использует libpq reset/new connect, восстанавливает контекст и безопасно определяет outcome. |
+
+## 6. Пользовательские плюсы и минусы
+
+- **+** Прямой доступ сохраняет native PG session semantics и не добавляет proxy queue.
+
+- **−** Выбор и promotion требуют внешнего ручного действия; обнаружение primary не заменяет его создания. Автоматического RTO нет.
+
+- **−** Неиспользуемый etcd увеличивает состав поставки без установленного выигрыша клиентского пути.
+
+## 7. Границы и незакрытые вопросы
+
+Общие O: точные задержки/SQLSTATE конкретных wire failures, все interleavings одновременных отказов, extension-specific session state и полный pipeline contract не измерены/не доказаны. Отсутствие runtime-проверки не превращает установленный локальный механизм в гипотезу, но не позволяет обещать end-to-end availability.
+
+Для этой композиции: не существует конечного автоматического времени ручной смены роли/маршрута; чужой автоматический controller нельзя подразумевать.
+
+[Общая карта покрытия](../coverage-matrix.ru.md) · [Сравнение и требования PGiraffe](../comparison.ru.md)

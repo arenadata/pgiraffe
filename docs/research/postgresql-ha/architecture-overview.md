@@ -60,6 +60,23 @@ The comparison applies to the revisions pinned above:
 
 Evidence for these differences: [Odyssey worker pool](https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/include/worker_pool.h#L29), [PgBouncer event loop](https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/src/main.c#L868), [scaling through instances](https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/doc/config.md#L1167); routing mechanisms are examined in §6. Neither pooler replaces Patroni in appointing the primary; pooling mode separately determines compatibility with PG session state (§7).
 
+### 2.3. PG role awareness: management, discovery and routing
+
+**Integration with a replicated cluster involves three distinct capabilities: recognizing primary/standby roles, managing role transitions and selecting a server for client connections.** Different components implement these capabilities. The table covers the revisions pinned above and their built-in mechanisms.
+
+| Component | Distinguishes PostgreSQL primary and standby? | Manages PG role transitions? | Routes client connections to the primary? |
+| --- | --- | --- | --- |
+| **Patroni** | **Yes:** monitors managed PG instances, their roles and replication progress, using the DCS and peer-agent status | **Yes:** selects eligible candidates and arranges promotion, demotion and node rejoining, subject to management conditions | **Does not forward SQL:** exposes role information, including through REST; a driver or separate component maintains the client route |
+| **etcd** | **No:** stores keys and metadata written by Patroni; does not itself inspect PG recovery roles or interpret them as a PostgreSQL controller | **No:** agrees on control records; Patroni makes decisions and performs actions on PG | **No:** is not a PostgreSQL proxy and does not select a server for SQL connections |
+| **Odyssey** | **Yes, with configured TSA:** checks endpoint recovery roles through `pg_is_in_recovery()`, caching results | **No:** discovers a suitable existing role but does not perform promotion or demotion | **Yes, for new backend attachments with appropriate TSA:** selects a suitable endpoint; does not migrate an existing PG session to another server |
+| **PgBouncer** | **No built-in role-based selection in 1.26.2:** uses a configured host or host list; address reachability does not identify primary versus standby | **No:** does not appoint the primary or reconfigure replication | **Forwards to the configured destination:** external integration or an operator maintains the route. A host list alone does not provide primary selection |
+
+Evidence: [Patroni primary management](https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/ha.py#L1324), [Patroni REST role information](https://github.com/patroni/patroni/blob/b9178e7f15aca3b2d260ae6ad84adcf87aca13ec/patroni/api.py#L347), [etcd KV write processing](https://github.com/etcd-io/etcd/blob/f5d605a93abe2fdfa13880aab0f1f3a4203628dd/server/etcdserver/v3_server.go#L144), [Odyssey recovery-role check](https://github.com/yandex/odyssey/blob/1c1188e082ec0683ad5c1e78a136371f911df046/sources/backend.c#L1015), [PgBouncer host selection](https://github.com/pgbouncer/pgbouncer/blob/b346c7d623d50fd0e681ef4b9fded0da249a2d78/src/objects.c#L1702).
+
+**Practical conclusion:** Patroni manages roles; Odyssey can select backends by role; PgBouncer serves a configured route; etcd stores coordination data. PgBouncer is also usable in front of a replicated PG cluster—routing it to the intended primary or standby must be provided separately. Calling a component “unable to work with a cluster” is therefore too broad: identify the specific missing capability.
+
+Odyssey role checks and Patroni REST information have different foundations and limits (§6): `recovery=false` does not establish Patroni leader-lock ownership, write readiness or data freshness. The leader of etcd's own Raft cluster and the PostgreSQL primary are also distinct roles (§7).
+
 ## 3. Dependencies: required and replaceable components
 
 | Question | Answer |
@@ -199,6 +216,8 @@ DCS loss also affects the client experience: with automatic management active, P
 
 ## 9. Scope boundaries and the next stage of task 2
 
+**Further analysis:** the [user-experience study](user-experience/README.md) contains a complete registry of the 15 nonempty subsets of the examined components, 18 concrete topologies and 36 scenario classes. It separately covers [sessions and pooling modes](user-experience/session-compatibility.md), [coverage and gaps](user-experience/coverage-matrix.md), and [comparison with single PG](user-experience/comparison.md). These are static code/contract deductions, with no cluster deployment.
+
 **Completed here:** responsibilities, dependencies and composition variants; SQL/WAL/control diagrams; static rechecking of destination selection, role transitions, DCS and session-continuity boundaries. The composition table remains an architectural deduction from component functions, not a test result for every combination.
 
 For subsequent comparisons, we propose fixing configurations in stages:
@@ -214,7 +233,7 @@ Before comparisons, record versions, topology and failure domains, replication s
 
 Task 2 should produce a scenario map and a table **“scenario → single PG → HA configuration → application action → PGiraffe requirement”**. For connections, cover the driver, TLS, authentication and pool waits; for sessions, cover `SET`, prepared statements, temporary tables, cursors, `LISTEN/NOTIFY` and advisory locks; for failures, cover SQLSTATE, timeouts, reconnection and safe operation retries.
 
-**Still to verify on selected versions:** driver errors and timeouts, existing connections and transaction outcomes, pool updates after primary changes, session-feature support, replica reads and client/DCS-layer outages. An architecture overview alone does not close these questions.
+**Further research boundaries:** mechanisms for these scenarios are covered in the new corpus; exact delays, transport errors, pooler-chain compatibility and every combined failure are not established statically. Remaining questions and required closure evidence are in the [coverage matrix](user-experience/coverage-matrix.md#open-questions-and-closure-evidence). This overview alone does not close them.
 
 This studies existing systems for comparison with PGiraffe. The [constraint on built-in inter-node replication in our own architecture](../../project-principles.md#4-architectural-constraint-implement-replication-through-raft) remains in force.
 

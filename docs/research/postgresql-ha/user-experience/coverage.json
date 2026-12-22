@@ -1,0 +1,7412 @@
+{
+  "method": "static; no runtime validation",
+  "scenarios": [
+    "U01",
+    "U02",
+    "U03",
+    "U04",
+    "U05",
+    "U06",
+    "U07",
+    "U08",
+    "U09",
+    "U10",
+    "U11",
+    "U12",
+    "U13",
+    "U14",
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F14",
+    "F15",
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "X01",
+    "X02"
+  ],
+  "configurations": [
+    {
+      "id": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "control": "manual",
+      "access": "direct"
+    },
+    {
+      "id": "D1",
+      "slug": "pg-odyssey-manual",
+      "control": "manual",
+      "access": "odyssey"
+    },
+    {
+      "id": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "control": "manual",
+      "access": "pgbouncer"
+    },
+    {
+      "id": "D3",
+      "slug": "pg-parallel-manual",
+      "control": "manual",
+      "access": "parallel"
+    },
+    {
+      "id": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "control": "manual",
+      "access": "odyssey-pgbouncer"
+    },
+    {
+      "id": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "control": "manual",
+      "access": "pgbouncer-odyssey"
+    },
+    {
+      "id": "E",
+      "slug": "patroni-etcd-direct",
+      "control": "etcd",
+      "access": "direct"
+    },
+    {
+      "id": "F",
+      "slug": "patroni-etcd-odyssey",
+      "control": "etcd",
+      "access": "odyssey"
+    },
+    {
+      "id": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "control": "etcd",
+      "access": "pgbouncer"
+    },
+    {
+      "id": "I1",
+      "slug": "patroni-etcd-parallel",
+      "control": "etcd",
+      "access": "parallel"
+    },
+    {
+      "id": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "control": "etcd",
+      "access": "odyssey-pgbouncer"
+    },
+    {
+      "id": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "control": "etcd",
+      "access": "pgbouncer-odyssey"
+    },
+    {
+      "id": "H0",
+      "slug": "patroni-consul-direct",
+      "control": "consul",
+      "access": "direct"
+    },
+    {
+      "id": "H1",
+      "slug": "patroni-consul-odyssey",
+      "control": "consul",
+      "access": "odyssey"
+    },
+    {
+      "id": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "control": "consul",
+      "access": "pgbouncer"
+    },
+    {
+      "id": "H3",
+      "slug": "patroni-consul-parallel",
+      "control": "consul",
+      "access": "parallel"
+    },
+    {
+      "id": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "control": "consul",
+      "access": "odyssey-pgbouncer"
+    },
+    {
+      "id": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "control": "consul",
+      "access": "pgbouncer-odyssey"
+    }
+  ],
+  "coverage": [
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "U01",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "U03",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "U07",
+      "status": "A",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "U08",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "U10",
+      "status": "V/A",
+      "evidence": [
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "U11",
+      "status": "V/A",
+      "evidence": [
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PG-PROMOTE",
+        "PG-RESET"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F04",
+      "status": "N",
+      "evidence": [
+        "PG-RESET"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F05",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F06",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F07",
+      "status": "A",
+      "evidence": [
+        "ETCD-KV"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F09",
+      "status": "N",
+      "evidence": [
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F11",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F12",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "X01",
+      "status": "N",
+      "evidence": [
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "X0",
+      "slug": "pg-etcd-unconsumed",
+      "scenario": "X02",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "U01",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-ATTACH"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-TSA"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "OD-DETACH",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "U07",
+      "status": "A",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "OD-CANCEL"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "U08",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "U10",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "OD-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "U11",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "OD-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "OD-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "OD-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "OD-TSA"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-COMMIT",
+        "OD-FAIL"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PG-PROMOTE",
+        "PG-RESET"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "OD-FAIL"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F05",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "OD-RESTART"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F06",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F07",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F11",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F12",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "OD-TSA",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "OD-GUC"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "X01",
+      "status": "N",
+      "evidence": [
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D1",
+      "slug": "pg-odyssey-manual",
+      "scenario": "X02",
+      "status": "N",
+      "evidence": [
+        "OD-ATTACH",
+        "OD-CANCEL",
+        "OD-GUC"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "U01",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "PB-RETRY"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "PB-TIMEOUT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PB-POOL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "U07",
+      "status": "A",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "PB-CANCEL"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "U08",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PB-TIMEOUT"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "U10",
+      "status": "V/A",
+      "evidence": [
+        "PB-GUC",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "U11",
+      "status": "V/A",
+      "evidence": [
+        "PB-GUC",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "PB-GUC",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "PB-GUC",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-COMMIT",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PG-PROMOTE",
+        "PG-RESET",
+        "PB-RELOAD",
+        "PB-FAST"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F05",
+      "status": "A",
+      "evidence": [
+        "PB-RELOAD",
+        "PB-FAST",
+        "PB-RESTART"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F06",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F07",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "PB-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F11",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F12",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "PB-HOST",
+        "PB-RELOAD",
+        "PB-FAST",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "PB-TIMEOUT",
+        "PB-RETRY",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "PB-GUC"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "X01",
+      "status": "N",
+      "evidence": [
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D2",
+      "slug": "pg-pgbouncer-manual",
+      "scenario": "X02",
+      "status": "N",
+      "evidence": [
+        "PB-CANCEL",
+        "PB-GUC",
+        "PB-RELOAD"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "U01",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-ATTACH",
+        "PB-RETRY"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-TSA",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PB-POOL",
+        "OD-DETACH",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "U07",
+      "status": "A",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "OD-CANCEL",
+        "PB-CANCEL"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "U08",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "OD-DETACH",
+        "PB-TIMEOUT"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "U10",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "U11",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "OD-TSA",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-COMMIT",
+        "OD-FAIL",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PG-PROMOTE",
+        "PG-RESET",
+        "PB-RELOAD",
+        "PB-FAST"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "OD-FAIL",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F05",
+      "status": "A",
+      "evidence": [
+        "PB-RELOAD",
+        "PB-FAST",
+        "OD-FAIL",
+        "PB-RESTART",
+        "OD-RESTART"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F06",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F07",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "PB-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F11",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F12",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "OD-TSA",
+        "PB-HOST",
+        "PB-RELOAD",
+        "PB-FAST",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-RETRY",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "OD-GUC",
+        "PB-GUC"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "X01",
+      "status": "N",
+      "evidence": [
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D3",
+      "slug": "pg-parallel-manual",
+      "scenario": "X02",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "OD-CANCEL",
+        "PB-CANCEL",
+        "OD-GUC",
+        "PB-GUC",
+        "PB-RELOAD"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "U01",
+      "status": "A/O",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-ATTACH",
+        "PB-RETRY"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-TSA",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PB-POOL",
+        "OD-DETACH",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "U07",
+      "status": "A/O",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "OD-CANCEL",
+        "PB-CANCEL"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "U08",
+      "status": "A/O",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "OD-DETACH",
+        "PB-TIMEOUT"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "U10",
+      "status": "A/O",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "U11",
+      "status": "A/O",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "OD-TSA",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-COMMIT",
+        "OD-FAIL",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PG-PROMOTE",
+        "PG-RESET",
+        "PB-RELOAD",
+        "PB-FAST"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "OD-FAIL",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F05",
+      "status": "A/O",
+      "evidence": [
+        "PB-RELOAD",
+        "PB-FAST",
+        "OD-FAIL",
+        "PB-RESTART",
+        "OD-RESTART"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F06",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F07",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "PB-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F11",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F12",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "OD-TSA",
+        "PB-HOST",
+        "PB-RELOAD",
+        "PB-FAST",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-RETRY",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "OD-GUC",
+        "PB-GUC"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "X01",
+      "status": "N",
+      "evidence": [
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D4",
+      "slug": "pg-odyssey-pgbouncer-manual",
+      "scenario": "X02",
+      "status": "A/O",
+      "evidence": [
+        "OD-ATTACH",
+        "OD-CANCEL",
+        "PB-CANCEL",
+        "OD-GUC",
+        "PB-GUC",
+        "PB-RELOAD"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "U01",
+      "status": "A/O",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-ATTACH",
+        "PB-RETRY"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-TSA",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PB-POOL",
+        "OD-DETACH",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "U07",
+      "status": "A/O",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "OD-CANCEL",
+        "PB-CANCEL"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "U08",
+      "status": "A/O",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "OD-DETACH",
+        "PB-TIMEOUT"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "U10",
+      "status": "A/O",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "U11",
+      "status": "A/O",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "OD-TSA",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-COMMIT",
+        "OD-FAIL",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PG-PROMOTE",
+        "PG-RESET",
+        "PB-RELOAD",
+        "PB-FAST"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "OD-FAIL",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F05",
+      "status": "A/O",
+      "evidence": [
+        "PB-RELOAD",
+        "PB-FAST",
+        "OD-FAIL",
+        "PB-RESTART",
+        "OD-RESTART"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F06",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F07",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "PB-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F11",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F12",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "OD-TSA",
+        "PB-HOST",
+        "PB-RELOAD",
+        "PB-FAST",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-RETRY",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "OD-GUC",
+        "PB-GUC"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "X01",
+      "status": "N",
+      "evidence": [
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "D5",
+      "slug": "pg-pgbouncer-odyssey-manual",
+      "scenario": "X02",
+      "status": "A/O",
+      "evidence": [
+        "OD-ATTACH",
+        "OD-CANCEL",
+        "PB-CANCEL",
+        "OD-GUC",
+        "PB-GUC",
+        "PB-RELOAD"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "U01",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "U03",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "U07",
+      "status": "A",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "U08",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "U10",
+      "status": "V/A",
+      "evidence": [
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "U11",
+      "status": "V/A",
+      "evidence": [
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PG-RESET",
+        "PG-COMMIT",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PAT-DEMO",
+        "PAT-SWITCH",
+        "PAT-ROLE",
+        "PG-PROMOTE",
+        "PG-RESET"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PAT-ROLE",
+        "PG-WAL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F04",
+      "status": "N",
+      "evidence": [
+        "PG-RESET"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F05",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F06",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PAT-DCSError",
+        "PAT-PEER"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F07",
+      "status": "A",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PAT-DEMO",
+        "ETCD-KV"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F09",
+      "status": "N",
+      "evidence": [
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F11",
+      "status": "A",
+      "evidence": [
+        "PAT-ETCD",
+        "PAT-DCSError"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F12",
+      "status": "A",
+      "evidence": [
+        "PAT-PEER",
+        "PAT-FAILSAFE",
+        "PAT-ROLE",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "PAT-API",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PAT-REJOIN",
+        "PAT-DEMO",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "X01",
+      "status": "O",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PG-SYNC",
+        "PAT-API"
+      ]
+    },
+    {
+      "configuration": "E",
+      "slug": "patroni-etcd-direct",
+      "scenario": "X02",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "U01",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-ATTACH"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-TSA",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "OD-DETACH",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "U07",
+      "status": "A",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "OD-CANCEL"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "U08",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "U10",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "OD-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "U11",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "OD-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "OD-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "OD-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "OD-TSA"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PG-RESET",
+        "PG-COMMIT",
+        "OD-FAIL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PAT-DEMO",
+        "PAT-SWITCH",
+        "PAT-ROLE",
+        "PG-PROMOTE",
+        "PG-RESET"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PAT-ROLE",
+        "PG-WAL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "OD-FAIL"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F05",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "OD-RESTART"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F06",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PAT-DCSError",
+        "PAT-PEER"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F07",
+      "status": "A",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PAT-DEMO",
+        "ETCD-KV"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F11",
+      "status": "A",
+      "evidence": [
+        "PAT-ETCD",
+        "PAT-DCSError"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F12",
+      "status": "A",
+      "evidence": [
+        "PAT-PEER",
+        "PAT-FAILSAFE",
+        "PAT-ROLE",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "OD-TSA",
+        "PAT-API",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PAT-REJOIN",
+        "PAT-DEMO",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "OD-GUC"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "X01",
+      "status": "O",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PG-SYNC",
+        "PAT-API"
+      ]
+    },
+    {
+      "configuration": "F",
+      "slug": "patroni-etcd-odyssey",
+      "scenario": "X02",
+      "status": "N",
+      "evidence": [
+        "OD-ATTACH",
+        "OD-CANCEL",
+        "OD-GUC"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "U01",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "PB-RETRY"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "PB-HOST",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "PB-TIMEOUT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PB-POOL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "U07",
+      "status": "A",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "PB-CANCEL"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "U08",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PB-TIMEOUT"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "U10",
+      "status": "V/A",
+      "evidence": [
+        "PB-GUC",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "U11",
+      "status": "V/A",
+      "evidence": [
+        "PB-GUC",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "PB-GUC",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "PB-GUC",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PG-RESET",
+        "PG-COMMIT",
+        "PB-FAIL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PAT-DEMO",
+        "PAT-SWITCH",
+        "PAT-ROLE",
+        "PG-PROMOTE",
+        "PG-RESET",
+        "PB-RELOAD",
+        "PB-FAST"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PAT-ROLE",
+        "PG-WAL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F05",
+      "status": "A",
+      "evidence": [
+        "PB-RELOAD",
+        "PB-FAST",
+        "PB-RESTART"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F06",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PAT-DCSError",
+        "PAT-PEER"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F07",
+      "status": "A",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PAT-DEMO",
+        "ETCD-KV"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "PB-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F11",
+      "status": "A",
+      "evidence": [
+        "PAT-ETCD",
+        "PAT-DCSError"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F12",
+      "status": "A",
+      "evidence": [
+        "PAT-PEER",
+        "PAT-FAILSAFE",
+        "PAT-ROLE",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "PB-HOST",
+        "PB-RELOAD",
+        "PB-FAST",
+        "PAT-API",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PAT-REJOIN",
+        "PAT-DEMO",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "PB-TIMEOUT",
+        "PB-RETRY",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "PB-GUC"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "X01",
+      "status": "O",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PG-SYNC",
+        "PAT-API"
+      ]
+    },
+    {
+      "configuration": "G",
+      "slug": "patroni-etcd-pgbouncer",
+      "scenario": "X02",
+      "status": "N",
+      "evidence": [
+        "PB-CANCEL",
+        "PB-GUC",
+        "PB-RELOAD"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "U01",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-ATTACH",
+        "PB-RETRY"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-TSA",
+        "PB-HOST",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PB-POOL",
+        "OD-DETACH",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "U07",
+      "status": "A",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "OD-CANCEL",
+        "PB-CANCEL"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "U08",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "OD-DETACH",
+        "PB-TIMEOUT"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "U10",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "U11",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "OD-TSA",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PG-RESET",
+        "PG-COMMIT",
+        "OD-FAIL",
+        "PB-FAIL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PAT-DEMO",
+        "PAT-SWITCH",
+        "PAT-ROLE",
+        "PG-PROMOTE",
+        "PG-RESET",
+        "PB-RELOAD",
+        "PB-FAST"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PAT-ROLE",
+        "PG-WAL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "OD-FAIL",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F05",
+      "status": "A",
+      "evidence": [
+        "PB-RELOAD",
+        "PB-FAST",
+        "OD-FAIL",
+        "PB-RESTART",
+        "OD-RESTART"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F06",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PAT-DCSError",
+        "PAT-PEER"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F07",
+      "status": "A",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PAT-DEMO",
+        "ETCD-KV"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "PB-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F11",
+      "status": "A",
+      "evidence": [
+        "PAT-ETCD",
+        "PAT-DCSError"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F12",
+      "status": "A",
+      "evidence": [
+        "PAT-PEER",
+        "PAT-FAILSAFE",
+        "PAT-ROLE",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "OD-TSA",
+        "PB-HOST",
+        "PB-RELOAD",
+        "PB-FAST",
+        "PAT-API",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PAT-REJOIN",
+        "PAT-DEMO",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-RETRY",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "OD-GUC",
+        "PB-GUC"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "X01",
+      "status": "O",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PG-SYNC",
+        "PAT-API"
+      ]
+    },
+    {
+      "configuration": "I1",
+      "slug": "patroni-etcd-parallel",
+      "scenario": "X02",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "OD-CANCEL",
+        "PB-CANCEL",
+        "OD-GUC",
+        "PB-GUC",
+        "PB-RELOAD"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "U01",
+      "status": "A/O",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-ATTACH",
+        "PB-RETRY"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-TSA",
+        "PB-HOST",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PB-POOL",
+        "OD-DETACH",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "U07",
+      "status": "A/O",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "OD-CANCEL",
+        "PB-CANCEL"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "U08",
+      "status": "A/O",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "OD-DETACH",
+        "PB-TIMEOUT"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "U10",
+      "status": "A/O",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "U11",
+      "status": "A/O",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "OD-TSA",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PG-RESET",
+        "PG-COMMIT",
+        "OD-FAIL",
+        "PB-FAIL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PAT-DEMO",
+        "PAT-SWITCH",
+        "PAT-ROLE",
+        "PG-PROMOTE",
+        "PG-RESET",
+        "PB-RELOAD",
+        "PB-FAST"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PAT-ROLE",
+        "PG-WAL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "OD-FAIL",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F05",
+      "status": "A/O",
+      "evidence": [
+        "PB-RELOAD",
+        "PB-FAST",
+        "OD-FAIL",
+        "PB-RESTART",
+        "OD-RESTART"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F06",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PAT-DCSError",
+        "PAT-PEER"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F07",
+      "status": "A",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PAT-DEMO",
+        "ETCD-KV"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "PB-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F11",
+      "status": "A",
+      "evidence": [
+        "PAT-ETCD",
+        "PAT-DCSError"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F12",
+      "status": "A",
+      "evidence": [
+        "PAT-PEER",
+        "PAT-FAILSAFE",
+        "PAT-ROLE",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "OD-TSA",
+        "PB-HOST",
+        "PB-RELOAD",
+        "PB-FAST",
+        "PAT-API",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PAT-REJOIN",
+        "PAT-DEMO",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-RETRY",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "OD-GUC",
+        "PB-GUC"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "X01",
+      "status": "O",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PG-SYNC",
+        "PAT-API"
+      ]
+    },
+    {
+      "configuration": "I2",
+      "slug": "patroni-etcd-odyssey-pgbouncer",
+      "scenario": "X02",
+      "status": "A/O",
+      "evidence": [
+        "OD-ATTACH",
+        "OD-CANCEL",
+        "PB-CANCEL",
+        "OD-GUC",
+        "PB-GUC",
+        "PB-RELOAD"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "U01",
+      "status": "A/O",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-ATTACH",
+        "PB-RETRY"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-TSA",
+        "PB-HOST",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PB-POOL",
+        "OD-DETACH",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "U07",
+      "status": "A/O",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "OD-CANCEL",
+        "PB-CANCEL"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "U08",
+      "status": "A/O",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "OD-DETACH",
+        "PB-TIMEOUT"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "U10",
+      "status": "A/O",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "U11",
+      "status": "A/O",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "OD-TSA",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PG-RESET",
+        "PG-COMMIT",
+        "OD-FAIL",
+        "PB-FAIL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PAT-DEMO",
+        "PAT-SWITCH",
+        "PAT-ROLE",
+        "PG-PROMOTE",
+        "PG-RESET",
+        "PB-RELOAD",
+        "PB-FAST"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PAT-ROLE",
+        "PG-WAL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "OD-FAIL",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F05",
+      "status": "A/O",
+      "evidence": [
+        "PB-RELOAD",
+        "PB-FAST",
+        "OD-FAIL",
+        "PB-RESTART",
+        "OD-RESTART"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F06",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PAT-DCSError",
+        "PAT-PEER"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F07",
+      "status": "A",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PAT-DEMO",
+        "ETCD-KV"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "PB-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F11",
+      "status": "A",
+      "evidence": [
+        "PAT-ETCD",
+        "PAT-DCSError"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F12",
+      "status": "A",
+      "evidence": [
+        "PAT-PEER",
+        "PAT-FAILSAFE",
+        "PAT-ROLE",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "OD-TSA",
+        "PB-HOST",
+        "PB-RELOAD",
+        "PB-FAST",
+        "PAT-API",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PAT-REJOIN",
+        "PAT-DEMO",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-RETRY",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "OD-GUC",
+        "PB-GUC"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "X01",
+      "status": "O",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PG-SYNC",
+        "PAT-API"
+      ]
+    },
+    {
+      "configuration": "I3",
+      "slug": "patroni-etcd-pgbouncer-odyssey",
+      "scenario": "X02",
+      "status": "A/O",
+      "evidence": [
+        "OD-ATTACH",
+        "OD-CANCEL",
+        "PB-CANCEL",
+        "OD-GUC",
+        "PB-GUC",
+        "PB-RELOAD"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "U01",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "U03",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "U07",
+      "status": "A",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "U08",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "U10",
+      "status": "V/A",
+      "evidence": [
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "U11",
+      "status": "V/A",
+      "evidence": [
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PG-RESET",
+        "PG-COMMIT",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PAT-DEMO",
+        "PAT-SWITCH",
+        "PAT-ROLE",
+        "PG-PROMOTE",
+        "PG-RESET"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PAT-ROLE",
+        "PG-WAL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F04",
+      "status": "N",
+      "evidence": [
+        "PG-RESET"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F05",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F06",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PAT-DCSError",
+        "PAT-PEER"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F07",
+      "status": "A",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PAT-DEMO",
+        "CONSUL-KV"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F09",
+      "status": "N",
+      "evidence": [
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F11",
+      "status": "A",
+      "evidence": [
+        "PAT-CONSUL-LOCK",
+        "PAT-DCSError"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F12",
+      "status": "A",
+      "evidence": [
+        "PAT-PEER",
+        "PAT-FAILSAFE",
+        "PAT-ROLE",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "PAT-API",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PAT-REJOIN",
+        "PAT-DEMO",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "X01",
+      "status": "O",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PG-SYNC",
+        "PAT-API"
+      ]
+    },
+    {
+      "configuration": "H0",
+      "slug": "patroni-consul-direct",
+      "scenario": "X02",
+      "status": "N",
+      "evidence": []
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "U01",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-ATTACH"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-TSA",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "OD-DETACH",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "U07",
+      "status": "A",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "OD-CANCEL"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "U08",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "U10",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "OD-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "U11",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "OD-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "OD-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "OD-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "OD-TSA"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PG-RESET",
+        "PG-COMMIT",
+        "OD-FAIL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PAT-DEMO",
+        "PAT-SWITCH",
+        "PAT-ROLE",
+        "PG-PROMOTE",
+        "PG-RESET"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PAT-ROLE",
+        "PG-WAL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "OD-FAIL"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F05",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "OD-RESTART"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F06",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PAT-DCSError",
+        "PAT-PEER"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F07",
+      "status": "A",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PAT-DEMO",
+        "CONSUL-KV"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F11",
+      "status": "A",
+      "evidence": [
+        "PAT-CONSUL-LOCK",
+        "PAT-DCSError"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F12",
+      "status": "A",
+      "evidence": [
+        "PAT-PEER",
+        "PAT-FAILSAFE",
+        "PAT-ROLE",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "OD-TSA",
+        "PAT-API",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PAT-REJOIN",
+        "PAT-DEMO",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "OD-GUC"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "X01",
+      "status": "O",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PG-SYNC",
+        "PAT-API"
+      ]
+    },
+    {
+      "configuration": "H1",
+      "slug": "patroni-consul-odyssey",
+      "scenario": "X02",
+      "status": "N",
+      "evidence": [
+        "OD-ATTACH",
+        "OD-CANCEL",
+        "OD-GUC"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "U01",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "PB-RETRY"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "PB-HOST",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "PB-TIMEOUT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PB-POOL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "U07",
+      "status": "A",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "PB-CANCEL"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "U08",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PB-TIMEOUT"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "U10",
+      "status": "V/A",
+      "evidence": [
+        "PB-GUC",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "U11",
+      "status": "V/A",
+      "evidence": [
+        "PB-GUC",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "PB-GUC",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "PB-GUC",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PG-RESET",
+        "PG-COMMIT",
+        "PB-FAIL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PAT-DEMO",
+        "PAT-SWITCH",
+        "PAT-ROLE",
+        "PG-PROMOTE",
+        "PG-RESET",
+        "PB-RELOAD",
+        "PB-FAST"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PAT-ROLE",
+        "PG-WAL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F05",
+      "status": "A",
+      "evidence": [
+        "PB-RELOAD",
+        "PB-FAST",
+        "PB-RESTART"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F06",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PAT-DCSError",
+        "PAT-PEER"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F07",
+      "status": "A",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PAT-DEMO",
+        "CONSUL-KV"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "PB-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F11",
+      "status": "A",
+      "evidence": [
+        "PAT-CONSUL-LOCK",
+        "PAT-DCSError"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F12",
+      "status": "A",
+      "evidence": [
+        "PAT-PEER",
+        "PAT-FAILSAFE",
+        "PAT-ROLE",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "PB-HOST",
+        "PB-RELOAD",
+        "PB-FAST",
+        "PAT-API",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PAT-REJOIN",
+        "PAT-DEMO",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "PB-TIMEOUT",
+        "PB-RETRY",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "PB-GUC"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "X01",
+      "status": "O",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PG-SYNC",
+        "PAT-API"
+      ]
+    },
+    {
+      "configuration": "H2",
+      "slug": "patroni-consul-pgbouncer",
+      "scenario": "X02",
+      "status": "N",
+      "evidence": [
+        "PB-CANCEL",
+        "PB-GUC",
+        "PB-RELOAD"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "U01",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-ATTACH",
+        "PB-RETRY"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-TSA",
+        "PB-HOST",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PB-POOL",
+        "OD-DETACH",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "U07",
+      "status": "A",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "OD-CANCEL",
+        "PB-CANCEL"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "U08",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "OD-DETACH",
+        "PB-TIMEOUT"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "U10",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "U11",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "OD-TSA",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PG-RESET",
+        "PG-COMMIT",
+        "OD-FAIL",
+        "PB-FAIL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PAT-DEMO",
+        "PAT-SWITCH",
+        "PAT-ROLE",
+        "PG-PROMOTE",
+        "PG-RESET",
+        "PB-RELOAD",
+        "PB-FAST"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PAT-ROLE",
+        "PG-WAL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "OD-FAIL",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F05",
+      "status": "A",
+      "evidence": [
+        "PB-RELOAD",
+        "PB-FAST",
+        "OD-FAIL",
+        "PB-RESTART",
+        "OD-RESTART"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F06",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PAT-DCSError",
+        "PAT-PEER"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F07",
+      "status": "A",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PAT-DEMO",
+        "CONSUL-KV"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "PB-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F11",
+      "status": "A",
+      "evidence": [
+        "PAT-CONSUL-LOCK",
+        "PAT-DCSError"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F12",
+      "status": "A",
+      "evidence": [
+        "PAT-PEER",
+        "PAT-FAILSAFE",
+        "PAT-ROLE",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "OD-TSA",
+        "PB-HOST",
+        "PB-RELOAD",
+        "PB-FAST",
+        "PAT-API",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PAT-REJOIN",
+        "PAT-DEMO",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-RETRY",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "OD-GUC",
+        "PB-GUC"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "X01",
+      "status": "O",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PG-SYNC",
+        "PAT-API"
+      ]
+    },
+    {
+      "configuration": "H3",
+      "slug": "patroni-consul-parallel",
+      "scenario": "X02",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "OD-CANCEL",
+        "PB-CANCEL",
+        "OD-GUC",
+        "PB-GUC",
+        "PB-RELOAD"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "U01",
+      "status": "A/O",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-ATTACH",
+        "PB-RETRY"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-TSA",
+        "PB-HOST",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PB-POOL",
+        "OD-DETACH",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "U07",
+      "status": "A/O",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "OD-CANCEL",
+        "PB-CANCEL"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "U08",
+      "status": "A/O",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "OD-DETACH",
+        "PB-TIMEOUT"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "U10",
+      "status": "A/O",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "U11",
+      "status": "A/O",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "OD-TSA",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PG-RESET",
+        "PG-COMMIT",
+        "OD-FAIL",
+        "PB-FAIL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PAT-DEMO",
+        "PAT-SWITCH",
+        "PAT-ROLE",
+        "PG-PROMOTE",
+        "PG-RESET",
+        "PB-RELOAD",
+        "PB-FAST"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PAT-ROLE",
+        "PG-WAL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "OD-FAIL",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F05",
+      "status": "A/O",
+      "evidence": [
+        "PB-RELOAD",
+        "PB-FAST",
+        "OD-FAIL",
+        "PB-RESTART",
+        "OD-RESTART"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F06",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PAT-DCSError",
+        "PAT-PEER"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F07",
+      "status": "A",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PAT-DEMO",
+        "CONSUL-KV"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "PB-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F11",
+      "status": "A",
+      "evidence": [
+        "PAT-CONSUL-LOCK",
+        "PAT-DCSError"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F12",
+      "status": "A",
+      "evidence": [
+        "PAT-PEER",
+        "PAT-FAILSAFE",
+        "PAT-ROLE",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "OD-TSA",
+        "PB-HOST",
+        "PB-RELOAD",
+        "PB-FAST",
+        "PAT-API",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PAT-REJOIN",
+        "PAT-DEMO",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-RETRY",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "OD-GUC",
+        "PB-GUC"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "X01",
+      "status": "O",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PG-SYNC",
+        "PAT-API"
+      ]
+    },
+    {
+      "configuration": "H4",
+      "slug": "patroni-consul-odyssey-pgbouncer",
+      "scenario": "X02",
+      "status": "A/O",
+      "evidence": [
+        "OD-ATTACH",
+        "OD-CANCEL",
+        "PB-CANCEL",
+        "OD-GUC",
+        "PB-GUC",
+        "PB-RELOAD"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "U01",
+      "status": "A/O",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-ATTACH",
+        "PB-RETRY"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "U02",
+      "status": "A",
+      "evidence": [
+        "PG-CONNECT",
+        "OD-TSA",
+        "PB-HOST",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "U03",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-POOL"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "U04",
+      "status": "A",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "U05",
+      "status": "A",
+      "evidence": [
+        "PB-POOL",
+        "OD-DETACH",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "U06",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "PG-CODES",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "U07",
+      "status": "A/O",
+      "evidence": [
+        "PG-CANCEL",
+        "PG-ERROR",
+        "OD-CANCEL",
+        "PB-CANCEL"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "U08",
+      "status": "A/O",
+      "evidence": [
+        "PG-RESULT",
+        "PB-POOL",
+        "OD-DETACH"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "U09",
+      "status": "A",
+      "evidence": [
+        "PG-ERROR",
+        "OD-DETACH",
+        "PB-TIMEOUT"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "U10",
+      "status": "A/O",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "U11",
+      "status": "A/O",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "U12",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "U13",
+      "status": "V/A",
+      "evidence": [
+        "OD-GUC",
+        "PB-GUC",
+        "OD-PREP",
+        "PB-PREP",
+        "PG-LISTEN",
+        "PG-LOCK",
+        "PG-CURSOR"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "U14",
+      "status": "V/A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PG-SNAPSHOT",
+        "OD-TSA",
+        "PB-HOST"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F01",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PG-RESET",
+        "PG-COMMIT",
+        "OD-FAIL",
+        "PB-FAIL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F02",
+      "status": "A",
+      "evidence": [
+        "PAT-DEMO",
+        "PAT-SWITCH",
+        "PAT-ROLE",
+        "PG-PROMOTE",
+        "PG-RESET",
+        "PB-RELOAD",
+        "PB-FAST"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F03",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PAT-ROLE",
+        "PG-WAL",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F04",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "OD-FAIL",
+        "PB-FAIL"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F05",
+      "status": "A/O",
+      "evidence": [
+        "PB-RELOAD",
+        "PB-FAST",
+        "OD-FAIL",
+        "PB-RESTART",
+        "OD-RESTART"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F06",
+      "status": "A",
+      "evidence": [
+        "PAT-ROLE",
+        "PAT-DEMO",
+        "PAT-DCSError",
+        "PAT-PEER"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F07",
+      "status": "A",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PAT-DEMO",
+        "CONSUL-KV"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F08",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-RESULT",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F09",
+      "status": "A",
+      "evidence": [
+        "OD-FAIL",
+        "PB-FAIL",
+        "PG-COMMIT"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F10",
+      "status": "A",
+      "evidence": [
+        "PG-WAL",
+        "PG-SYNC",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F11",
+      "status": "A",
+      "evidence": [
+        "PAT-CONSUL-LOCK",
+        "PAT-DCSError"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F12",
+      "status": "A",
+      "evidence": [
+        "PAT-PEER",
+        "PAT-FAILSAFE",
+        "PAT-ROLE",
+        "PAT-CANDIDATE"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F13",
+      "status": "A",
+      "evidence": [
+        "OD-TSA",
+        "PB-HOST",
+        "PB-RELOAD",
+        "PB-FAST",
+        "PAT-API",
+        "PG-CONNECT"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F14",
+      "status": "A",
+      "evidence": [
+        "PAT-REJOIN",
+        "PAT-DEMO",
+        "PG-WAL"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "F15",
+      "status": "A",
+      "evidence": [
+        "OD-ATTACH",
+        "PB-TIMEOUT",
+        "PB-RETRY",
+        "PG-CODES"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "C01",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESET",
+        "PG-RESULT"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "C02",
+      "status": "V/A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-SYNC"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "C03",
+      "status": "A",
+      "evidence": [
+        "PG-COMMIT",
+        "PG-RESULT",
+        "PAT-ROLE"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "C04",
+      "status": "V/A",
+      "evidence": [
+        "PG-SYNC",
+        "PG-CANCEL"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "C05",
+      "status": "A",
+      "evidence": [
+        "PG-RESET",
+        "PG-CONNECT",
+        "OD-GUC",
+        "PB-GUC"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "X01",
+      "status": "O",
+      "evidence": [
+        "PAT-DCSError",
+        "PAT-FAILSAFE",
+        "PG-SYNC",
+        "PAT-API"
+      ]
+    },
+    {
+      "configuration": "H5",
+      "slug": "patroni-consul-pgbouncer-odyssey",
+      "scenario": "X02",
+      "status": "A/O",
+      "evidence": [
+        "OD-ATTACH",
+        "OD-CANCEL",
+        "PB-CANCEL",
+        "OD-GUC",
+        "PB-GUC",
+        "PB-RELOAD"
+      ]
+    }
+  ]
+}
