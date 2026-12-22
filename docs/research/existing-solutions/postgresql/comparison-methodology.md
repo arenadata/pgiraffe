@@ -8,7 +8,7 @@ Compare mechanisms and their limits under the same conditions. The [nine-dossier
 |---|---|
 | [1. Fix the sample](#1-fix-the-sample) | List of dossiers, changes, revisions and modes |
 | [2. Record evidence](#2-record-evidence) | One checkable claim per row |
-| [3. Compare paths](#3-compare-paths) | Six answers and a maintenance assessment per dossier |
+| [3. Compare paths](#3-compare-paths) | Seven answers and a separate maintenance assessment per dossier |
 | [4. Count dossiers](#4-count-dossiers) | Named sets, overlaps and gaps |
 | [5. Verify the update](#5-verify-the-update) | Two editions with the same evidence and counts |
 
@@ -17,6 +17,8 @@ Compare mechanisms and their limits under the same conditions. The [nine-dossier
 Before analysis, fetch the research repository and each available upstream repository with `git fetch <remote> --tags`. Record the previous and proposed full commit IDs. Run `git diff --name-status <old> <new>` in each repository. List added, changed, renamed and removed dossiers, source files, documentation and saved results. For a first review, inventory the selected revision with `git ls-tree -r --name-only <new>`. If a fetch fails, identify the last available revision.
 
 Use the [inventory](README.md) to find candidates. Include a system when its dossier covers the [six questions](analysis-questions.md) with evidence or explicit gaps and identifies client and operator tasks. Record exclusions and reasons. Count one dossier per system. Translations, studies, versions and modes share its ID.
+
+For each included system and mode, record both starting conditions for question 7 below. Keep systems with missing instructions in the sample. Mark the gaps separately for A and B.
 
 Pin the dossier revision separately from the server, extensions and dependencies. For vendor material, record the release, URL and access date. Record deployment, topology, defaults and active settings. Keep incompatible versions in separate [evidence rows](#2-record-evidence).
 
@@ -48,11 +50,30 @@ For each mode, follow one write from request to recovery. For each [question](an
 | [4. Membership](approach-comparison.md#4-membership) | Separate responders, voters and promotion candidates. Compute quorums before, during and after a change. Check failed admission, leader removal and removal of an unreachable voter. |
 | [5. Transport](approach-comparison.md#5-transport) | Trace peer transport separately from local delivery and native commit waits. Who acknowledges what? Check asynchronous operation, loss of responders and disabled disk sync. |
 | [6. Log contents](approach-comparison.md#6-log-contents) | Trace one entry from producer to consumer. Identify payload, granularity and apply effect. If agreement covers only control state, trace database recovery separately. |
-| [7. Maintenance](approach-comparison.md#7-maintenance) | List core changes, services, storage and dependencies. Identify who installs, monitors, upgrades and restores each component. Check version mismatch and rollback. Separate measured work from estimates. |
+| [Separate assessment: maintenance (report §7)](approach-comparison.md#7-maintenance) | List core changes, services, storage and dependencies. Identify who installs, monitors, upgrades and restores each component. Check version mismatch and rollback. Separate measured work from estimates. |
 
 Cross-check election versus data durability in [BiHA:6–8](../biha.md), WAL ranges in [Neon:32](../neon.md) and separate flush and append paths in [PolarDB:70](../polardb.md). Match revisions before using a study as [evidence](#2-record-evidence).
 
 **Sources:** [Questions:7–59](analysis-questions.md), [report:19–137](approach-comparison.md), studies linked above.
+
+### Question 7. How does a user set up and verify PostgreSQL replication?
+
+This question extends the six mechanism questions. Use report §8 for both paths. Question 3 covers how a member gets its initial state.
+
+- **A. Bare machines.** List hosts, OS versions, network and storage requirements. Assign services to hosts. Identify any work that a provider does.
+- **B. Stock PostgreSQL with data and no replication.** Check eligible source versions, extensions and data format against the target. Specify the backup and restore check. Can the operator use the data directory in place? Otherwise, describe the copy, reformatting or conversion and its effect on the original data.
+
+For each path, list packages, tools and versions. Give installation commands, configuration files and values, initialization scripts, startup order and readiness checks. Show how to add replicas. For B, insert migration steps where they occur. State when writes can continue, when they must stop and how long service is unavailable. Separate measurements from estimates. Show how to check existing data and catch-up, isolate the old writer, switch clients and resume writes. Identify the last safe rollback step and how to preserve later writes.
+
+Give the client connection command and SQL to commit a unique row in an ordinary table. Show how to verify that row on a replica or through independent recovery. Record the expected result and the actual result if tested. A local COMMIT, an election or a replicated extension key alone does not prove table replication.
+
+Copy this template for each system, release, mode and path (A or B). Number the steps in execution order.
+
+| Step | Client or operator / host or service | Command or script / inputs | Expected result / observation | Evidence / location or gap |
+|---|---|---|---|---|
+| 1 | … | … | … | … |
+
+Label each step **docs**, **source**, **test** or **inference** as in step 2. For missing steps, use the statuses in step 4. Identify the first obstacle and the next check. Mark opportunities to reuse a tool or simplify a step as **proposal**. State the constraint each proposal must satisfy. Leave product choices open.
 
 ## 4. Count dossiers
 
@@ -71,6 +92,7 @@ Mark **unknown** when evidence cannot decide, **absent** when evidence rules out
 1. Recheck the affected [rows](#2-record-evidence). Record old and new revisions, changed IDs, classifications, counts and reasons in the update notes. List unresolved gaps and the next check for each.
 2. Rebuild every [set](#4-count-dossiers) from the rows. Recalculate all denominators, overlaps and zero counts. Update the title, summary, tables, examples and sources in both languages together. Identify historical examples by their original sample.
 3. Have another reader reconstruct the sets from the dossiers without using the published totals. Resolve differences against the cited lines.
-4. Check each edition independently. Open links and anchors, inspect cited lines and render tables. Compare section order, IDs, modes, evidence labels, test status, limits and arithmetic across languages. Run `git diff --check` and inspect new files too.
+4. Have the reader reconstruct A and B independently for each mode. Check prerequisites, command order and evidence through the replica check or first gap. For B, also check data preservation, write restrictions, downtime, cutover and rollback. Require a saved result for each claim of observed behavior.
+5. Check each edition independently. Open links and anchors, inspect cited lines and render tables. Compare section order, IDs, modes, evidence labels, test status, limits and arithmetic across languages. Run `git diff --check` and inspect new files too.
 
 **Sources:** [English report:5–17](approach-comparison.md), [Russian report:5–17](approach-comparison.ru.md), [questions:59](analysis-questions.md).
