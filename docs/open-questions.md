@@ -6,6 +6,8 @@ See the [log alternatives and failure tests](research/existing-solutions/consens
 Compare two representations under the same Raft election and durability rules. This separates the protocol choice from the storage choice.
 The [Raft state mapping](architecture/raft-state-mapping.md) translates the paper's state, entries, RPCs and snapshots into the native-WAL candidate.
 
+The [architecture design questions (RU, draft)](architecture/design-questions.ru.md) capture four topics from the 2026-12-22 sync: uncommitted leader state, WAL delivery and replay, client access, and initial state transfer through Raft snapshots. Proposed models in that document are not accepted decisions.
+
 ## Q1
 
 **WAL headers (decided for study).** Preserve existing WAL record and page headers. Allow new WAL record types for consensus events.
@@ -84,6 +86,7 @@ Compare safe rejoin time and leader I/O under different workloads. Include scan,
 
 **Open. [Can a modified server keep rejected changes out of persistent storage?](research/postgresql-internals/speculative-pages.md#6-implications-for-rejoin)**
 Stock PostgreSQL can persist these changes. Determine whether restart and bounded replay could replace rewind without blocking buffer allocation or shutdown.
+The separate PostgreSQL 18.7 [source study](research/postgresql-internals/pre-raft-commit-state.md) ([RU](research/postgresql-internals/pre-raft-commit-state.ru.md)) separates visibility, memory, page writes, auxiliary state and recovery. It gives conditional repair/prevention alternatives; complete persistence coverage and progress for rewind-free reuse remain unproved. Q11 is unchanged.
 
 ## Q15
 

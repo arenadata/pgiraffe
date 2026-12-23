@@ -10,6 +10,8 @@ This is the design baseline for Q11, not a claim that the Raft integration exist
 PostgreSQL can [persist a page before quorum, even during clean shutdown](../research/postgresql-internals/speculative-pages.md#4-what-survives-a-partition).
 Neither terminating sessions nor replacing A's WAL suffix undoes those writes. Rewind can reuse unchanged blocks without requiring online physical undo.
 
+The separate PostgreSQL 18.7 [source study](../research/postgresql-internals/pre-raft-commit-state.md) ([RU](../research/postgresql-internals/pre-raft-commit-state.ru.md)) distinguishes MVCC visibility from physical reconciliation. Preventing persistent divergence remains an alternative to investigate under Q14; it does not replace this accepted rejoin baseline.
+
 ## Failure cases
 
 Assume three full voters. A was primary. B and C retain a majority and elect B.
