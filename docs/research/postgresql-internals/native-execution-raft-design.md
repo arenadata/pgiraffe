@@ -42,7 +42,16 @@ The cost is that the former leader may need to be stopped and recovered. Univers
 
 ### What stays native and where the barrier belongs
 
-Ordinary heap/B-tree changes, shared buffers, eviction and page writes can remain native. The leader's working copy contains speculative state. [N01](#n01)
+**LSNs are assigned normally when WAL is generated.** PG executes changes, writes WAL and may persist pages before quorum agreement. The leader's working copy contains speculative state. [N01, N10](#sources)
+
+The proposal is to **defer transaction publication**:
+
+- its COMMIT record already has an LSN and may be persisted locally;
+- the backend is held before its XID is removed from ProcArray.
+
+Until Raft commit covers that COMMIT record, ordinary MVCC visibility of its changes to other transactions is withheld and a successful COMMIT is not acknowledged to the client. This rule concerns ordinary row publication; own changes remain visible to their owner under native rules. [N02–N05](#sources)
+
+If history diverges after a leader change, the former leader's physical installation is repaired separately using safely applicable `pg_rewind` or a rebuild. **The publication barrier does not undo page changes already written.** [N17](#n17)
 
 The barrier precedes transaction publication. For an ordinary logged transaction with an assigned XID, `synchronous_commit=on` and `fsync=on`, the proposed integration follows this sequence:
 
@@ -53,8 +62,6 @@ COMMIT record → local WAL flush → committed status in pg_xact
 ```
 
 Stock PostgreSQL already has a suitable interval: during the SyncRep wait, the XID is marked committed but remains active in ProcArray, and transaction locks are still held. The wait occurs after leaving the commit critical section; XID removal happens later. [Wait after local commitment](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/transam/xact.c#L1557), [subsequent ProcArrayEndTransaction](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/transam/xact.c#L2400).
-
-**The proposed Raft barrier holds this transition: the local decision already exists, but ordinary MVCC publication is not yet permitted.**
 
 Ordinary row visibility mechanisms are preserved. Mandatory waiting, cancellation, backend exit and restart require additional integration. A suitable location does not prove a minimal patch or coverage of every PG feature. Native SyncRep permits the wait to be bypassed; asynchronous local commit uses a different branch. Independence of the Raft barrier from session settings is described in [§3](#3-ordinary-write-and-publication). [N02–N05, N09](#sources)
 
@@ -77,7 +84,30 @@ The holding and completion mechanism:
 3. **Raft commits a log prefix.** Commitment progress can permit several transactions to complete at once; no separate network round is required for every WAL record. Release requires coverage of the COMMIT record under term and configuration rules, not merely copies on a majority.
 4. **Resources bound the backlog.** Waiting transactions hold locks and occupy backends; WAL grows. New work needs limits. Losing the owner of an unresolved decision closes the installation before unsafe cleanup and leads to qualified recovery.
 
-**PostgreSQL change boundary:** ordinary SQL execution, buffer changes and page writes remain native; transaction completion gains a mandatory Raft barrier. MVCC protects ordinary row visibility but does not replace history repair or separate rules for prepared transactions, sequences, metadata and external effects. [N02–N05](#sources)
+<a id="raft-integration-scope"></a>
+
+### Change boundaries: commit, recovery and rejoin
+
+**Native physical execution is preserved:**
+
+- LSN assignment;
+- WAL generation;
+- buffer changes;
+- eviction and page writes. [N01, N10](#sources)
+
+**The commit flow gains a mandatory Raft commit wait before XID removal from ProcArray**, after leaving the commit critical section. The transaction is already locally committed, but publication to other ordinary MVCC transactions remains withheld. This distinction already exists in PG: `TransactionIdDidCommit` and `TransactionIdIsInProgress` can both return `true` at the same time. [Visibility implementation comment](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/heap/heapam_visibility.c#L13), [N02–N05](#sources).
+
+**Recovery and rejoin through `pg_rewind` also require Raft integration.** A crash removes the old protection provided by ProcArray; restart remains closed to service until the selected history and physical state are qualified. Divergence requires repair/rebuild and verified recovery. The entire recovery and rejoin workflow must be Raft-aware.
+
+Integration is required for:
+
+- transaction completion and failure handling for waiting backends;
+- startup/recovery and service admission;
+- the former-leader rejoin procedure. [N09, N11–N12, N17](#sources)
+
+**A Raft-aware procedure does not necessarily require patching `pg_rewind` itself.** Reuse without changes depends on the mapping of Raft history to WAL and timelines, the tool's prerequisites, and installation/admission control. Whether the tool needs a patch remains open; its native behavior alone does not establish Raft integration correctness. [Recovery details](#6-rejoin-physical-repair-and-retention).
+
+MVCC protects ordinary row visibility; prepared transactions, sequences, transaction metadata and external effects require separate coverage. [Other observation paths](#4-authority-snapshots-and-other-outputs).
 
 Details: [concurrent waiting and MVCC](#parallel-commit-publication), [waiting-process failures](#cancellation-process-exit-and-worker-failure), [other observation paths](#4-authority-snapshots-and-other-outputs).
 
