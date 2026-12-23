@@ -6,6 +6,8 @@
 
 **Baseline:** PostgreSQL 18.7, `REL_18_7`, `f5c41f6681c910b3f69951bf6fb97c6d74605d25`. Source chains below use this revision. Earlier corpus studies use 18.0 and are context, not substituted source evidence. Names beginning `PgRaft` and lifecycle states below are proposed contracts, not existing PostgreSQL APIs.
 
+**Initial design choice:** agreement before modifying the working PG installation, or speculative memory and page changes with publication control and recovery. This study examines the second option. In an ordinary logged INSERT, the buffer is modified before `XLogInsert`; the first option needs a different execution or WAL-generation arrangement, not just a wait before COMMIT. Patch size and complexity have not been compared here. [N01](#n01), [comparison of architectural alternatives](pre-raft-commit-state.md#6-implications-for-rejoin).
+
 ## Architectural answer: five main decisions
 
 **Proposed architecture: speculative PostgreSQL execution with repair of a divergent working copy before returning it to service.** Memory changes and page writes are permitted before quorum agreement under the following conditions.
@@ -50,6 +52,8 @@ The proposal is to **defer transaction publication**:
 - the backend is held before its XID is removed from ProcArray.
 
 Until Raft commit covers that COMMIT record, ordinary MVCC visibility of its changes to other transactions is withheld and a successful COMMIT is not acknowledged to the client. This rule concerns ordinary row publication; own changes remain visible to their owner under native rules. [N02–N05](#sources)
+
+**MVCC remains native:** row-version visibility rules and isolation-level semantics are preserved. Raft controls admission to publication of a local decision; additional Raft checks for reads and other observation paths are described in [§4](#4-authority-snapshots-and-other-outputs).
 
 If history diverges after a leader change, the former leader's physical installation is repaired separately using safely applicable `pg_rewind` or a rebuild. **The publication barrier does not undo page changes already written.** [N17](#n17)
 
