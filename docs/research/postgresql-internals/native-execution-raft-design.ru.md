@@ -32,6 +32,91 @@
 
 Цена — возможная остановка и восстановление бывшего лидера. Универсальный физический откат внутри работающего PostgreSQL не требуется. Корректность реализации барьеров публикации, допуска и восстановления требует доказательства.
 
+<a id="quorum-lag-overview"></a>
+
+## Отставание кворума: исполнение и видимость
+
+**Штатное физическое исполнение обычных logged-транзакций PostgreSQL сохраняется; протокол их завершения дополняется Raft-барьером публикации. Возврат расходящегося бывшего лидера требует отдельного механизма исправления PGDATA.**
+
+<a id="native-execution-publication-barrier"></a>
+
+### Что сохраняется и где нужен барьер
+
+Обычные изменения heap/B-tree, shared buffers, вытеснение и запись страниц могут остаться штатными. Рабочая копия лидера при этом содержит спекулятивное состояние. [N01](#n01)
+
+Барьер размещается до публикации транзакции. Для обычной logged-транзакции с назначенным XID при `synchronous_commit=on` и `fsync=on` последовательность предлагаемой интеграции:
+
+```text
+COMMIT record → локальный WAL flush → committed-статус в pg_xact
+→ обязательное ожидание Raft commit
+→ ProcArrayEndTransaction → cleanup → успешный ответ COMMIT
+```
+
+Штатный PostgreSQL уже содержит подходящий интервал: при ожидании SyncRep XID отмечен committed, но ещё остаётся активным в ProcArray, а транзакционные блокировки удерживаются. Ожидание происходит после выхода из commit critical section; удаление XID происходит позднее. [Ожидание после локальной фиксации](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/transam/xact.c#L1557), [последующий ProcArrayEndTransaction](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/transam/xact.c#L2400).
+
+**Предлагаемый Raft-барьер удерживает именно этот переход: локальное решение уже существует, но обычная MVCC-публикация ещё не разрешена.**
+
+Механизмы видимости обычных строк сохраняются. Дополнительной интеграции требуют обязательность ожидания, обработка отмены, выхода backend и рестарта. Наличие подходящей точки не доказывает минимальность патча или покрытие всех возможностей PG. Штатный SyncRep допускает обход ожидания; асинхронный локальный commit использует другую ветку. Независимость Raft-барьера от настроек сессии описана в [§3](#3-ordinary-write-and-publication). [N02–N05, N09](#sources)
+
+### Почему ожидающих транзакций может быть несколько
+
+**Кворум может отставать сразу от нескольких параллельных транзакций.** PostgreSQL уже выполнил их изменения, мог записать страницы и сохранить COMMIT records, но Raft ещё не принял соответствующие решения. Локальный committed-статус при этом допустим; публикация неподтверждённого исхода и успешный ответ COMMIT заблокированы.
+
+Пример для предлагаемой схемы с тремя независимыми backends и обычными logged-транзакциями:
+
+| Транзакция | Локальный COMMIT record сохранён | Локальный статус | Решение принято Raft | Backend |
+| --- | --- | --- | --- | --- |
+| T1 | Да | committed | Нет | Ждёт публикации |
+| T2 | Да | committed | Нет | Ждёт публикации |
+| T3 | Да | committed | Нет | Ждёт публикации |
+
+Механика удержания и завершения:
+
+1. **Исполнение продолжается независимо.** Ожидание одного backend не останавливает все остальные. Другие транзакции могут дойти до собственного барьера, если не заблокированы его ресурсами. Один backend, ожидающий завершения T1, не исполняет последовательно T2 и T3.
+2. **Каждая транзакция остаётся активной для MVCC до подтверждения своего решения.** Барьер удерживает её перед удалением XID из ProcArray — набора активных транзакций. Это позволяет скрывать новые версии сразу нескольких транзакций от других обычных MVCC-читателей, сохраняя физические изменения в памяти и файлах. При UPDATE/DELETE прежние версии остаются видимыми согласно snapshot.
+3. **Raft подтверждает префикс журнала.** Продвижение commit может разрешить завершение нескольких транзакций сразу; отдельный сетевой раунд для каждой WAL-записи не требуется. Основание выпуска — покрытие COMMIT record по правилам term и конфигурации, а не только наличие его копий на большинстве.
+4. **Накопление ограничивается ресурсами.** Ожидающие транзакции держат блокировки и занимают backends; растёт WAL. Нужны ограничения новой работы. При потере владельца неподтверждённого решения копия закрывается до небезопасного cleanup и проходит проверенное восстановление.
+
+**Граница изменений PostgreSQL:** обычные SQL-исполнение, изменения буферов и запись страниц сохраняются; завершение транзакции дополняется обязательным Raft-барьером. MVCC защищает видимость обычных строк, но не заменяет исправление истории и отдельные правила для prepared transactions, sequences, метаданных и внешних эффектов. [N02–N05](#sources)
+
+Подробности: [параллельное ожидание и MVCC](#parallel-commit-publication), [отказы ожидающих процессов](#отмена-выход-процесса-и-отказ-worker), [другие пути наблюдения](#4-authority-snapshots-and-other-outputs).
+
+<a id="rejoin-repair-overview"></a>
+
+### Почему после падения барьера недостаточно
+
+Транзакция могла сохранить изменённые страницы, COMMIT record и локальный committed-статус, затем остановиться на Raft-барьере. После падения и пересоздания runtime state прежнего backend и его активного XID в ProcArray уже нет. Штатный redo COMMIT восстанавливает committed-статус, но не проверяет решение Raft. Поэтому бывший лидер запускается **с закрытым допуском к обслуживанию**, пока не проверены выбранная история и пригодность физической копии. Изолированное recovery для подготовки repair допускается отдельно. [Восстановление commit](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/transam/xact.c#L6174), [lifecycle и recovery modes](#5-lifecycle-restart-and-new-leader-bootstrap).
+
+Отсутствие подтверждения не доказывает отвержение записи: её судьба определяется выбранной историей. Committed-префикс сохраняется; исправлению подлежат последствия действительно конфликтующего неподтверждённого хвоста.
+
+### Как возвращать расходящуюся копию
+
+**Принятый baseline Q11: остановить расходящуюся копию, исправить или заменить её и только затем вернуть в работу.** [Политика возврата бывшего primary](../../decisions/former-primary-rejoin.md).
+
+Сначала закрывается обслуживание и останавливается экземпляр. До перезаписи сохраняются старый WAL, история ветвления и необходимые метаданные Raft: target WAL нужен для определения изменённых блоков. Локальные identity, term и vote защищаются от замены данными донора.
+
+| Состояние бывшего лидера | Действие |
+| --- | --- |
+| Проверенный совместимый предок; физическая копия совместима | Догнать выбранный WAL при наличии необходимых записей |
+| Расходящаяся ветка, для которой доказана применимость `pg_rewind` | Исправить файлы и выполнить recovery по выбранной истории |
+| Применимость rewind не доказана, недостаточно WAL или repair не удался | Пересоздать копию из проверенного образа и необходимого WAL |
+
+`pg_rewind` определяет расхождение timelines, читает WAL target от предшествующего checkpoint и копирует нужные блоки из source. Восстановление охватывает и другие файлы, включая `pg_xact`; это физическое исправление, а не SQL rollback. После repair необходимый WAL выбранной истории доставляется собственным транспортом и воспроизводится до проверенной recovery-границы. Допуск открывается после проверки состояния и роли узла; успешного завершения инструмента недостаточно. Если утраченные term/vote нельзя безопасно восстановить, voting identity остаётся закрытой до replacement/reconfiguration. [N17](#n17), [подробный протокол возврата](#6-rejoin-physical-repair-and-retention).
+
+### Почему усечения WAL недостаточно
+
+**Усечение WAL не устраняет уже записанные эффекты из heap, индексов, `pg_xact` и других файлов.** При redo без восстановления полного образа PostgreSQL может вернуть `BLK_DONE`, если page LSN достаточно велик. Высокий page LSN не удостоверяет правильную ветку. [Проверка page LSN](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/transam/xlogutils.c#L444).
+
+Применимость восстановления требует отдельных проверок:
+
+- Для rewind нужны корректные timeline histories, необходимые WAL, checksums либо `wal_log_hints`, а также `full_page_writes` согласно prerequisites. При равных timeline IDs штатный код выбирает путь без rewind, не сравнивая WAL побайтово.
+- Источник тоже может содержать спекулятивное состояние. Для живого primary-source инструмент требует recovery до конечной insertion position на source, которая может превышать известный Raft commit. Образ и весь необходимый recovery-интервал проверяются относительно выбранной истории и подтверждаются до допуска обычного follower.
+- Прерванное восстановление остаётся закрытым; замена файлов не откатывает локальные обещания Raft. [N17–N18](#sources)
+
+**Барьер защищает публикацию во время исполнения; физическое восстановление устраняет последствия отвергнутой истории перед повторным использованием копии.** Корректность их совместной реализации требует доказательства.
+
+---
+
 <a id="1-answer-and-guarantee"></a>
 
 ## 1. Ответ и границы гарантии
@@ -132,6 +217,32 @@ Raft peers доставляют WAL; штатный startup-процесс мо�
 Проверенный порядок: `XactLogCommitRecord → XLogFlush → TransactionIdCommitTree → снять DELAY_CHKPT_START / END_CRIT_SECTION → SyncRepWaitForLSN → ProcArrayEndTransaction → callbacks/invalidation/lock release`. Native SyncRep опционален и допускает отмену; при включённом Raft в этой точке требуется независимая обязательная проверка консенсуса перед штатным ожиданием либо вместо него. Выбор штатных standby не подменяет протокол Raft. [N02–N04](#sources)
 
 Raft gate независим от `synchronous_commit` и `synchronous_standby_names`. При включённом Raft более слабая настройка сессии не обходит кластерную гарантию: обеспечить выбранный durability contract либо отвергнуть неподдержанную настройку. Если native commit идёт по asynchronous local path, адаптер всё равно устанавливает устойчивое локальное покрытие до учёта этого узла и выпуска K. Remote PostgreSQL replay не является предусловием обычного durable quorum ACK. [N02, N04, N10](#sources)
+
+<a id="parallel-commit-publication"></a>
+
+### Параллельное ожидание и управление MVCC-видимостью
+
+**Штатная опора:** `SyncRepWaitForLSN` записывает позицию ожидания в `MyProc->waitLSN`, добавляет backend в очередь, освобождает `SyncRepLock` и ждёт на собственном latch. Несколько backends могут ждать одновременно. Такое устройство ожидания объясняет возможность отставания больше чем на одну транзакцию; штатный SyncRep не используется здесь как протокол консенсуса. [N04](#n04)
+
+В предлагаемой интеграции каждый backend после локального commit bookkeeping ждёт покрытия своего решения до `ProcArrayEndTransaction`:
+
+```text
+SQL и изменения буферов/страниц
+→ COMMIT record и локальная фиксация
+→ обязательный Raft-барьер: XID остаётся активным, блокировки удерживаются
+→ подтверждено покрытие решения
+→ ProcArrayEndTransaction, cleanup и успешный COMMIT
+```
+
+`GetSnapshotData` учитывает множество активных XID: сохраняет их в snapshot либо исключает видимость через его границу `xmax`. `XidInMVCCSnapshot` проверяет диапазон, top-level XID и subxids. Поэтому несколько локально committed, но ещё активных транзакций могут одновременно оставаться незавершёнными для snapshots других сессий; одного общего порога XID для этого недостаточно. [N05](#n05)
+
+`HeapTupleSatisfiesMVCC` проверяет незавершённость вставившей транзакции для snapshot до использования её committed-статуса. Проверка сохраняется и при установленном committed hint bit. Для UPDATE/DELETE незавершённый `xmax` не делает прежнюю версию невидимой обычному MVCC-чтению. Физическая запись страницы этого правила не меняет. Собственные изменения доступны владельцу по штатным command-ID rules; уже установленные snapshots не обновляются при выпуске других транзакций. [N05](#n05)
+
+Пусть `K1 < K2 < K3` — концы COMMIT records T1–T3 в одной истории. При `C < K1` все три backend ждут. Корректно установленное `C ≥ K2` разрешает завершение T1 и T2; T3 ждёт, пока `C < K3`. Это продвижение общего префикса, а не независимое принятие SQL-транзакций: data records могут быть перемешаны и приниматься до их окончательных решений. Сама граница C вычисляется по current-term/configuration rules. [Raft §§5.3–5.4](https://raft.github.io/raft.pdf#page=5)
+
+Разрешение публикации не равно её завершению: scheduler может раньше выполнить cleanup T2, чем T1. Для полного префикса P необходимо учитывать оба решения; максимального опубликованного LSN недостаточно. Барьеры свежих чтений описаны в [§4](#4-authority-snapshots-and-other-outputs).
+
+**Обязательные ограничения:** задержка только ответа клиенту не удерживает MVCC-публикацию; cancel и session GUC не обходят Raft-барьер. Смерть backend или restart уничтожает обычную защиту через активный XID, поэтому необходимы описанные ниже закрытие обслуживания и восстановление. Удержание нескольких транзакций не даёт общей гарантии для non-MVCC outputs. [N04–N09, N26](#sources)
 
 ### Предлагаемый интерфейс решения
 
@@ -445,11 +556,11 @@ Backpressure нужен и при native eviction: без кворума нак�
 
 <a id="n04"></a>
 
-**N04. Optional wait, cancellation and irrevocable local commit:** [syncrep.c:148](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/replication/syncrep.c#L148), [syncrep.c:178](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/replication/syncrep.c#L178), [syncrep.c:300](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/replication/syncrep.c#L300), [syncrep.c:317](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/replication/syncrep.c#L317), [syncrep.c:964](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/replication/syncrep.c#L964), [xact.c:1802](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/transam/xact.c#L1802).
+**N04. Optional wait, backend queue, cancellation and irrevocable local commit:** [syncrep.c:148](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/replication/syncrep.c#L148), [syncrep.c:178](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/replication/syncrep.c#L178), [syncrep.c:245](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/replication/syncrep.c#L245), [syncrep.c:268](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/replication/syncrep.c#L268), [syncrep.c:300](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/replication/syncrep.c#L300), [syncrep.c:317](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/replication/syncrep.c#L317), [syncrep.c:964](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/replication/syncrep.c#L964), [xact.c:1802](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/transam/xact.c#L1802).
 
 <a id="n05"></a>
 
-**N05. ProcArray and native MVCC visibility:** [procarray.c:667](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/storage/ipc/procarray.c#L667), [procarray.c:731](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/storage/ipc/procarray.c#L731), [procarray.c:2175](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/storage/ipc/procarray.c#L2175), [procarray.c:2324](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/storage/ipc/procarray.c#L2324), [heapam_visibility.c:960](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/heap/heapam_visibility.c#L960), [heapam_visibility.c:1063](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/heap/heapam_visibility.c#L1063), [nbtinsert.c:210](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/nbtree/nbtinsert.c#L210).
+**N05. ProcArray and native MVCC visibility:** [procarray.c:667](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/storage/ipc/procarray.c#L667), [procarray.c:731](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/storage/ipc/procarray.c#L731), [procarray.c:2175](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/storage/ipc/procarray.c#L2175), [procarray.c:2247](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/storage/ipc/procarray.c#L2247), [procarray.c:2324](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/storage/ipc/procarray.c#L2324), [heapam_visibility.c:960](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/heap/heapam_visibility.c#L960), [heapam_visibility.c:1063](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/heap/heapam_visibility.c#L1063), [heapam_visibility.c:1080](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/heap/heapam_visibility.c#L1080), [heapam_visibility.c:1129](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/heap/heapam_visibility.c#L1129), [snapmgr.c:1905](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/utils/time/snapmgr.c#L1905), [nbtinsert.c:210](https://github.com/postgres/postgres/blob/f5c41f6681c910b3f69951bf6fb97c6d74605d25/src/backend/access/nbtree/nbtinsert.c#L210).
 
 <a id="n06"></a>
 
